@@ -1,11 +1,11 @@
 {
-    "name": "Территория Себя",
-    "short_name": "Территория Себя",
+    "name": "Территория Развития",
+    "short_name": "Территория Развития",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F172A",
     "theme_color": "#0F172A",
-    "description": "Территория Себя — Индивидуальная Диагностика Потенциала",
+    "description": "Территория Развития — единая экосистема комплексного развития личности и бизнеса",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
