@@ -7,6 +7,9 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
   <meta name="referrer" content="origin-when-cross-origin">
   <meta name="description" content="Территория Развития — единая экосистема комплексного развития личности и бизнеса">
@@ -20,7 +23,7 @@
       min-height: 100vh;
       background: #0f172a;
       color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #tenant-splash {
       position: fixed;
@@ -48,6 +51,7 @@
 </head>
 
 <body>
+  <div id="root"></div>
   <div id="tenant-splash">
     <div class="spinner"></div>
     <div style="font-size: 14px; color: #cbd5e1;">Загрузка портала…</div>
@@ -56,15 +60,57 @@
   <script>
     (function () {
       var seg = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
-      var reserved = { '': 1, 'festival': 1, 'testportal': 1, 'assets': 1, 'canvaskit': 1, 'icons': 1 };
+      var reserved = { '': 1, 'festival': 1, 'assets': 1, 'canvaskit': 1, 'icons': 1 };
 
-      function bootFlutter() {
+      function removeSplash() {
         var splash = document.getElementById('tenant-splash');
         if (splash) splash.remove();
+      }
+
+      function bootFlutter() {
+        removeSplash();
         var s = document.createElement('script');
         s.src = '/flutter_bootstrap.js?v=1.54.10';
         s.async = true;
         document.body.appendChild(s);
+      }
+
+      function mountEventPlatformSpa(title) {
+        if (title) document.title = title;
+        fetch('/testportal/index.html', { cache: 'no-store' })
+          .then(function (r) { return r.text(); })
+          .then(function (htmlText) {
+            var cssMatches = htmlText.match(/href="\.\/assets\/[^"]+\.css"/g) || [];
+            cssMatches.forEach(function (m) {
+              var rel = m.slice(6, -1).replace(/^\.\//, '');
+              var link = document.createElement('link');
+              link.rel = 'stylesheet';
+              link.href = '/testportal/' + rel;
+              document.head.appendChild(link);
+            });
+            var jsMatches = htmlText.match(/src="\.\/assets\/[^"]+\.js"/g) || [];
+            if (jsMatches.length === 0) {
+              bootFlutter();
+              return;
+            }
+            removeSplash();
+            jsMatches.forEach(function (m) {
+              var rel = m.slice(5, -1).replace(/^\.\//, '');
+              var script = document.createElement('script');
+              script.type = 'module';
+              script.crossOrigin = 'anonymous';
+              script.src = '/testportal/' + rel;
+              document.body.appendChild(script);
+            });
+          })
+          .catch(function () {
+            bootFlutter();
+          });
+      }
+
+      if (seg === 'testportal') {
+        mountEventPlatformSpa('Портал управления мероприятием');
+        return;
       }
 
       if (seg && !reserved[seg] && /^[a-z][a-z0-9-]{1,31}$/.test(seg)) {
@@ -77,8 +123,8 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
             clearTimeout(timer);
-            if (data && data.exists && data.url) {
-              window.location.replace(data.url + (window.location.search || '') + (window.location.hash || ''));
+            if (data && data.exists) {
+              mountEventPlatformSpa(data.title || seg);
               return;
             }
             bootFlutter();
