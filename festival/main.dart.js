@@ -144165,7 +144165,7 @@ A.bq9.prototype={
 $0(){return this.a.fU(u.H)},
 $S:0}
 A.bqa.prototype={
-$0(){return this.a.fU("http://135.106.154.146/portal/")},
+$0(){return this.a.fU("https://territory.website/testportal")},
 $S:0}
 A.bqb.prototype={
 $0(){return this.a.fU("tel:+79213285956")},

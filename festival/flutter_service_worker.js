@@ -3,7 +3,7 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"EventPlatform_Presentation.pdf": "6279d5c5e7401c78774b25e8abfcbe7b",
+const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c3192785bd",
 "version.json": "fd358a39902e0543e4a80a2379fe36b6",
 "assets/shaders/ink_sparkle.frag": "ecc85a2e95f5e9f53123dcaf8cb9b6ce",
 "assets/shaders/stretch_effect.frag": "40d68efbbf360632f614c731219e95f0",
@@ -111,8 +111,8 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "6279d5c5e7401c78774b25e8ab
 "assets/NOTICES": "2a3d74cdd4cf547d3f1f3f11f69d65b5",
 "CNAME": "866afae2958dd8f6243f9ea485fc9b65",
 "flutter.js": "24bc71911b75b5f8135c949e27a2984e",
-"main.dart.js": "371e8fc021d3817b5a5ebdf6f01d071e",
-"404.html": "aceaba07b123eb8b4d6029540feb9907",
+"main.dart.js": "7311cd4f2327b112f84ab8a575f2885f",
+"404.html": "73976a9c02452312564bafb871b93001",
 "coi-serviceworker.js": "f4e6e0859e3bb0a3c96a7604fc2f2df1",
 "testportal/index.html": "464f664826f444bef5a17bd9bc91c552",
 "index.html": "f44df020bd2457977df9b18821239e30",
@@ -123,7 +123,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "6279d5c5e7401c78774b25e8ab
 "icons/Icon-512.png": "e1ba2327158ae1a1dce65f9522d55637",
 "favicon.png": "0c5adff22be0b688bed8bf834fb262fe",
 "zoom_service.js": "83cd4f7525191805e7be310949466791",
-"flutter_bootstrap.js": "4c8df80216b39614e841565ca8b4a602",
+"flutter_bootstrap.js": "912878eb48ef0bc4fda601e41896caf7",
 "canvaskit/skwasm_heavy.js": "740d43a6b8240ef9e23eed8c48840da4",
 "canvaskit/canvaskit.js.symbols": "a3c9f77715b642d0437d9c275caba91e",
 "canvaskit/canvaskit.wasm": "9b6a7830bf26959b200594729d73538e",
