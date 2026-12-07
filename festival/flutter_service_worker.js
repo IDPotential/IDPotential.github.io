@@ -134,7 +134,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "icons/Icon-512.png": "e1ba2327158ae1a1dce65f9522d55637",
 "favicon.png": "0c5adff22be0b688bed8bf834fb262fe",
 "zoom_service.js": "83cd4f7525191805e7be310949466791",
-"flutter_bootstrap.js": "c025ee79a5b6edf94aa8229664355147",
+"flutter_bootstrap.js": "c7603a24f18344c55c798ef08ad8dc0a",
 "canvaskit/skwasm_heavy.js": "740d43a6b8240ef9e23eed8c48840da4",
 "canvaskit/canvaskit.js.symbols": "a3c9f77715b642d0437d9c275caba91e",
 "canvaskit/canvaskit.wasm": "9b6a7830bf26959b200594729d73538e",
