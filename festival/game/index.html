@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Территория Себя — Психологическая игра | 22 роли внутри тебя</title>
+  <meta name="description" content="Психологическая трансформационная игра «Территория Себя» на основе системы ИДП. 22 архетипические роли, 500+ ситуаций для взрослых, подростков, детей, семей и корпоративных команд.">
+  <meta property="og:title" content="Территория Себя — 22 роли внутри тебя">
+  <meta property="og:description" content="Интерактивная презентация психологической игры «Территория Себя» для взрослых, подростков, детей, семей и бизнеса.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://territory.website/game">
+  <meta property="og:image" content="https://territory.website/game/img/hero.jpg">
+  <link rel="icon" type="image/png" href="/favicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #090C22;
+      --bg-2: #121738;
+      --coral: #FF4D6A;
+      --cyan: #00E5D4;
+      --violet: #8B5CF6;
+      --amber: #FFB830;
+      --pink: #F472B6;
+      --nav-h: 60px;
+    }
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+      background: var(--bg);
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: clip;
+    }
+    body {
+      background: var(--bg);
+      color: #FFFFFF;
+      overflow-x: clip;
+      width: 100%;
+    }
+    h1, h2, h3, .disp { font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Fixed top navigation */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(9, 12, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #CBD5E1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: all 0.2s ease;
+    }
+    .back-link:hover { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+    .nav-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+    }
+    .nav-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-btn {
+      width: 9px; height: 9px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      padding: 0;
+    }
+    .dot-btn:hover { background: rgba(255,255,255,0.6); }
+    .dot-btn.active {
+      width: 26px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-phone {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #E2E8F8;
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: color 0.2s;
+    }
+    .nav-phone:hover { color: var(--cyan); }
+    .nav-pdf {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #70FFF4;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(0,229,212,0.12);
+      border: 1px solid rgba(0,229,212,0.35);
+      transition: all 0.2s;
+    }
+    .nav-pdf:hover { background: rgba(0,229,212,0.24); }
+    .nav-cta {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #090C22;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(95deg, #FF4D6A, #FFB830);
+      box-shadow: 0 4px 16px rgba(255,77,106,0.32);
+      transition: transform 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); }
+
+    /* Slide sections */
+    .slide {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(var(--nav-h) + 26px) 24px 40px 24px;
+      background: var(--bg);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .slide-inner {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.30;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .glass {
+      background: rgba(255,255,255,0.065);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      background: rgba(0,229,212,0.14);
+      border: 1px solid rgba(0,229,212,0.38);
+      color: #70FFF4;
+    }
+    .slide-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pg {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.45);
+    }
+    .grad-text {
+      background: linear-gradient(120deg, #FFFFFF 15%, #6CF7EE 62%, #C084FC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .grad-warm {
+      background: linear-gradient(120deg, #FFD07B 0%, #FF4D6A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .svg-fluid { width: 100%; height: auto; display: block; }
+
+    /* Slide 1 Hero */
+    .slide-hero {
+      padding: calc(var(--nav-h) + 32px) 24px 48px 24px;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      z-index: 0;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(92deg, rgba(9,12,34,0.96) 0%, rgba(9,12,34,0.84) 44%, rgba(9,12,34,0.22) 76%, rgba(9,12,34,0.14) 100%);
+    }
+    .hero-box {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .hero-title {
+      font-size: clamp(32px, 6.2vw, 76px);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -1.5px;
+    }
+    .hero-sub {
+      font-size: clamp(17px, 2.3vw, 27px);
+      font-weight: 700;
+      line-height: 1.32;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-tag {
+      padding: 10px 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(95deg, #FF4D6A 0%, #FF7A59 50%, #FFB830 100%);
+      color: #090C22;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 15px 30px;
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(255,77,106,0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(255,77,106,0.52); }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 14px 26px;
+      border-radius: 999px;
+      border: 1.8px solid rgba(0,229,212,0.58);
+      background: rgba(0,229,212,0.12);
+      transition: all 0.2s ease;
+    }
+    .btn-outline:hover { background: rgba(0,229,212,0.24); transform: translateY(-2px); }
+
+    /* Slide 2 Prism */
+    .prism-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr 240px;
+      align-items: center;
+      gap: 12px;
+    }
+    .big-num { font-size: clamp(64px, 7.5vw, 92px); font-weight: 900; line-height: 0.9; }
+
+    /* Slide 3 Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1.15fr;
+      align-items: center;
+      gap: 4px;
+    }
+    .step-card {
+      padding: 24px 20px;
+      min-height: 255px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease;
+    }
+    .step-card:hover { transform: translateY(-4px); }
+    .step-arrow { text-align: center; font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 900; color: rgba(255,255,255,0.4); }
+    .step-hero {
+      min-height: 278px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(0,229,212,0.25) 0%, rgba(124,77,255,0.32) 100%);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 36px rgba(0,229,212,0.22);
+    }
+
+    /* Slide 4 Wheel */
+    .wheel-grid {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .wheel-svg { max-width: 650px; margin: 0 auto; }
+
+    /* Slide 5 Generations */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: auto;
+    }
+
+    /* Slide 6 Playing cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      align-items: center;
+      padding: 12px 0;
+    }
+    .play-card {
+      border-radius: 22px;
+      padding: 24px 22px;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+    .play-card:hover { transform: translateY(-10px) rotate(0deg) !important; box-shadow: 0 26px 50px rgba(0,0,0,0.6); }
+    .pc-num { font-family: 'Montserrat', sans-serif; font-size: 38px; font-weight: 900; line-height: 1; }
+    .pc-role { font-family: 'Montserrat', sans-serif; font-size: 19px; font-weight: 900; text-transform: uppercase; margin-top: 8px; }
+    .pc-move { font-family: 'Montserrat', sans-serif; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+
+    /* Slide 7 Custom decks */
+    .decks-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .decks-mosaic {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .deck-tile {
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+    }
+    .deck-tile:hover { transform: translateY(-3px); }
+
+    /* Slide 8 Corporate */
+    .corp-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+    .radar-svg { max-width: 410px; margin: 0 auto; }
+
+    /* Slide 9 CTA */
+    .cta-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Floating slide prev/next controls */
+    .slide-controls {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(14,18,44,0.82);
+      color: #FFFFFF;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+    .ctrl-btn:hover { background: rgba(0,229,212,0.28); border-color: var(--cyan); }
+
+    /* Responsive Tablet & Mobile */
+    @media (max-width: 960px) {
+      html { scroll-snap-type: none; }
+      .topnav { padding: 0 14px; }
+      .nav-dots, .nav-brand, .nav-phone { display: none; }
+      .slide { min-height: auto; padding: calc(var(--nav-h) + 28px) 18px 44px 18px; }
+      .slide-hero { min-height: 92svh; }
+      .hero-bg { object-position: 72% center; opacity: 0.65; }
+      .hero-scrim { background: linear-gradient(180deg, rgba(9,12,34,0.72) 0%, rgba(9,12,34,0.92) 65%, rgba(9,12,34,0.98) 100%); }
+      .prism-grid { grid-template-columns: 1fr; gap: 16px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 12px; }
+      .step-arrow { transform: rotate(90deg); }
+      .step-card, .step-hero { min-height: auto; gap: 18px; }
+      .wheel-grid { grid-template-columns: 1fr; }
+      .gen-grid { grid-template-columns: 1fr; gap: 14px; }
+      .cards-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+      .play-card { transform: none !important; min-height: 265px; padding: 18px 16px; }
+      .decks-layout { grid-template-columns: 1fr; }
+      .decks-mosaic { grid-template-columns: 1fr 1fr; }
+      .deck-tile.span-all { grid-column: span 2; flex-direction: column !important; align-items: flex-start !important; gap: 8px; }
+      .corp-layout { grid-template-columns: 1fr; }
+      .cta-cards { grid-template-columns: 1fr; }
+      .slide-controls { display: none; }
+    }
+    @media (max-width: 540px) {
+      .topnav { padding: 0 12px; gap: 6px; }
+      .back-link { font-size: 11px; padding: 6px 10px; }
+      .nav-pdf, .nav-cta { font-size: 11px; padding: 6px 11px; }
+      .pill { font-size: 10px; padding: 6px 12px; letter-spacing: 0.8px; }
+      .hero-title { font-size: 34px; letter-spacing: -1px; }
+      .hero-sub { font-size: 17px; }
+      .hero-tag { font-size: 12px; padding: 8px 13px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .play-card { min-height: 215px; }
+      .btn-primary, .btn-outline { width: 100%; font-size: 14px; padding: 13px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- FIXED TOP NAVIGATION -->
+<header class="topnav">
+  <div class="nav-left">
+    <a class="back-link" href="https://territory.website/">← На сайт</a>
+    <span class="nav-brand">Территория Себя</span>
+  </div>
+  <nav class="nav-dots" aria-label="Навигация по слайдам">
+    <button class="dot-btn active" data-slide="0" title="1. Обложка"></button>
+    <button class="dot-btn" data-slide="1" title="2. 2 vs 22"></button>
+    <button class="dot-btn" data-slide="2" title="3. Как меняется мозг"></button>
+    <button class="dot-btn" data-slide="3" title="4. Колесо 22 ролей"></button>
+    <button class="dot-btn" data-slide="4" title="5. Три возраста"></button>
+    <button class="dot-btn" data-slide="5" title="6. Живой пример"></button>
+    <button class="dot-btn" data-slide="6" title="7. Конструктор ситуаций"></button>
+    <button class="dot-btn" data-slide="7" title="8. Для бизнеса"></button>
+    <button class="dot-btn" data-slide="8" title="9. Запись и контакты"></button>
+  </nav>
+  <div class="nav-right">
+    <a class="nav-phone" href="tel:+79213285956">8 (921) 328-59-56</a>
+    <a class="nav-pdf" href="Territory_of_Self_Teaser.pdf" target="_blank" rel="noopener">PDF</a>
+    <a class="nav-cta" href="https://t.me/bons_oleg" target="_blank" rel="noopener">Записаться</a>
+  </div>
+</header>
+
+<!-- FLOATING PREV/NEXT CONTROLS (DESKTOP) -->
+<div class="slide-controls" aria-label="Переключение слайдов">
+  <button class="ctrl-btn" id="btnPrev" title="Предыдущий слайд (↑)">↑</button>
+  <button class="ctrl-btn" id="btnNext" title="Следующий слайд (↓)">↓</button>
+</div>
+
+<!-- ==================== SLIDE 1: MAGNETIC COVER ==================== -->
+<section class="slide slide-hero" id="s1">
+  <img class="hero-bg" src="img/hero.jpg" alt="Психологическая игра Территория Себя">
+  <div class="hero-scrim"></div>
+  <div class="slide-inner">
+    <div class="hero-box">
+      <div><span class="pill">Психологическая игра · Система ИДП</span></div>
+      <h1 class="disp grad-text hero-title">ТЕРРИТОРИЯ<br>СЕБЯ</h1>
+      <div class="disp hero-sub">
+        <span class="grad-warm">22 роли</span> внутри тебя<br>Разбуди свою внутреннюю команду
+      </div>
+      <div class="hero-tags">
+        <div class="glass hero-tag" style="color: var(--cyan);">9–60+ лет</div>
+        <div class="glass hero-tag" style="color: #FFD07B;">500+ ситуаций</div>
+        <div class="glass hero-tag" style="color: #FF8DA1;">Семья · Школа · Бизнес</div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#s2">Смотреть презентацию ↓</a>
+        <a class="btn-outline" href="tel:+79213285956">8 (921) 328-59-56</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: 2 vs 22 SPECTRUM ==================== -->
+<section class="slide" id="s2">
+  <div class="orb" style="width: 440px; height: 440px; background: #FF4D6A; top: -110px; right: 100px;"></div>
+  <div class="orb" style="width: 440px; height: 440px; background: #00E5D4; bottom: -140px; left: 260px;"></div>
+  <div class="slide-inner">
+    <div class="slide-meta">
+      <span class="pill">Главный сдвиг</span>
+      <span class="pg">02 / 09</span>
+    </div>
+
+    <h2 class="disp" style="font-size: clamp(26px, 3.6vw, 42px); font-weight: 900; text-align: center; letter-spacing: -0.8px; line-height: 1.15;">
+      В стрессе ты используешь <span style="color: #94A3B8;">2 реакции</span><br>
+      В тебе заложены — <span class="grad-text">22 стратегии</span>
+    </h2>
+
+    <div class="prism-grid">
+      <div class="glass" style="padding: 26px 20px; text-align: center; border-color: rgba(148,163,184,0.28); background: rgba(148,163,184,0.06);">
+        <div class="disp big-num" style="color: #64748B;">2</div>
+        <div class="disp" style="font-size: 15px; font-weight: 800; color: #CBD5E1; margin-top: 12px; text-transform: uppercase;">Автопилот</div>
+        <div style="font-size: 13px; color: #94A3B8; margin-top: 8px; line-height: 1.4;">Одни и те же сценарии,<br>обиды и ярлыки</div>
+      </div>
+
+      <div style="display: flex; justify-content: center; align-items: center;">
+        <svg viewBox="0 0 680 420" class="svg-fluid prism-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="pGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00D4C8" stop-opacity="0.55"/>
+          <stop offset="60%" stop-color="#7C4DFF" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#090C22" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="triGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+          <stop offset="50%" stop-color="#00D4C8" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#7C4DFF" stop-opacity="0.38"/>
+        </linearGradient>
+      </defs>
+      <circle cx="305" cy="210" r="150" fill="url(#pGlow)"/>
+      <line x1="20" y1="186" x2="255" y2="196" stroke="#64748B" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 7"/>
+      <line x1="20" y1="234" x2="255" y2="224" stroke="#64748B" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 7"/>
+      <path d="M 332 210 C 440 210, 480 22.0, 640 22.0" fill="none" stroke="#FF4D6A" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="22.0" r="4.5" fill="#FF4D6A"/>
+<path d="M 332 210 C 440 210, 480 39.9, 640 39.9" fill="none" stroke="#FF6B6B" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="39.9" r="4.5" fill="#FF6B6B"/>
+<path d="M 332 210 C 440 210, 480 57.8, 640 57.8" fill="none" stroke="#FF8E53" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="57.8" r="4.5" fill="#FF8E53"/>
+<path d="M 332 210 C 440 210, 480 75.7, 640 75.7" fill="none" stroke="#FFB830" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="75.7" r="4.5" fill="#FFB830"/>
+<path d="M 332 210 C 440 210, 480 93.6, 640 93.6" fill="none" stroke="#FACC15" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="93.6" r="4.5" fill="#FACC15"/>
+<path d="M 332 210 C 440 210, 480 111.5, 640 111.5" fill="none" stroke="#A3E635" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="111.5" r="4.5" fill="#A3E635"/>
+<path d="M 332 210 C 440 210, 480 129.4, 640 129.4" fill="none" stroke="#34D399" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="129.4" r="4.5" fill="#34D399"/>
+<path d="M 332 210 C 440 210, 480 147.3, 640 147.3" fill="none" stroke="#00D4C8" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="147.3" r="4.5" fill="#00D4C8"/>
+<path d="M 332 210 C 440 210, 480 165.2, 640 165.2" fill="none" stroke="#22D3EE" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="165.2" r="4.5" fill="#22D3EE"/>
+<path d="M 332 210 C 440 210, 480 183.1, 640 183.1" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="183.1" r="4.5" fill="#38BDF8"/>
+<path d="M 332 210 C 440 210, 480 201.0, 640 201.0" fill="none" stroke="#60A5FA" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="201.0" r="4.5" fill="#60A5FA"/>
+<path d="M 332 210 C 440 210, 480 219.0, 640 219.0" fill="none" stroke="#818CF8" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="219.0" r="4.5" fill="#818CF8"/>
+<path d="M 332 210 C 440 210, 480 236.9, 640 236.9" fill="none" stroke="#A78BFA" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="236.9" r="4.5" fill="#A78BFA"/>
+<path d="M 332 210 C 440 210, 480 254.8, 640 254.8" fill="none" stroke="#C084FC" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="254.8" r="4.5" fill="#C084FC"/>
+<path d="M 332 210 C 440 210, 480 272.7, 640 272.7" fill="none" stroke="#E879F9" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="272.7" r="4.5" fill="#E879F9"/>
+<path d="M 332 210 C 440 210, 480 290.6, 640 290.6" fill="none" stroke="#F472B6" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="290.6" r="4.5" fill="#F472B6"/>
+<path d="M 332 210 C 440 210, 480 308.5, 640 308.5" fill="none" stroke="#FB7185" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="308.5" r="4.5" fill="#FB7185"/>
+<path d="M 332 210 C 440 210, 480 326.4, 640 326.4" fill="none" stroke="#FF5E7E" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="326.4" r="4.5" fill="#FF5E7E"/>
+<path d="M 332 210 C 440 210, 480 344.3, 640 344.3" fill="none" stroke="#FF9F43" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="344.3" r="4.5" fill="#FF9F43"/>
+<path d="M 332 210 C 440 210, 480 362.2, 640 362.2" fill="none" stroke="#00F5D4" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="362.2" r="4.5" fill="#00F5D4"/>
+<path d="M 332 210 C 440 210, 480 380.1, 640 380.1" fill="none" stroke="#7C4DFF" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="380.1" r="4.5" fill="#7C4DFF"/>
+<path d="M 332 210 C 440 210, 480 398.0, 640 398.0" fill="none" stroke="#FFD166" stroke-width="3.2" stroke-opacity="0.92"/>
+<circle cx="640" cy="398.0" r="4.5" fill="#FFD166"/>
+      <polygon points="302,102 385,290 219,290" fill="url(#triGrad)" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="2.5"/>
+      <polygon points="302,130 356,272 248,272" fill="none" stroke="#00D4C8" stroke-opacity="0.45" stroke-width="1.2"/>
+      <text x="302" y="236" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="14" font-weight="900" letter-spacing="1.5">ИГРА</text>
+      <text x="302" y="256" text-anchor="middle" fill="#5BF7EE" font-family="Montserrat, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">ИДП</text>
+    </svg>
+      </div>
+
+      <div class="glass" style="padding: 26px 20px; text-align: center; border-color: rgba(0,229,212,0.5); background: linear-gradient(160deg, rgba(0,229,212,0.14), rgba(139,92,246,0.18));">
+        <div class="disp big-num grad-text">22</div>
+        <div class="disp" style="font-size: 15px; font-weight: 800; color: #FFFFFF; margin-top: 12px; text-transform: uppercase;">Панель выбора</div>
+        <div style="font-size: 13px; color: #E2E8F8; margin-top: 8px; line-height: 1.4;">Гибкость, сила и<br>свои решения</div>
+      </div>
+    </div>
+
+    <div style="text-align: center; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; color: #B8C5E8;">
+      Нет «плохих» и «хороших» ролей — есть <span style="color: #FFFFFF;">умение включить нужную в нужный момент</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: NEURO-VOTING LOOP ==================== -->
+<section class="slide" id="s3">
+  <div class="orb" style="width: 480px; height: 480px; background: #7C4DFF; top: 80px; left: -120px;"></div>
+  <div class="orb" style="width: 420px; height: 420px; background: #00E5D4; bottom: -120px; right: -60px;"></div>
+  <div class="slide-inner">
+    <div class="slide-meta">
+      <span class="pill">Как игра меняет мозг</span>
+      <span class="pg">03 / 09</span>
+    </div>
+
+    <h2 class="disp" style="font-size: clamp(26px, 3.6vw, 42px); font-weight: 900; line-height: 1.12; letter-spacing: -0.8px;">
+      Вы не получаете советов.<br>Вы получаете <span class="grad-text">новые нейронные связи</span>.
+    </h2>
+
+    <div class="steps-grid">
+      <div class="glass step-card" style="border-top: 4px solid var(--amber);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="disp" style="font-size: 40px; font-weight: 900; color: var(--amber);">01</span>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFB830" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="disp" style="font-size: 19px; font-weight: 800; margin-bottom: 8px;">Острый вызов</div>
+          <div style="font-size: 13.5px; color: #C5D0EC; line-height: 1.45;">Реальный кейс из жизни, семьи или работы</div>
+        </div>
+      </div>
+
+      <div class="step-arrow">→</div>
+
+      <div class="glass step-card" style="border-top: 4px solid var(--coral);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="disp" style="font-size: 40px; font-weight: 900; color: var(--coral);">02</span>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF4D6A" stroke-width="2"><rect x="4" y="3" width="12" height="18" rx="2"/><path d="M16 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8"/></svg>
+        </div>
+        <div>
+          <div class="disp" style="font-size: 19px; font-weight: 800; margin-bottom: 8px;">Твоя роль</div>
+          <div style="font-size: 13.5px; color: #C5D0EC; line-height: 1.45;">Персональный набор карт по дате рождения (ИДП)</div>
+        </div>
+      </div>
+
+      <div class="step-arrow">→</div>
+
+      <div class="glass step-card" style="border-top: 4px solid var(--violet);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="disp" style="font-size: 40px; font-weight: 900; color: #B794F4;">03</span>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B794F4" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+        </div>
+        <div>
+          <div class="disp" style="font-size: 19px; font-weight: 800; margin-bottom: 8px;">Чужие ходы</div>
+          <div style="font-size: 13.5px; color: #C5D0EC; line-height: 1.45;">5–7 неожиданных логик других игроков за столом</div>
+        </div>
+      </div>
+
+      <div class="step-arrow" style="color: var(--cyan);">→</div>
+
+      <div class="step-card step-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="disp" style="font-size: 44px; font-weight: 900; color: var(--cyan);">04</span>
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#00E5D4" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div>
+          <div class="disp" style="font-size: 20px; font-weight: 900; color: #FFFFFF; margin-bottom: 8px;">Твой голос =<br>новый навык</div>
+          <div style="font-size: 13.5px; color: #F1F5F9; line-height: 1.45;">Проголосовал за чужую роль → мозг принял её как <b>свой вариант</b> в жизни</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 28px; font-family: Montserrat, sans-serif; font-size: 13.5px; font-weight: 700; color: #CBD5E1;">
+      <span>✦ Безопасный полигон без цены ошибки</span>
+      <span>✦ Ноль критики и ярлыков</span>
+      <span>✦ За 3 часа = глубина месяцев терапии</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4: RADIAL 22-ROLE WHEEL ==================== -->
+<section class="slide" id="s4">
+  <div class="orb" style="width: 500px; height: 500px; background: #7C4DFF; top: 100px; right: 60px; opacity: 0.25;"></div>
+  <div class="slide-inner">
+    <div class="slide-meta">
+      <span class="pill">Вселенная архетипов</span>
+      <span class="pg">04 / 09</span>
+    </div>
+
+    <div class="wheel-grid">
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <h2 class="disp" style="font-size: clamp(28px, 3.6vw, 42px); font-weight: 900; line-height: 1.08;">
+          <span class="grad-text">22 роли</span><br>и 3 «возраста» психики
+        </h2>
+
+        <div class="glass" style="padding: 16px 20px; border-left: 5px solid var(--amber);">
+          <div class="disp" style="font-size: 15px; font-weight: 800; color: #FFD07B;">1–10 · Детские роли</div>
+          <div style="font-size: 13px; color: #CBD5E1; margin-top: 4px;">Импульс, энергия старта, действие, порядок</div>
+        </div>
+
+        <div class="glass" style="padding: 16px 20px; border-left: 5px solid var(--cyan);">
+          <div class="disp" style="font-size: 15px; font-weight: 800; color: #70FFF4;">11–17 · Подростковые роли</div>
+          <div style="font-size: 13px; color: #CBD5E1; margin-top: 4px;">Границы, «тень», прорыв, дипломатия, эмпатия</div>
+        </div>
+
+        <div class="glass" style="padding: 16px 20px; border-left: 5px solid #C084FC;">
+          <div class="disp" style="font-size: 15px; font-weight: 800; color: #E9D5FF;">18–22 · Старшие роли</div>
+          <div style="font-size: 13px; color: #CBD5E1; margin-top: 4px;">Свои законы, масштаб, мудрость, свобода</div>
+        </div>
+
+        <div style="font-size: 13.5px; color: #94A3B8; line-height: 1.5;">
+          Увидеть «возраст» своей реакции — и осознанно пригласить в решение более зрелую роль.
+        </div>
+      </div>
+
+      <div>
+        <svg viewBox="0 0 670 585" class="svg-fluid wheel-svg" xmlns="http://www.w3.org/2000/svg">
+
+    <defs>
+      <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#00D4C8" stop-opacity="0.9"/>
+        <stop offset="55%" stop-color="#7C4DFF" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#0B0E24" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ring1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFB830"/>
+        <stop offset="100%" stop-color="#FF5263"/>
+      </linearGradient>
+      <linearGradient id="ring2" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00D4C8"/>
+        <stop offset="100%" stop-color="#38BDF8"/>
+      </linearGradient>
+      <linearGradient id="ring3" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#C084FC"/>
+        <stop offset="100%" stop-color="#F472B6"/>
+      </linearGradient>
+    </defs>
+    
+<circle cx="335.0" cy="292.5" r="115" fill="url(#coreGlow)"/>
+<circle cx="335.0" cy="292.5" r="232" fill="none" stroke="#FFB830" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="335.0" y1="292.5" x2="335.0" y2="60.5" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="335.0" cy="60.5" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="335.0" cy="60.5" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="335.0" y="64.7" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">1</text>
+<text x="335.0" y="31.5" text-anchor="middle" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Ученик</text>
+<line x1="335.0" y1="292.5" x2="471.4" y2="104.8" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="471.4" cy="104.8" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="471.4" cy="104.8" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="471.4" y="109.0" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">2</text>
+<text x="486.1" y="88.6" text-anchor="start" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Хранитель</text>
+<line x1="335.0" y1="292.5" x2="555.6" y2="220.8" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="555.6" cy="220.8" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="555.6" cy="220.8" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="555.6" y="225.0" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">3</text>
+<text x="579.4" y="217.1" text-anchor="start" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Мать</text>
+<line x1="335.0" y1="292.5" x2="555.6" y2="364.2" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="555.6" cy="364.2" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="555.6" cy="364.2" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="555.6" y="368.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">4</text>
+<text x="579.4" y="375.9" text-anchor="start" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Аналитик</text>
+<line x1="335.0" y1="292.5" x2="471.4" y2="480.2" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="471.4" cy="480.2" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="471.4" cy="480.2" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="471.4" y="484.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">5</text>
+<text x="486.1" y="504.4" text-anchor="start" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Лидер</text>
+<line x1="335.0" y1="292.5" x2="335.0" y2="524.5" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="335.0" cy="524.5" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="335.0" cy="524.5" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="335.0" y="528.7" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">6</text>
+<text x="335.0" y="559.5" text-anchor="middle" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Искуситель</text>
+<line x1="335.0" y1="292.5" x2="198.6" y2="480.2" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="198.6" cy="480.2" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="198.6" cy="480.2" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="198.6" y="484.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">7</text>
+<text x="183.9" y="504.4" text-anchor="end" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Хронос</text>
+<line x1="335.0" y1="292.5" x2="114.4" y2="364.2" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="114.4" cy="364.2" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="114.4" cy="364.2" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="114.4" y="368.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">8</text>
+<text x="90.6" y="375.9" text-anchor="end" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Защитник</text>
+<line x1="335.0" y1="292.5" x2="114.4" y2="220.8" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="114.4" cy="220.8" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="114.4" cy="220.8" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="114.4" y="225.0" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">9</text>
+<text x="90.6" y="217.1" text-anchor="end" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Эрудит</text>
+<line x1="335.0" y1="292.5" x2="198.6" y2="104.8" stroke="#FFB830" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="198.6" cy="104.8" r="19" fill="#FFB830" fill-opacity="0.16"/>
+<circle cx="198.6" cy="104.8" r="15" fill="#121738" stroke="#FFB830" stroke-width="2"/>
+<text x="198.6" y="109.0" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">10</text>
+<text x="183.9" y="88.6" text-anchor="end" fill="#F8FAFC" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="700">Импровизатор</text>
+<circle cx="335.0" cy="292.5" r="154" fill="none" stroke="#00D4C8" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="335.0" y1="292.5" x2="392.7" y2="149.7" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="392.7" cy="149.7" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="392.7" cy="149.7" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="392.7" y="153.9" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">11</text>
+<text x="392.7" y="177.7" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Буря</text>
+<line x1="335.0" y1="292.5" x2="482.6" y2="248.6" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="482.6" cy="248.6" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="482.6" cy="248.6" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="482.6" y="252.8" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">12</text>
+<text x="482.6" y="276.6" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Целитель</text>
+<line x1="335.0" y1="292.5" x2="461.4" y2="380.5" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="461.4" cy="380.5" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="461.4" cy="380.5" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="461.4" y="384.7" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">13</text>
+<text x="461.4" y="408.5" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Феникс</text>
+<line x1="335.0" y1="292.5" x2="345.0" y2="446.2" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="345.0" cy="446.2" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="345.0" cy="446.2" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="345.0" y="450.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">14</text>
+<text x="345.0" y="474.2" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Дипломат</text>
+<line x1="335.0" y1="292.5" x2="221.1" y2="396.1" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="221.1" cy="396.1" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="221.1" cy="396.1" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="221.1" y="400.3" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">15</text>
+<text x="221.1" y="424.1" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Провокатор</text>
+<line x1="335.0" y1="292.5" x2="183.0" y2="268.0" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="183.0" cy="268.0" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="183.0" cy="268.0" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="183.0" y="272.2" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">16</text>
+<text x="183.0" y="296.0" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Чистильщик</text>
+<line x1="335.0" y1="292.5" x2="259.3" y2="158.4" stroke="#00D4C8" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="259.3" cy="158.4" r="19" fill="#00D4C8" fill-opacity="0.16"/>
+<circle cx="259.3" cy="158.4" r="15" fill="#121738" stroke="#00D4C8" stroke-width="2"/>
+<text x="259.3" y="162.6" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">17</text>
+<text x="259.3" y="186.4" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Отшельник</text>
+<circle cx="335.0" cy="292.5" r="82" fill="none" stroke="#C084FC" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="335.0" y1="292.5" x2="335.0" y2="210.5" stroke="#C084FC" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="335.0" cy="210.5" r="17.5" fill="#C084FC" fill-opacity="0.16"/>
+<circle cx="335.0" cy="210.5" r="13.5" fill="#121738" stroke="#C084FC" stroke-width="2"/>
+<text x="335.0" y="214.7" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">18</text>
+<text x="335.0" y="189.0" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Архивариус</text>
+<line x1="335.0" y1="292.5" x2="413.0" y2="267.2" stroke="#C084FC" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="413.0" cy="267.2" r="17.5" fill="#C084FC" fill-opacity="0.16"/>
+<circle cx="413.0" cy="267.2" r="13.5" fill="#121738" stroke="#C084FC" stroke-width="2"/>
+<text x="413.0" y="271.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">19</text>
+<text x="413.0" y="293.7" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Меценат</text>
+<line x1="335.0" y1="292.5" x2="383.2" y2="358.8" stroke="#C084FC" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="383.2" cy="358.8" r="17.5" fill="#C084FC" fill-opacity="0.16"/>
+<circle cx="383.2" cy="358.8" r="13.5" fill="#121738" stroke="#C084FC" stroke-width="2"/>
+<text x="383.2" y="363.0" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">20</text>
+<text x="383.2" y="385.3" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Законодатель</text>
+<line x1="335.0" y1="292.5" x2="286.8" y2="358.8" stroke="#C084FC" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="286.8" cy="358.8" r="17.5" fill="#C084FC" fill-opacity="0.16"/>
+<circle cx="286.8" cy="358.8" r="13.5" fill="#121738" stroke="#C084FC" stroke-width="2"/>
+<text x="286.8" y="363.0" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">21</text>
+<text x="286.8" y="385.3" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Мастер</text>
+<line x1="335.0" y1="292.5" x2="257.0" y2="267.2" stroke="#C084FC" stroke-opacity="0.10" stroke-width="1"/>
+<circle cx="257.0" cy="267.2" r="17.5" fill="#C084FC" fill-opacity="0.16"/>
+<circle cx="257.0" cy="267.2" r="13.5" fill="#121738" stroke="#C084FC" stroke-width="2"/>
+<text x="257.0" y="271.4" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="800">22</text>
+<text x="257.0" y="293.7" text-anchor="middle" fill="#F1F5F9" font-family="Montserrat, sans-serif" font-size="10.2" font-weight="700">Шут</text>
+<circle cx="335.0" cy="292.5" r="34" fill="#0D112B" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2"/>
+<text x="335.0" y="290.5" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="18" font-weight="900">22</text>
+<text x="335.0" y="305.5" text-anchor="middle" fill="#00D4C8" font-family="Montserrat, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2">РОЛИ Я</text>
+</svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5: 3 PORTALS (KIDS / TEENS / ADULTS) ==================== -->
+<section class="slide" id="s5" style="justify-content: space-between;">
+  <img src="img/generations.jpg" alt="Три возраста" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; z-index: 0;">
+  <div style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(9,12,34,0.86) 0%, rgba(9,12,34,0.16) 36%, rgba(9,12,34,0.24) 58%, rgba(9,12,34,0.94) 84%, rgba(9,12,34,0.98) 100%);"></div>
+
+  <div class="slide-inner" style="flex: 1; justify-content: space-between; min-height: calc(100vh - 130px);">
+    <div>
+      <div class="slide-meta" style="margin-bottom: 16px;">
+        <span class="pill">Для каждого возраста — своя суперсила</span>
+        <span class="pg">05 / 09</span>
+      </div>
+      <h2 class="disp" style="font-size: clamp(26px, 3.6vw, 42px); font-weight: 900; text-align: center; text-shadow: 0 4px 24px rgba(0,0,0,0.6);">
+        Одна игра — <span class="grad-text">три поколения открытий</span>
+      </h2>
+    </div>
+
+    <div class="gen-grid">
+      <div class="glass" style="padding: 22px 24px; background: rgba(14,18,44,0.84); border-top: 4px solid #FFB830;">
+        <div class="disp" style="font-size: 12px; font-weight: 800; color: #FFD07B; letter-spacing: 1.5px;">9–12 ЛЕТ</div>
+        <div class="disp" style="font-size: 24px; font-weight: 900; margin: 4px 0 8px;">ДЕТИ</div>
+        <div style="font-size: 14px; color: #E2E8F8; line-height: 1.45;">Язык чувств · Уверенность<br>Выход из «уступить или подраться»</div>
+      </div>
+
+      <div class="glass" style="padding: 22px 24px; background: rgba(14,18,44,0.84); border-top: 4px solid #00E5D4;">
+        <div class="disp" style="font-size: 12px; font-weight: 800; color: #70FFF4; letter-spacing: 1.5px;">13–17 ЛЕТ</div>
+        <div class="disp" style="font-size: 24px; font-weight: 900; margin: 4px 0 8px;">ПОДРОСТКИ</div>
+        <div style="font-size: 14px; color: #E2E8F8; line-height: 1.45;">Границы без ссор · Отпор давлению<br>Честный разговор без нотаций</div>
+      </div>
+
+      <div class="glass" style="padding: 22px 24px; background: rgba(14,18,44,0.84); border-top: 4px solid #C084FC;">
+        <div class="disp" style="font-size: 12px; font-weight: 800; color: #E9D5FF; letter-spacing: 1.5px;">18+ И СЕМЬИ</div>
+        <div class="disp" style="font-size: 24px; font-weight: 900; margin: 4px 0 8px;">ВЗРОСЛЫЕ</div>
+        <div style="font-size: 14px; color: #E2E8F8; line-height: 1.45;">Выход из сценариев · Сила «тени»<br>Общий язык дома и в карьере</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 6: 1 SITUATION = 4 CARDS ==================== -->
+<section class="slide" id="s6">
+  <div class="orb" style="width: 440px; height: 440px; background: #FF4D6A; bottom: -150px; left: -60px;"></div>
+  <div class="orb" style="width: 440px; height: 440px; background: #00E5D4; top: -120px; right: -40px;"></div>
+  <div class="slide-inner">
+    <div class="slide-meta">
+      <span class="pill">Живой пример раунда</span>
+      <span class="pg">06 / 09</span>
+    </div>
+
+    <div style="text-align: center;">
+      <div style="font-family: Montserrat, sans-serif; font-size: 12px; font-weight: 800; color: var(--cyan); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">ОДНА КАРТА СИТУАЦИИ</div>
+      <div class="glass" style="display: inline-block; padding: 14px 30px; border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.09);">
+        <span class="disp" style="font-size: clamp(18px, 2.3vw, 25px); font-weight: 800; color: #FFFFFF;">«Сильный сотрудник постоянно опаздывает»</span>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="play-card" style="background: linear-gradient(155deg, #2D1B69 0%, #15193B 100%); border: 2px solid #A78BFA; transform: rotate(-2deg);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div class="pc-num" style="color: #C4B5FD;">20</div>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="1.8"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 7h4l-2-7z"/><path d="M19 7l-2 7h4l-2-7z"/></svg>
+        </div>
+        <div>
+          <div style="font-size: 10px; letter-spacing: 1.8px; color: #C4B5FD; font-weight: 800;">СТАРШАЯ РОЛЬ</div>
+          <div class="pc-role">Законодатель</div>
+        </div>
+        <div style="border-top: 1px solid rgba(196,181,253,0.28); padding-top: 14px;">
+          <div class="pc-move">«Чёткие правила и выговор. Закон един для всех»</div>
+        </div>
+      </div>
+
+      <div class="play-card" style="background: linear-gradient(155deg, #5C1D3E 0%, #1A1636 100%); border: 2px solid #FF6B8B; transform: translateY(-10px) rotate(-0.6deg);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div class="pc-num" style="color: #FF8DA6;">03</div>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF8DA6" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div>
+          <div style="font-size: 10px; letter-spacing: 1.8px; color: #FF8DA6; font-weight: 800;">РОЛЬ РОСТА</div>
+          <div class="pc-role">Мать</div>
+        </div>
+        <div style="border-top: 1px solid rgba(255,141,166,0.28); padding-top: 14px;">
+          <div class="pc-move">«Ввести гибкий график и поддержать талант»</div>
+        </div>
+      </div>
+
+      <div class="play-card" style="background: linear-gradient(155deg, #5A3B0D 0%, #1A1636 100%); border: 2px solid #FFB830; transform: translateY(-10px) rotate(0.6deg);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div class="pc-num" style="color: #FFD07B;">06</div>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFD07B" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div>
+          <div style="font-size: 10px; letter-spacing: 1.8px; color: #FFD07B; font-weight: 800;">РОЛЬ ВЫГОДЫ</div>
+          <div class="pc-role">Искуситель</div>
+        </div>
+        <div style="border-top: 1px solid rgba(255,208,123,0.28); padding-top: 14px;">
+          <div class="pc-move">«Договор: свободный старт в обмен на +20% KPI»</div>
+        </div>
+      </div>
+
+      <div class="play-card" style="background: linear-gradient(155deg, #0A4652 0%, #12183A 100%); border: 2px solid #00E5D4; transform: rotate(2deg);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div class="pc-num" style="color: #6CF7EE;">04</div>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6CF7EE" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div>
+          <div style="font-size: 10px; letter-spacing: 1.8px; color: #6CF7EE; font-weight: 800;">РОЛЬ ДАННЫХ</div>
+          <div class="pc-role">Аналитик</div>
+        </div>
+        <div style="border-top: 1px solid rgba(108,247,238,0.28); padding-top: 14px;">
+          <div class="pc-move">«Оценить реальный ущерб и цифры команды»</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; color: #CBD5E1;">
+      За одним столом рождается <span style="color: var(--cyan);">целая копилка готовых стратегий</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7: CUSTOM DECKS ==================== -->
+<section class="slide" id="s7">
+  <div class="orb" style="width: 460px; height: 460px; background: #FFB830; top: -150px; left: 320px; opacity: 0.24;"></div>
+  <div class="orb" style="width: 440px; height: 440px; background: #8B5CF6; bottom: -140px; right: 60px;"></div>
+  <div class="slide-inner">
+    <div class="slide-meta">
+      <span class="pill">Конструктор ситуаций</span>
+      <span class="pg">07 / 09</span>
+    </div>
+
+    <div class="decks-layout">
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <div class="disp grad-warm" style="font-size: clamp(68px, 8vw, 106px); font-weight: 900; line-height: 0.9; letter-spacing: -3px;">500+</div>
+        <h2 class="disp" style="font-size: clamp(24px, 2.8vw, 32px); font-weight: 900; line-height: 1.15;">
+          готовых ситуаций<br>в 10 тематических колодах
+        </h2>
+        <div class="glass" style="padding: 18px 20px; border: 1.5px solid var(--cyan); background: rgba(0,229,212,0.12);">
+          <div class="disp" style="font-size: 14px; font-weight: 900; color: #70FFF4; margin-bottom: 6px;">+ СОБЕРЁМ КОЛОДУ ПОД ВАШ ЗАПРОС</div>
+          <div style="font-size: 13.5px; color: #E2E8F8; line-height: 1.45;">Любая профессия, отдел, школа или острая тема семьи — 40–50 живых карточек под ключ.</div>
+        </div>
+      </div>
+
+      <div class="decks-mosaic">
+        <div class="deck-tile" style="background: linear-gradient(145deg, rgba(139,92,246,0.28), rgba(18,23,56,0.9)); border: 1.5px solid rgba(167,139,250,0.5);">
+          <span style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #D8B4FE;">50 КАРТ</span>
+          <div class="disp" style="font-size: 17px; font-weight: 800;">Взрослые<br>и Соло</div>
+        </div>
+        <div class="deck-tile" style="background: linear-gradient(145deg, rgba(0,229,212,0.25), rgba(18,23,56,0.9)); border: 1.5px solid rgba(0,229,212,0.5);">
+          <span style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #70FFF4;">100 КАРТ</span>
+          <div class="disp" style="font-size: 17px; font-weight: 800;">Подростки<br>13–17</div>
+        </div>
+        <div class="deck-tile" style="background: linear-gradient(145deg, rgba(255,184,48,0.26), rgba(18,23,56,0.9)); border: 1.5px solid rgba(255,184,48,0.55);">
+          <span style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #FFD07B;">100 КАРТ</span>
+          <div class="disp" style="font-size: 17px; font-weight: 800;">Дети<br>9–12</div>
+        </div>
+        <div class="deck-tile" style="background: linear-gradient(145deg, rgba(255,77,106,0.28), rgba(18,23,56,0.9)); border: 1.5px solid rgba(255,107,139,0.55);">
+          <span style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #FF8DA6;">40 КАРТ</span>
+          <div class="disp" style="font-size: 17px; font-weight: 800;">Семья<br>и быт</div>
+        </div>
+        <div class="deck-tile" style="background: linear-gradient(145deg, rgba(244,114,182,0.28), rgba(18,23,56,0.9)); border: 1.5px solid rgba(244,114,182,0.55);">
+          <span style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #F9A8D4;">50 КАРТ</span>
+          <div class="disp" style="font-size: 17px; font-weight: 800;">Бьюти и<br>Wellness</div>
+        </div>
+        <div class="deck-tile" style="background: linear-gradient(145deg, rgba(56,189,248,0.26), rgba(18,23,56,0.9)); border: 1.5px solid rgba(56,189,248,0.55);">
+          <span style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #7DD3FC;">100 КАРТ</span>
+          <div class="disp" style="font-size: 17px; font-weight: 800;">Практики и<br>тренеры</div>
+        </div>
+        <div class="deck-tile span-all" style="grid-column: span 3; min-height: 100px; background: linear-gradient(90deg, rgba(255,77,106,0.22), rgba(139,92,246,0.28), rgba(0,229,212,0.22)); border: 1.5px dashed rgba(255,255,255,0.45); flex-direction: row; align-items: center; justify-content: space-between; padding: 18px 24px;">
+          <div>
+            <div style="font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 800; color: #FFD07B; letter-spacing: 1.5px;">НА ЗАКАЗ · ВАША НИША</div>
+            <div class="disp" style="font-size: clamp(16px, 1.8vw, 20px); font-weight: 900; margin-top: 4px;">Продажи · IT · Медицина · HoReCa · Топ-менеджмент</div>
+          </div>
+          <div style="font-family: Montserrat, sans-serif; font-size: 32px; font-weight: 900; color: var(--cyan);">+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8: CORPORATE SYNERGY ==================== -->
+<section class="slide" id="s8">
+  <div class="slide-inner">
+    <div class="slide-meta">
+      <span class="pill">Для бизнеса и команд (B2B)</span>
+      <span class="pg">08 / 09</span>
+    </div>
+
+    <div class="corp-layout">
+      <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+        <h2 class="disp" style="font-size: clamp(26px, 3.2vw, 38px); font-weight: 900; line-height: 1.1;">
+          Настройка коллектива<br><span class="grad-text">без скучных тестов</span>
+        </h2>
+        <div style="flex: 1; min-height: 290px; border-radius: 20px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.16); position: relative;">
+          <img src="img/corporate.jpg" alt="Командная синергия" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 54%, rgba(9,12,34,0.92) 100%); display: flex; align-items: flex-end; padding: 16px; gap: 10px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 110px; background: rgba(0,229,212,0.18); border: 1px solid rgba(0,229,212,0.45); border-radius: 10px; padding: 9px 10px; font-family: Montserrat, sans-serif; font-size: 11.5px; font-weight: 800; text-align: center;">Зоны роста</div>
+            <div style="flex: 1; min-width: 110px; background: rgba(255,77,106,0.22); border: 1px solid rgba(255,107,139,0.5); border-radius: 10px; padding: 9px 10px; font-family: Montserrat, sans-serif; font-size: 11.5px; font-weight: 800; text-align: center;">Ноль токсичности</div>
+            <div style="flex: 1; min-width: 110px; background: rgba(139,92,246,0.24); border: 1px solid rgba(196,181,253,0.5); border-radius: 10px; padding: 9px 10px; font-family: Montserrat, sans-serif; font-size: 11.5px; font-weight: 800; text-align: center;">Общий язык ролей</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+        <div class="glass" style="padding: 18px 16px 12px 16px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <div class="disp" style="font-size: 12px; font-weight: 800; color: var(--cyan); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;">Баланс ролей в отделе</div>
+          <svg viewBox="0 0 420 310" class="svg-fluid radar-svg" xmlns="http://www.w3.org/2000/svg">
+<polygon points="210.0,108.3 235.7,123.2 235.7,152.8 210.0,167.7 184.3,152.8 184.3,123.1" fill="none" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<polygon points="210.0,78.6 261.4,108.3 261.4,167.7 210.0,197.4 158.6,167.7 158.6,108.3" fill="none" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<polygon points="210.0,48.0 287.9,93.0 287.9,183.0 210.0,228.0 132.1,183.0 132.1,93.0" fill="none" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="210.0" y1="138" x2="210.0" y2="48.0" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<text x="210.0" y="26.0" text-anchor="middle" fill="#E2E8F0" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Лидерство</text>
+<line x1="210.0" y1="138" x2="287.9" y2="93.0" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<text x="303.5" y="88.0" text-anchor="start" fill="#E2E8F0" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Аналитика</text>
+<line x1="210.0" y1="138" x2="287.9" y2="183.0" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<text x="303.5" y="196.0" text-anchor="start" fill="#E2E8F0" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Дипломатия</text>
+<line x1="210.0" y1="138" x2="210.0" y2="228.0" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<text x="210.0" y="256.0" text-anchor="middle" fill="#E2E8F0" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Гибкость</text>
+<line x1="210.0" y1="138" x2="132.1" y2="183.0" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<text x="116.5" y="196.0" text-anchor="end" fill="#E2E8F0" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Границы</text>
+<line x1="210.0" y1="138" x2="132.1" y2="93.0" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1"/>
+<text x="116.5" y="88.0" text-anchor="end" fill="#E2E8F0" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Инновации</text>
+<polygon points="210.0,106.5 281.7,96.6 231.8,150.6 210.0,166.8 174.9,158.2 186.6,124.5" fill="#FF5468" fill-opacity="0.25" stroke="#FF5468" stroke-width="2.2" stroke-dasharray="4 3"/>
+<polygon points="210.0,61.5 273.9,101.1 278.6,177.6 210.0,213.6 143.0,176.7 146.1,101.1" fill="#00D4C8" fill-opacity="0.26" stroke="#00D4C8" stroke-width="2.6"/>
+<rect x="52" y="284" width="12" height="8" rx="2" fill="#FF5468"/>
+<text x="70" y="292" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11" font-weight="600">До: перекос ролей</text>
+<rect x="208" y="284" width="12" height="8" rx="2" fill="#00D4C8"/>
+<text x="226" y="292" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="700">После: баланс и синергия</text>
+</svg>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="glass" style="padding: 15px 14px; text-align: center;">
+            <div class="disp" style="font-size: 24px; font-weight: 900; color: #FFD07B;">до 12 чел</div>
+            <div style="font-size: 11.5px; color: #BAC4E0; margin-top: 2px;">3–4 часа · Офис / онлайн</div>
+          </div>
+          <div class="glass" style="padding: 15px 14px; text-align: center; border-color: rgba(0,229,212,0.45);">
+            <div class="disp" style="font-size: 24px; font-weight: 900; color: var(--cyan);">Карта команды</div>
+            <div style="font-size: 11.5px; color: #BAC4E0; margin-top: 2px;">+ план по зонам роста</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9: BOLD CTA POSTER ==================== -->
+<section class="slide" id="s9">
+  <div class="orb" style="width: 560px; height: 560px; background: #FF4D6A; top: -160px; left: -100px; opacity: 0.34;"></div>
+  <div class="orb" style="width: 560px; height: 560px; background: #00E5D4; bottom: -180px; right: -80px; opacity: 0.30;"></div>
+  <div class="orb" style="width: 380px; height: 380px; background: #7C4DFF; top: 180px; left: 40%; opacity: 0.26;"></div>
+
+  <div class="slide-inner" style="text-align: center; align-items: center;">
+    <div class="slide-meta" style="width: 100%;">
+      <span class="pill">Территория Себя · ИДП</span>
+      <span class="pg">09 / 09</span>
+    </div>
+
+    <div>
+      <h2 class="disp grad-text" style="font-size: clamp(40px, 5.8vw, 68px); font-weight: 900; line-height: 1.02; letter-spacing: -1.8px;">СЫГРАЙ<br>НОВУЮ РОЛЬ</h2>
+      <div class="disp" style="font-size: clamp(16px, 2vw, 21px); font-weight: 600; color: #DCE3F5; margin-top: 16px;">
+        Открой 22 стратегии жизни, семьи и бизнеса за одну игру
+      </div>
+    </div>
+
+    <div class="cta-cards">
+      <div class="glass" style="padding: 22px 20px; border-top: 4px solid var(--cyan);">
+        <div class="disp" style="font-size: 18px; font-weight: 900;">Открытая игра / Соло</div>
+        <div style="font-size: 13px; color: #B8C5E8; margin-top: 6px;">Взрослые · Подростки · Дети</div>
+      </div>
+      <div class="glass" style="padding: 22px 20px; border-top: 4px solid var(--amber);">
+        <div class="disp" style="font-size: 18px; font-weight: 900;">Семья и Школа</div>
+        <div style="font-size: 13px; color: #B8C5E8; margin-top: 6px;">Общий язык + ИДП семьи</div>
+      </div>
+      <div class="glass" style="padding: 22px 20px; border-top: 4px solid var(--coral);">
+        <div class="disp" style="font-size: 18px; font-weight: 900;">Корпоратив под ключ</div>
+        <div style="font-size: 13px; color: #B8C5E8; margin-top: 6px;">Своя колода + аудит команды</div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px;">
+      <a class="btn-primary" href="https://territory.website/">https://territory.website/</a>
+      <a class="btn-outline" href="tel:+79213285956">8 (921) 328-59-56</a>
+      <a class="btn-outline" style="border-color: rgba(167,139,250,0.6); background: rgba(139,92,246,0.16);" href="https://t.me/bons_oleg" target="_blank" rel="noopener">Написать в Telegram</a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; font-size: 13px; color: #9BA7CA; margin-top: 4px;">
+      <a href="Territory_of_Self_Teaser.pdf" target="_blank" rel="noopener" style="color: #70FFF4; text-decoration: underline;">Скачать тизер (PDF)</a>
+      <span>·</span>
+      <a href="Territory_of_Self_Presentation.pdf" target="_blank" rel="noopener" style="color: #CBD5E1; text-decoration: underline;">Скачать полную презентацию (PDF, 13 слайдов)</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dots = Array.from(document.querySelectorAll('.dot-btn'));
+    let current = 0;
+
+    function setActive(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+
+    function goTo(idx) {
+      const target = Math.max(0, Math.min(slides.length - 1, idx));
+      setActive(target);
+      slides[target].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    dots.forEach(btn => {
+      btn.addEventListener('click', () => goTo(parseInt(btn.dataset.slide, 10)));
+    });
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    if (btnPrev) btnPrev.addEventListener('click', () => goTo(current - 1));
+    if (btnNext) btnNext.addEventListener('click', () => goTo(current + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(current - 1);
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = slides.indexOf(entry.target);
+            if (idx !== -1) setActive(idx);
+          }
+        });
+      }, { threshold: 0.55 });
+      slides.forEach((s) => obs.observe(s));
+    }
+    // Support ?slide=N for instant jump (useful for direct deep links)
+    const sp = new URLSearchParams(window.location.search);
+    const jump = parseInt(sp.get('slide'), 10);
+    if (jump >= 1 && jump <= slides.length) {
+      document.documentElement.style.scrollBehavior = 'auto';
+      slides[jump - 1].scrollIntoView({ behavior: 'instant', block: 'start' });
+      setActive(jump - 1);
+      setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 100);
+    }
+  })();
+</script>
+</body>
+</html>
