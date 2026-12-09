@@ -76,17 +76,17 @@
 </head>
 
 <body>
-  <!-- React & ReactDOM (Required for Zoom Embedded SDK) -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- React & ReactDOM (Required for Zoom Embedded SDK) - deferred so external CDNs never block site startup -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" defer></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" defer></script>
 
   <!-- Zoom Meeting SDK -->
-  <script src="https://source.zoom.us/zoom-meeting-embedded-3.10.0.min.js"></script>
+  <script src="https://source.zoom.us/zoom-meeting-embedded-3.10.0.min.js" defer></script>
   <!-- CryptoJS for Signature -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-  <script src="zoom_service.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" defer></script>
+  <script src="zoom_service.js" defer></script>
 
-  <script src="flutter_bootstrap.js?v=1.56.2" async></script>
+  <script src="flutter_bootstrap.js?v=1.61.1" async></script>
 </body>
 
 </html>
