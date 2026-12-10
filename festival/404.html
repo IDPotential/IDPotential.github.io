@@ -69,8 +69,27 @@
 
       function bootFlutter() {
         removeSplash();
+        var APP_V = '1.61.3';
+        try {
+          if (localStorage.getItem('tr_sw_clean_v') !== APP_V) {
+            localStorage.setItem('tr_sw_clean_v', APP_V);
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                regs.forEach(function (r) {
+                  var u = (r.active && r.active.scriptURL) || '';
+                  if (u.indexOf('flutter_service_worker') !== -1) r.unregister();
+                });
+              }).catch(function () {});
+            }
+            if ('caches' in window) {
+              caches.keys().then(function (keys) {
+                keys.forEach(function (k) { if (k.indexOf('flutter') !== -1) caches.delete(k); });
+              }).catch(function () {});
+            }
+          }
+        } catch (e) {}
         var s = document.createElement('script');
-        s.src = '/flutter_bootstrap.js?v=1.54.10';
+        s.src = '/flutter_bootstrap.js?v=1.61.3';
         s.async = true;
         document.body.appendChild(s);
       }

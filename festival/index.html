@@ -86,7 +86,35 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" defer></script>
   <script src="zoom_service.js" defer></script>
 
-  <script src="flutter_bootstrap.js?v=1.61.1" async></script>
+  <script>
+    // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
+    (function () {
+      var APP_V = '1.61.3';
+      try {
+        if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
+        localStorage.setItem('tr_sw_clean_v', APP_V);
+      } catch (e) {}
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
+            if (u.indexOf('flutter_service_worker') !== -1) {
+              r.unregister();
+            }
+          });
+        }).catch(function () {});
+      }
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) {
+            if (k.indexOf('flutter') !== -1) caches.delete(k);
+          });
+        }).catch(function () {});
+      }
+    })();
+  </script>
+
+  <script src="flutter_bootstrap.js?v=1.61.3" async></script>
 </body>
 
 </html>
