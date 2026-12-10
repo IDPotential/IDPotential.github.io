@@ -149,7 +149,7 @@
   <script>
     // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
     (function () {
-      var APP_V = '1.61.11';
+      var APP_V = '1.61.12';
       try {
         if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
         localStorage.setItem('tr_sw_clean_v', APP_V);
@@ -174,7 +174,7 @@
     })();
   </script>
 
-  <script src="flutter_bootstrap.js?v=1.61.11" async></script>
+  <script src="flutter_bootstrap.js?v=1.61.12" async></script>
 </body>
 
 </html>
