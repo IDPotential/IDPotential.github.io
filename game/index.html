@@ -138,11 +138,13 @@
       color: #090C22;
       padding: 8px 16px;
       border-radius: 999px;
+      border: none;
+      cursor: pointer;
       background: linear-gradient(95deg, #FF4D6A, #FFB830);
       box-shadow: 0 4px 16px rgba(255,77,106,0.32);
-      transition: transform 0.2s;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .nav-cta:hover { transform: translateY(-1px); }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,77,106,0.48); }
 
     /* Slide sections */
     .slide {
@@ -281,6 +283,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      border: none;
+      cursor: pointer;
       background: linear-gradient(95deg, #FF4D6A 0%, #FF7A59 50%, #FFB830 100%);
       color: #090C22;
       font-family: 'Montserrat', sans-serif;
@@ -487,6 +491,279 @@
       .play-card { min-height: 215px; }
       .btn-primary, .btn-outline { width: 100%; font-size: 14px; padding: 13px 18px; }
     }
+
+    /* Booking Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 8, 22, 0.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: linear-gradient(165deg, #141A3A 0%, #0E132B 100%);
+      border: 1.5px solid rgba(139, 92, 246, 0.5);
+      border-radius: 22px;
+      padding: 24px 24px 22px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(139, 92, 246, 0.18);
+      animation: modalIn 0.22s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .modal-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+    .modal-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.25;
+    }
+    .modal-sub {
+      font-size: 12.5px;
+      color: #94A3B8;
+      margin-top: 3px;
+    }
+    .modal-close {
+      margin-left: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: #CBD5E1;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(255,77,106,0.22); color: #FFFFFF; border-color: rgba(255,77,106,0.5); }
+    .bk-label {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #C4B5FD;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .bk-games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .bk-game-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(9, 12, 34, 0.75);
+      border: 1.2px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+      width: 100%;
+      color: #FFFFFF;
+      font-family: inherit;
+    }
+    .bk-game-opt:hover { border-color: rgba(167, 139, 250, 0.55); background: rgba(139, 92, 246, 0.10); }
+    .bk-game-opt.selected {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: #A78BFA;
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35);
+    }
+    .bk-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35);
+      margin-top: 2px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .bk-game-opt.selected .bk-radio { border-color: #00E5D4; }
+    .bk-game-opt.selected .bk-radio::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: #00E5D4;
+    }
+    .bk-game-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .bk-game-meta {
+      font-size: 11.8px;
+      color: #CBD5E1;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .bk-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      color: #94A3B8;
+      font-size: 13px;
+    }
+    .bk-spin {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(0,229,212,0.25);
+      border-top-color: #00E5D4;
+      border-radius: 50%;
+      animation: bkSpin 0.75s linear infinite;
+    }
+    @keyframes bkSpin { to { transform: rotate(360deg); } }
+    .bk-field { margin-bottom: 11px; }
+    .bk-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #CBD5E1;
+      margin-bottom: 5px;
+    }
+    .bk-input, .bk-textarea {
+      width: 100%;
+      background: rgba(9, 12, 34, 0.82);
+      border: 1.2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 11px 13px;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .bk-input:focus, .bk-textarea:focus {
+      border-color: #00E5D4;
+      box-shadow: 0 0 0 3px rgba(0, 229, 212, 0.16);
+    }
+    .bk-input::placeholder, .bk-textarea::placeholder { color: rgba(255,255,255,0.32); }
+    .bk-hint { font-size: 11.2px; color: #94A3B8; margin-top: 4px; }
+    .bk-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      margin: 12px 0 14px;
+      font-size: 11.8px;
+      color: #CBD5E1;
+      line-height: 1.4;
+    }
+    .bk-consent input {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: #00E5D4;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .bk-consent.err { border-color: #FF4D6A; background: rgba(255, 77, 106, 0.10); }
+    .bk-error {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 77, 106, 0.14);
+      border: 1px solid rgba(255, 77, 106, 0.5);
+      color: #FDA4AF;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .bk-error.show { display: block; }
+    .bk-submit {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 13px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      color: #090C22;
+      background: linear-gradient(95deg, #FF4D6A 0%, #FF7A59 50%, #FFB830 100%);
+      box-shadow: 0 10px 28px rgba(255, 77, 106, 0.34);
+      transition: transform 0.18s, opacity 0.18s;
+    }
+    .bk-submit:hover:not(:disabled) { transform: translateY(-1px); }
+    .bk-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .bk-success {
+      display: none;
+      text-align: center;
+      padding: 12px 6px 6px;
+    }
+    .bk-success.show { display: block; }
+    .bk-ok-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid #34D399;
+      color: #34D399;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bk-ok-game {
+      color: #70FFF4;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+    .bk-ok-text {
+      font-size: 13px;
+      color: #CBD5E1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
   </style>
 </head>
 <body>
@@ -511,7 +788,7 @@
   <div class="nav-right">
     <a class="nav-phone" href="tel:+79213285956">8 (921) 328-59-56</a>
     <a class="nav-pdf" href="Territory_of_Self_Teaser.pdf" target="_blank" rel="noopener">PDF</a>
-    <a class="nav-cta" href="https://t.me/bons_oleg" target="_blank" rel="noopener">Записаться</a>
+    <button type="button" class="nav-cta" data-open-booking>Записаться</button>
   </div>
 </header>
 
@@ -1181,9 +1458,10 @@
     </div>
 
     <div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px;">
-      <a class="btn-primary" href="https://territory.website/">https://territory.website/</a>
+      <button type="button" class="btn-primary" data-open-booking>🎲 Записаться на игру</button>
       <a class="btn-outline" href="tel:+79213285956">8 (921) 328-59-56</a>
       <a class="btn-outline" style="border-color: rgba(167,139,250,0.6); background: rgba(139,92,246,0.16);" href="https://t.me/bons_oleg" target="_blank" rel="noopener">Написать в Telegram</a>
+      <a class="btn-outline" style="border-color: rgba(255,255,255,0.24); background: rgba(255,255,255,0.06);" href="https://territory.website/">https://territory.website/</a>
     </div>
 
     <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; font-size: 13px; color: #9BA7CA; margin-top: 4px;">
@@ -1193,6 +1471,69 @@
     </div>
   </div>
 </section>
+
+<!-- ==================== GAME BOOKING POPUP MODAL ==================== -->
+<div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+  <div class="modal-card">
+    <div id="bkFormWrap">
+      <div class="modal-head">
+        <div class="modal-icon">🎲</div>
+        <div>
+          <div class="modal-title" id="bookingModalTitle">Запись на игру «Территория Себя»</div>
+          <div class="modal-sub">Выберите актуальную игру и оставьте контакты</div>
+        </div>
+        <button type="button" class="modal-close" id="bkCloseBtn" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <form id="bkForm" novalidate>
+        <span class="bk-label">Выберите актуальную игру *</span>
+        <div class="bk-games-list" id="bkGamesList">
+          <div class="bk-loader"><div class="bk-spin"></div><span>Загружаем расписание игр...</span></div>
+        </div>
+
+        <div class="bk-field">
+          <label for="bkName">Ваше имя *</label>
+          <input class="bk-input" id="bkName" name="name" type="text" placeholder="Например: Анна" autocomplete="name" required>
+        </div>
+
+        <div class="bk-field">
+          <label for="bkPhone">Телефон *</label>
+          <input class="bk-input" id="bkPhone" name="phone" type="tel" placeholder="+7 (999) 123-45-67" autocomplete="tel" required>
+        </div>
+
+        <div class="bk-field">
+          <label for="bkBirthDate">Дата рождения *</label>
+          <input class="bk-input" id="bkBirthDate" name="birthDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" required>
+          <div class="bk-hint">Для подготовки вашей персональной карты ролей ИДП к игре</div>
+        </div>
+
+        <div class="bk-field">
+          <label for="bkComment">Комментарий (необязательно)</label>
+          <textarea class="bk-textarea" id="bkComment" name="comment" rows="2" placeholder="Например: приду с другом или запрос на корпоративную / семейную игру"></textarea>
+        </div>
+
+        <label class="bk-consent" id="bkConsentBox">
+          <input type="checkbox" id="bkConsent">
+          <span>Я даю согласие на обработку моих персональных данных в соответствии с Федеральным законом № 152-ФЗ «О персональных данных» для связи и организации участия в игре.</span>
+        </label>
+
+        <div class="bk-error" id="bkError"></div>
+
+        <button type="submit" class="bk-submit" id="bkSubmitBtn">Записаться на игру</button>
+      </form>
+    </div>
+
+    <div class="bk-success" id="bkSuccess">
+      <div class="bk-ok-circle">✓</div>
+      <div class="modal-title" style="font-size: 20px;">Заявка успешно отправлена!</div>
+      <div class="bk-ok-game" id="bkConfirmedGame"></div>
+      <div class="bk-ok-text">
+        Организатор получил вашу заявку в системе и в Telegram и скоро свяжется с вами для подтверждения участия.
+      </div>
+      <button type="button" class="bk-submit" id="bkDoneBtn">Отлично!</button>
+    </div>
+  </div>
+</div>
 
 <script>
   (function () {
@@ -1220,7 +1561,15 @@
     if (btnPrev) btnPrev.addEventListener('click', () => goTo(current - 1));
     if (btnNext) btnNext.addEventListener('click', () => goTo(current + 1));
 
+    const modal = document.getElementById('bookingModal');
+
     window.addEventListener('keydown', (e) => {
+      if (modal && modal.classList.contains('open')) {
+        if (e.key === 'Escape') closeBookingModal();
+        return;
+      }
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
         goTo(current + 1);
@@ -1241,7 +1590,252 @@
       }, { threshold: 0.55 });
       slides.forEach((s) => obs.observe(s));
     }
-    // Support ?slide=N for instant jump (useful for direct deep links)
+
+    // ---- Booking Modal Logic (Live Active Games + Form Submit) ----
+    const API_BASE = 'https://135.106.154.146.sslip.io/idp-api';
+    const gamesListEl = document.getElementById('bkGamesList');
+    const formWrap = document.getElementById('bkFormWrap');
+    const successWrap = document.getElementById('bkSuccess');
+    const formEl = document.getElementById('bkForm');
+    const errEl = document.getElementById('bkError');
+    const submitBtn = document.getElementById('bkSubmitBtn');
+    const nameInput = document.getElementById('bkName');
+    const phoneInput = document.getElementById('bkPhone');
+    const dobInput = document.getElementById('bkBirthDate');
+    const commentInput = document.getElementById('bkComment');
+    const consentInput = document.getElementById('bkConsent');
+    const consentBox = document.getElementById('bkConsentBox');
+    const confirmedGameEl = document.getElementById('bkConfirmedGame');
+
+    let activeGames = [];
+    let selectedGameId = '_nearest';
+    let gamesLoadedOnce = false;
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        errEl.textContent = '';
+        errEl.classList.remove('show');
+      } else {
+        errEl.textContent = msg;
+        errEl.classList.add('show');
+      }
+    }
+
+    function renderGamesOptions() {
+      const htmlParts = [];
+      activeGames.forEach((g) => {
+        const id = String(g.id || '');
+        const sel = selectedGameId === id ? 'selected' : '';
+        const meta = [];
+        if (g.dateDisplay) meta.push('📅 ' + g.dateDisplay);
+        if (g.format) meta.push((g.format === 'Очно' ? '📍 ' : '💻 ') + g.format);
+        if (g.hostName) meta.push('👤 ' + g.hostName);
+        htmlParts.push(
+          '<button type="button" class="bk-game-opt ' + sel + '" data-gid="' + escHtml(id) + '">' +
+            '<span class="bk-radio"></span>' +
+            '<span>' +
+              '<div class="bk-game-title">' + escHtml(g.title || 'Игра «Территория Себя»') + '</div>' +
+              (meta.length ? '<div class="bk-game-meta">' + escHtml(meta.join(' • ')) + '</div>' : '') +
+            '</span>' +
+          '</button>'
+        );
+      });
+      const fallbackLabel = activeGames.length
+        ? 'Другая дата / уточнить с организатором'
+        : 'Ближайшая игра «Территория Себя» (уточнить дату)';
+      htmlParts.push(
+        '<button type="button" class="bk-game-opt ' + (selectedGameId === '_nearest' ? 'selected' : '') + '" data-gid="_nearest">' +
+          '<span class="bk-radio"></span>' +
+          '<span><div class="bk-game-title" style="font-size:12.8px;font-weight:700;color:#CBD5E1;">' + escHtml(fallbackLabel) + '</div></span>' +
+        '</button>'
+      );
+      gamesListEl.innerHTML = htmlParts.join('');
+      gamesListEl.querySelectorAll('.bk-game-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedGameId = btn.getAttribute('data-gid') || '_nearest';
+          renderGamesOptions();
+        });
+      });
+    }
+
+    async function loadActiveGames() {
+      gamesListEl.innerHTML = '<div class="bk-loader"><div class="bk-spin"></div><span>Загружаем расписание игр...</span></div>';
+      try {
+        const resp = await fetch(API_BASE + '/public/active-games');
+        if (resp.ok) {
+          const data = await resp.json();
+          activeGames = Array.isArray(data.games) ? data.games : [];
+          selectedGameId = activeGames.length ? String(activeGames[0].id) : '_nearest';
+          gamesLoadedOnce = true;
+          renderGamesOptions();
+          return;
+        }
+      } catch (_) {}
+      activeGames = [];
+      selectedGameId = '_nearest';
+      renderGamesOptions();
+    }
+
+    function openBookingModal() {
+      formWrap.style.display = 'block';
+      successWrap.classList.remove('show');
+      showError('');
+      consentBox.classList.remove('err');
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (!gamesLoadedOnce) {
+        loadActiveGames();
+      } else {
+        renderGamesOptions();
+      }
+      setTimeout(() => { if (nameInput) nameInput.focus(); }, 60);
+    }
+
+    function closeBookingModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-open-booking]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openBookingModal();
+      });
+    });
+
+    document.getElementById('bkCloseBtn').addEventListener('click', closeBookingModal);
+    document.getElementById('bkDoneBtn').addEventListener('click', closeBookingModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeBookingModal();
+    });
+
+    // Phone mask: +7 (XXX) XXX-XX-XX
+    phoneInput.addEventListener('input', () => {
+      let digits = phoneInput.value.replace(/\D/g, '');
+      if (!digits) { phoneInput.value = ''; return; }
+      if (digits[0] === '8') digits = '7' + digits.slice(1);
+      if (digits[0] !== '7') digits = '7' + digits;
+      digits = digits.slice(0, 11);
+      let out = '+7';
+      if (digits.length > 1) out += ' (' + digits.slice(1, 4);
+      if (digits.length >= 4) out += ') ' + digits.slice(4, 7);
+      if (digits.length >= 7) out += '-' + digits.slice(7, 9);
+      if (digits.length >= 9) out += '-' + digits.slice(9, 11);
+      phoneInput.value = out;
+    });
+
+    // Birth date mask: DD.MM.YYYY
+    dobInput.addEventListener('input', () => {
+      const d = dobInput.value.replace(/\D/g, '').slice(0, 8);
+      let out = d.slice(0, 2);
+      if (d.length > 2) out += '.' + d.slice(2, 4);
+      if (d.length > 4) out += '.' + d.slice(4, 8);
+      dobInput.value = out;
+    });
+
+    consentInput.addEventListener('change', () => {
+      if (consentInput.checked) consentBox.classList.remove('err');
+    });
+
+    function isValidDob(str) {
+      if (!/^\d{2}\.\d{2}\.\d{4}$/.test(str)) return false;
+      const parts = str.split('.').map(Number);
+      const d = parts[0], m = parts[1], y = parts[2];
+      const nowY = new Date().getFullYear();
+      if (y < 1910 || y > nowY || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const phoneDigits = phone.replace(/\D/g, '');
+      const birthDate = dobInput.value.trim();
+      const comment = commentInput.value.trim();
+
+      if (name.length < 2) {
+        showError('Пожалуйста, укажите ваше имя.');
+        nameInput.focus();
+        return;
+      }
+      if (phoneDigits.length < 10) {
+        showError('Пожалуйста, укажите корректный номер телефона.');
+        phoneInput.focus();
+        return;
+      }
+      if (!isValidDob(birthDate)) {
+        showError('Укажите корректную дату рождения в формате ДД.ММ.ГГГГ.');
+        dobInput.focus();
+        return;
+      }
+      if (!consentInput.checked) {
+        consentBox.classList.add('err');
+        showError('Необходимо дать согласие на обработку персональных данных (152-ФЗ).');
+        return;
+      }
+
+      let gameId = '';
+      let gameTitle = 'Ближайшая игра «Территория Себя» (уточнить дату)';
+      let gameDate = '';
+      if (selectedGameId && selectedGameId !== '_nearest') {
+        const found = activeGames.find((g) => String(g.id) === selectedGameId);
+        if (found) {
+          gameId = String(found.id);
+          gameTitle = String(found.title || gameTitle);
+          gameDate = String(found.dateDisplay || '');
+        }
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправляем заявку...';
+
+      try {
+        const resp = await fetch(API_BASE + '/public/game-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            phone,
+            birthDate,
+            gameId,
+            gameTitle,
+            gameDate,
+            comment,
+            consentAccepted: true,
+          }),
+        });
+        if (resp.ok) {
+          const fullLbl = gameDate ? (gameTitle + ' (' + gameDate + ')') : gameTitle;
+          confirmedGameEl.textContent = fullLbl;
+          formWrap.style.display = 'none';
+          successWrap.classList.add('show');
+          formEl.reset();
+        } else {
+          let detail = 'Не удалось отправить заявку. Попробуйте ещё раз.';
+          try {
+            const errJson = await resp.json();
+            if (errJson && errJson.detail) detail = String(errJson.detail);
+          } catch (_) {}
+          showError(detail);
+        }
+      } catch (_) {
+        showError('Ошибка соединения с сервером. Проверьте интернет или позвоните по номеру 8 (921) 328-59-56.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Записаться на игру';
+      }
+    });
+
+    // Support ?slide=N and ?book=1 deep links
     const sp = new URLSearchParams(window.location.search);
     const jump = parseInt(sp.get('slide'), 10);
     if (jump >= 1 && jump <= slides.length) {
@@ -1249,6 +1843,9 @@
       slides[jump - 1].scrollIntoView({ behavior: 'instant', block: 'start' });
       setActive(jump - 1);
       setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 100);
+    }
+    if (sp.get('book') === '1') {
+      openBookingModal();
     }
   })();
 </script>
