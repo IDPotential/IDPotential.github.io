@@ -146262,7 +146262,7 @@ case"game":r.Do(r.f,r.gaPl())
 break
 case"it_solutions":r.Do(r.r,r.gab6())
 break
-case"event_crm":r.fg("https://territory.website/enent")
+case"event_crm":r.fg("https://territory.website/event")
 break
 case"festival":r.a8x()
 break
@@ -146780,7 +146780,7 @@ A.buK.prototype={
 $0(){var s=this.a,r=s.c
 r.toString
 A.ab(r,!1).a7(null)
-s.fg("https://territory.website/enent")},
+s.fg("https://territory.website/event")},
 $S:0}
 A.buL.prototype={
 $0(){this.a.fg(u.H)},
@@ -146902,7 +146902,7 @@ A.buX.prototype={
 $0(){return A.bJ_(this.a)},
 $S:0}
 A.buY.prototype={
-$0(){return this.a.fg("https://territory.website/enent")},
+$0(){return this.a.fg("https://territory.website/event")},
 $S:0}
 A.bvt.prototype={
 $2(a,b){var s=b.w<700?1:2,r=this.b?315:295,q=this.a
@@ -146948,7 +146948,7 @@ A.bvb.prototype={
 $0(){return A.aKw(this.a,"\u0411\u043e\u0442 \u0434\u043b\u044f \u0444\u0435\u0441\u0442\u0438\u0432\u0430\u043b\u044f / \u0444\u043e\u0440\u0443\u043c\u0430 + Event-CRM")},
 $S:0}
 A.bvc.prototype={
-$0(){return this.a.fg("https://territory.website/enent")},
+$0(){return this.a.fg("https://territory.website/event")},
 $S:0}
 A.bvd.prototype={
 $0(){return this.a.fg(u.H)},
@@ -166802,7 +166802,7 @@ B.In=s(["bazar","bazar ert\u0259si","\xe7\u0259r\u015f\u0259nb\u0259 ax\u015fam\
 B.b7H=new A.fz("diagnostic","\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0414\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u043a\u0443","\u0420\u0430\u0441\u0447\u0451\u0442 \u043c\u0430\u0442\u0440\u0438\u0446\u044b \u0418\u0414\u041f / \u043b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442",B.jR,B.aq,!0)
 B.b7I=new A.fz("game","\u0418\u0433\u0440\u0430 \xab\u0422\u0435\u0440\u0440\u0438\u0442\u043e\u0440\u0438\u044f \u0421\u0435\u0431\u044f\xbb","\u041f\u0435\u0440\u0435\u0445\u043e\u0434 \u043a \u0431\u043b\u043e\u043a\u0443 \u0438\u0433\u0440\u044b \u0438 \u0437\u0430\u043f\u0438\u0441\u0438",B.jQ,B.bj,!1)
 B.b7L=new A.fz("it_solutions","IT-\u0440\u0435\u0448\u0435\u043d\u0438\u044f \u0438 \u0411\u043e\u0442\u044b","\u041f\u0435\u0440\u0435\u0445\u043e\u0434 \u043a Event-CRM \u0438 \u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u043a\u0435 \u0431\u043e\u0442\u043e\u0432",B.og,B.da,!1)
-B.b7O=new A.fz("event_crm","Event-CRM (\u043f\u0440\u0435\u0437\u0435\u043d\u0442\u0430\u0446\u0438\u044f)","\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u044f\u0440\u043a\u0438\u0439 \u0442\u0438\u0437\u0435\u0440 /enent",B.jP,B.js,!1)
+B.b7O=new A.fz("event_crm","Event-CRM (\u043f\u0440\u0435\u0437\u0435\u043d\u0442\u0430\u0446\u0438\u044f)","\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u044f\u0440\u043a\u0438\u0439 \u0442\u0438\u0437\u0435\u0440 /event",B.jP,B.js,!1)
 B.b7J=new A.fz("festival","\u0424\u0435\u0441\u0442\u0438\u0432\u0430\u043b\u044c \u0418\u0433\u0440","\u041f\u0435\u0440\u0435\u0445\u043e\u0434 \u043d\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u0444\u0435\u0441\u0442\u0438\u0432\u0430\u043b\u044f",B.uS,B.eJ,!1)
 B.b7N=new A.fz("studio","\u0412\u0438\u0434\u0435\u043e\u0441\u0442\u0443\u0434\u0438\u044f (\u043a\u0430\u043b\u044c\u043a\u0443\u043b\u044f\u0442\u043e\u0440)","\u0420\u0430\u0441\u0447\u0451\u0442 \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u0438 \u0438 \u0431\u0440\u043e\u043d\u044c \u0441\u044a\u0451\u043c\u043a\u0438",B.lB,B.b1,!1)
 B.b7M=new A.fz("printing","\u0422\u0438\u043f\u043e\u0433\u0440\u0430\u0444\u0438\u044f Info Cards","\u041a\u0430\u0440\u0442\u044b, \u043a\u043e\u043b\u043e\u0434\u044b \u041c\u0410\u041a \u0438 \u043a\u043e\u043d\u0441\u0430\u043b\u0442\u0438\u043d\u0433",B.uV,B.l4,!1)
