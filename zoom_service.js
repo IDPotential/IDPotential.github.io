@@ -2,8 +2,48 @@
 let client = null;
 let isGridMode = false;
 let gridUpdateInterval = null;
+let _zoomDepsPromise = null;
+
+function _loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+        if (document.querySelector('script[src="' + src + '"]')) {
+            resolve();
+            return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Failed to load script: ' + src));
+        document.head.appendChild(s);
+    });
+}
+
+async function ensureZoomSdkLoaded() {
+    if (typeof ZoomMtgEmbedded !== 'undefined' && typeof CryptoJS !== 'undefined') {
+        return;
+    }
+    if (_zoomDepsPromise) return _zoomDepsPromise;
+    _zoomDepsPromise = (async () => {
+        console.log('Lazy-loading Zoom Meeting SDK & dependencies on demand...');
+        await _loadExternalScript('https://unpkg.com/react@18/umd/react.production.min.js');
+        await _loadExternalScript('https://unpkg.com/react-dom@18/umd/react-dom.production.min.js');
+        await Promise.all([
+            _loadExternalScript('https://source.zoom.us/zoom-meeting-embedded-3.10.0.min.js'),
+            _loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js'),
+        ]);
+        console.log('Zoom Meeting SDK loaded successfully');
+    })().catch((err) => {
+        _zoomDepsPromise = null;
+        throw err;
+    });
+    return _zoomDepsPromise;
+}
 
 async function initZoom(meetingNumber, password, userName, sdkKey, sdkSecret, customization = {}) {
+    // Load heavy Zoom SDK + React + CryptoJS ONLY when actually joining an online game
+    await ensureZoomSdkLoaded();
+
     // Ensure strict cleanup before trying to initialize a new session
     await leaveZoom();
 
@@ -337,7 +377,7 @@ async function leaveZoom() {
 
     // Try to destroy the client instance if method exists (cleaner teardown)
     try {
-        if (typeof ZoomMtgEmbedded.destroyClient === 'function') {
+        if (typeof ZoomMtgEmbedded !== 'undefined' && typeof ZoomMtgEmbedded.destroyClient === 'function') {
             ZoomMtgEmbedded.destroyClient();
             client = null; // Important: reset global variable
             console.log('Destroyed Zoom Client');

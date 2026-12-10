@@ -72,24 +72,87 @@
       position: relative;
       overflow: hidden;
     }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070B1E;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #app-boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 25% 20%, rgba(59,130,246,0.22), transparent 48%),
+                  radial-gradient(circle at 80% 80%, rgba(139,92,246,0.20), transparent 50%),
+                  #070B1E;
+      transition: opacity 0.25s ease;
+    }
+    #app-boot-splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .boot-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: #38BDF8;
+      border-right-color: #A78BFA;
+      animation: bootSpin 0.85s linear infinite;
+    }
+    .boot-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #FFFFFF;
+    }
+    .boot-sub {
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+    @keyframes bootSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 
 <body>
-  <!-- React & ReactDOM (Required for Zoom Embedded SDK) - deferred so external CDNs never block site startup -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" defer></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" defer></script>
+  <div id="app-boot-splash">
+    <div class="boot-ring"></div>
+    <div class="boot-title">ТЕРРИТОРИЯ РАЗВИТИЯ</div>
+    <div class="boot-sub">Загрузка экосистемы…</div>
+  </div>
 
-  <!-- Zoom Meeting SDK -->
-  <script src="https://source.zoom.us/zoom-meeting-embedded-3.10.0.min.js" defer></script>
-  <!-- CryptoJS for Signature -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" defer></script>
-  <script src="zoom_service.js" defer></script>
+  <!-- Zoom SDK, React & CryptoJS are lazy-loaded on demand inside zoom_service.js ONLY when joining an online game -->
+  <script src="zoom_service.js?v=1.61.8" defer></script>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var sp = document.getElementById('app-boot-splash');
+      if (sp) {
+        sp.classList.add('fade-out');
+        setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 280);
+      }
+    });
+    // Fallback removal after 8s in case event fires early
+    setTimeout(function () {
+      var sp = document.getElementById('app-boot-splash');
+      if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+    }, 8000);
+  </script>
 
   <script>
     // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
     (function () {
-      var APP_V = '1.61.7';
+      var APP_V = '1.61.8';
       try {
         if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
         localStorage.setItem('tr_sw_clean_v', APP_V);
@@ -114,7 +177,7 @@
     })();
   </script>
 
-  <script src="flutter_bootstrap.js?v=1.61.7" async></script>
+  <script src="flutter_bootstrap.js?v=1.61.8" async></script>
 </body>
 
 </html>
