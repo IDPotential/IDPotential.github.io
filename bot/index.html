@@ -517,15 +517,25 @@
     const consentIn = document.getElementById('reqConsent');
     const consentBox = document.getElementById('reqConsentBox');
     const srvSel = document.getElementById('reqService');
+    const specSel = document.getElementById('reqSpecialist');
 
     function showErr(m) {
       if (!m) { errEl.textContent = ''; errEl.classList.remove('show'); }
       else { errEl.textContent = m; errEl.classList.add('show'); }
     }
-    function openModal(preset) {
+    function openModal(preset, specPreset) {
       if (preset && srvSel) {
         for (const opt of srvSel.options) {
           if (opt.value.toLowerCase().includes(preset.toLowerCase())) { srvSel.value = opt.value; break; }
+        }
+      }
+      if (specSel) {
+        if (specPreset) {
+          for (const opt of specSel.options) {
+            if (opt.value.toLowerCase().includes(specPreset.toLowerCase())) { specSel.value = opt.value; break; }
+          }
+        } else {
+          specSel.selectedIndex = 0;
         }
       }
       fWrap.style.display = 'block';
@@ -537,7 +547,10 @@
     }
     function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; }
     document.querySelectorAll('[data-open-modal]').forEach((el) => {
-      el.addEventListener('click', (e) => { e.preventDefault(); openModal(el.getAttribute('data-preset') || ''); });
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openModal(el.getAttribute('data-preset') || '', el.getAttribute('data-specialist') || '');
+      });
     });
     document.getElementById('reqCloseBtn').addEventListener('click', closeModal);
     document.getElementById('reqDoneBtn').addEventListener('click', closeModal);
@@ -565,6 +578,7 @@
       const phone = phoneIn.value.trim();
       const comment = document.getElementById('reqComment').value.trim();
       const service = srvSel.value;
+      const specialist = specSel ? specSel.value : '';
       if (name.length < 2) { showErr('Укажите ваше имя.'); return; }
       if (phone.replace(/\D/g, '').length < 10) { showErr('Укажите корректный номер телефона.'); return; }
       if (!consentIn.checked) { consentBox.classList.add('err'); showErr('Необходимо согласие на обработку ПДн (152-ФЗ).'); return; }
@@ -572,16 +586,18 @@
       subBtn.disabled = true;
       subBtn.textContent = 'Отправляем...';
       try {
+        const payload = {
+          requestType: 'it_bot',
+          name, phone, service, comment, consentAccepted: true
+        };
+        if (specialist) payload.extraInfo = 'Специалист: ' + specialist;
         const resp = await fetch(API_BASE + '/public/service-request', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            requestType: 'it_bot',
-            name, phone, service, comment, consentAccepted: true
-          })
+          body: JSON.stringify(payload)
         });
         if (resp.ok) {
-          okSrv.textContent = service;
+          okSrv.textContent = specialist ? (service + ' · ' + specialist) : service;
           fWrap.style.display = 'none';
           okWrap.classList.add('show');
           form.reset();

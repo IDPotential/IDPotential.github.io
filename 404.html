@@ -60,7 +60,7 @@
   <script>
     (function () {
       var seg = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
-      var reserved = { '': 1, 'festival': 1, 'game': 1, 'idp': 1, 'bot': 1, 'consult': 1, 'enent': 1, 'event': 1, 'assets': 1, 'canvaskit': 1, 'icons': 1 };
+      var reserved = { '': 1, 'festival': 1, 'game': 1, 'idp': 1, 'bot': 1, 'consult': 1, 'natali': 1, 'oleg': 1, 'ekaterina': 1, 'enent': 1, 'event': 1, 'assets': 1, 'canvaskit': 1, 'icons': 1 };
 
       function removeSplash() {
         var splash = document.getElementById('tenant-splash');
@@ -69,7 +69,7 @@
 
       function bootFlutter() {
         removeSplash();
-        var APP_V = '1.61.6';
+        var APP_V = '1.61.7';
         try {
           if (localStorage.getItem('tr_sw_clean_v') !== APP_V) {
             localStorage.setItem('tr_sw_clean_v', APP_V);
@@ -89,7 +89,7 @@
           }
         } catch (e) {}
         var s = document.createElement('script');
-        s.src = '/flutter_bootstrap.js?v=1.61.6';
+        s.src = '/flutter_bootstrap.js?v=1.61.7';
         s.async = true;
         document.body.appendChild(s);
       }
