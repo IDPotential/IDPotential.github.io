@@ -135,24 +135,21 @@
   <script src="zoom_service.js?v=1.61.8" defer></script>
 
   <script>
-    window.addEventListener('flutter-first-frame', function () {
+    window.hideAppBootSplash = function () {
       var sp = document.getElementById('app-boot-splash');
-      if (sp) {
-        sp.classList.add('fade-out');
-        setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 280);
-      }
-    });
-    // Fallback removal after 8s in case event fires early
-    setTimeout(function () {
-      var sp = document.getElementById('app-boot-splash');
-      if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
-    }, 8000);
+      if (!sp || sp.dataset.hiding) return;
+      sp.dataset.hiding = '1';
+      sp.classList.add('fade-out');
+      setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 280);
+    };
+    // Safety fallback if app initialization takes unusually long
+    setTimeout(window.hideAppBootSplash, 10000);
   </script>
 
   <script>
     // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
     (function () {
-      var APP_V = '1.61.9';
+      var APP_V = '1.61.10';
       try {
         if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
         localStorage.setItem('tr_sw_clean_v', APP_V);
@@ -177,7 +174,7 @@
     })();
   </script>
 
-  <script src="flutter_bootstrap.js?v=1.61.9" async></script>
+  <script src="flutter_bootstrap.js?v=1.61.10" async></script>
 </body>
 
 </html>
