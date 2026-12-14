@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Видеокомната — Территория Себя</title>
+  <style>
+    :root {
+      --bg: #070B1E;
+      --card: #0E162E;
+      --border: rgba(56, 189, 248, 0.28);
+      --cyan: #38BDF8;
+      --teal: #00E5D4;
+      --violet: #A78BFA;
+      --danger: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 229, 212, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 88%, rgba(139, 92, 246, 0.16), transparent 40%),
+        var(--bg);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(10, 16, 36, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      min-height: 42px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+      flex-shrink: 0;
+    }
+    .live-dot.off {
+      background: #64748B;
+      box-shadow: none;
+    }
+    .room-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7DD3FC;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+    .stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-auto-rows: minmax(110px, 1fr);
+      overflow-y: auto;
+      align-content: stretch;
+    }
+    .grid.pinned {
+      grid-template-columns: 1fr;
+    }
+    .tile {
+      position: relative;
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      min-height: 110px;
+    }
+    .tile.speaking {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(0, 229, 212, 0.25), 0 0 18px rgba(0, 229, 212, 0.32);
+    }
+    .tile.is-pinned {
+      grid-column: 1 / -1;
+      min-height: 260px;
+    }
+    .tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #050814;
+      display: block;
+    }
+    .tile video.mirror {
+      transform: scaleX(-1);
+    }
+    .tile video.screen {
+      object-fit: contain;
+    }
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(167, 139, 250, 0.3));
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #E0F2FE;
+    }
+    .tile-label {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .name-badge {
+      background: rgba(7, 11, 30, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      max-width: 78%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-icons {
+      display: flex;
+      gap: 4px;
+    }
+    .mini-badge {
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(10, 16, 36, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.13); }
+    .btn.off {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #FCA5A5;
+    }
+    .btn.active {
+      background: rgba(0, 229, 212, 0.18);
+      border-color: rgba(0, 229, 212, 0.55);
+      color: #70FFF4;
+    }
+    .btn.danger {
+      background: #DC2626;
+      border-color: #EF4444;
+      color: #fff;
+    }
+    .btn.danger:hover { background: #B91C1C; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 11, 30, 0.88);
+      z-index: 20;
+    }
+    .overlay.hidden { display: none; }
+    .card-box {
+      max-width: 390px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .card-box h2 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .card-box p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .cta-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #00E5D4, #38BDF8);
+      color: #070B1E;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .audio-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: rgba(245, 158, 11, 0.18);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .audio-banner.show { display: flex; }
+    @media (max-width: 560px) {
+      .btn span.lbl { display: none; }
+      .btn { padding: 9px 11px; }
+      .grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div id="liveDot" class="live-dot off"></div>
+        <div id="roomTitle" class="room-title">Видеокомната игры</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="countPill" class="pill">0 участников</span>
+        <button id="popoutBtn" class="btn" style="padding:4px 9px;font-size:11px;" title="Открыть в новой вкладке">↗</button>
+      </div>
+    </div>
+
+    <div id="audioBanner" class="audio-banner">
+      🔊 Нажмите здесь, чтобы включить звук собеседников
+    </div>
+
+    <div class="stage">
+      <div id="videoGrid" class="grid"></div>
+      <div id="audioContainer" style="display:none;"></div>
+
+      <div id="overlay" class="overlay">
+        <div class="card-box">
+          <h2 id="ovTitle">Подключение к видеокомнате…</h2>
+          <p id="ovText">Запрашиваем защищённое соединение с сервером Территории Развития (РФ).</p>
+          <button id="ovBtn" class="cta-primary" style="display:none;">Подключиться</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="micBtn" class="btn">🎤 <span class="lbl">Микрофон</span></button>
+      <button id="camBtn" class="btn">📹 <span class="lbl">Камера</span></button>
+      <button id="flipBtn" class="btn" style="display:none;">🔄 <span class="lbl">Камера</span></button>
+      <button id="screenBtn" class="btn">🖥️ <span class="lbl">Экран</span></button>
+      <button id="fsBtn" class="btn">⛶ <span class="lbl">Во весь экран</span></button>
+      <button id="leaveBtn" class="btn danger">📞 <span class="lbl">Выйти</span></button>
+    </div>
+  </div>
+
+  <script src="/livekit-client.umd.min.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const roomName = (params.get('room') || 'territory_game').trim();
+      const userName = (params.get('name') || 'Участник').trim();
+      const identity = (params.get('identity') || ('u_' + Math.random().toString(36).slice(2, 9))).trim();
+      const isHost = params.get('host') === '1' || params.get('host') === 'true';
+      const titleParam = (params.get('title') || '').trim();
+
+      const roomTitleEl = document.getElementById('roomTitle');
+      const countPillEl = document.getElementById('countPill');
+      const liveDotEl = document.getElementById('liveDot');
+      const gridEl = document.getElementById('videoGrid');
+      const audioContainer = document.getElementById('audioContainer');
+      const audioBanner = document.getElementById('audioBanner');
+      const overlay = document.getElementById('overlay');
+      const ovTitle = document.getElementById('ovTitle');
+      const ovText = document.getElementById('ovText');
+      const ovBtn = document.getElementById('ovBtn');
+
+      const micBtn = document.getElementById('micBtn');
+      const camBtn = document.getElementById('camBtn');
+      const flipBtn = document.getElementById('flipBtn');
+      const screenBtn = document.getElementById('screenBtn');
+      const fsBtn = document.getElementById('fsBtn');
+      const leaveBtn = document.getElementById('leaveBtn');
+      const popoutBtn = document.getElementById('popoutBtn');
+
+      roomTitleEl.textContent = titleParam ? ('Видео · ' + titleParam) : ('Видеокомната · ' + roomName);
+
+      if (window.top === window.self) {
+        popoutBtn.style.display = 'none';
+      } else {
+        popoutBtn.onclick = () => window.open(window.location.href, '_blank', 'noopener');
+      }
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        screenBtn.style.display = 'none';
+        flipBtn.style.display = 'inline-flex';
+      }
+
+      let room = null;
+      let micEnabled = true;
+      let camEnabled = true;
+      let screenEnabled = false;
+      let facingMode = 'user';
+      let pinnedKey = null;
+
+      function initials(name) {
+        const parts = (name || 'У').trim().split(/\s+/);
+        return ((parts[0] || 'У')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+      }
+
+      function showOverlay(title, text, btnText, onClick) {
+        ovTitle.textContent = title;
+        ovText.textContent = text;
+        if (btnText) {
+          ovBtn.textContent = btnText;
+          ovBtn.style.display = 'block';
+          ovBtn.onclick = onClick;
+        } else {
+          ovBtn.style.display = 'none';
+        }
+        overlay.classList.remove('hidden');
+      }
+
+      function hideOverlay() {
+        overlay.classList.add('hidden');
+      }
+
+      function updateControlButtons() {
+        micBtn.className = 'btn ' + (micEnabled ? 'active' : 'off');
+        micBtn.innerHTML = (micEnabled ? '🎤' : '🔇') + ' <span class="lbl">' + (micEnabled ? 'Микрофон' : 'Выкл.') + '</span>';
+
+        camBtn.className = 'btn ' + (camEnabled ? 'active' : 'off');
+        camBtn.innerHTML = (camEnabled ? '📹' : '🚫') + ' <span class="lbl">' + (camEnabled ? 'Камера' : 'Выкл.') + '</span>';
+
+        screenBtn.className = 'btn ' + (screenEnabled ? 'active' : '');
+      }
+
+      function updateParticipantCount() {
+        if (!room) {
+          countPillEl.textContent = '0 участников';
+          return;
+        }
+        const total = 1 + room.remoteParticipants.size;
+        const word = total === 1 ? 'участник' : (total < 5 ? 'участника' : 'участников');
+        countPillEl.textContent = total + ' ' + word;
+      }
+
+      function renderParticipants() {
+        if (!room) return;
+        updateParticipantCount();
+
+        const list = [room.localParticipant, ...Array.from(room.remoteParticipants.values())];
+        const existingKeys = new Set();
+
+        for (const p of list) {
+          const isLocal = p === room.localParticipant;
+          const displayName = (p.name || p.identity || 'Участник') + (isLocal ? ' (Вы)' : '');
+
+          // 1. Camera tile
+          const camKey = p.sid + '_cam';
+          existingKeys.add(camKey);
+          renderTile(camKey, p, displayName, isLocal, false);
+
+          // 2. Screen share tile if active
+          const screenPub = p.getTrackPublication(LivekitClient.Track.Source.ScreenShare);
+          if (screenPub && screenPub.track && !screenPub.isMuted) {
+            const scrKey = p.sid + '_scr';
+            existingKeys.add(scrKey);
+            renderTile(scrKey, p, '🖥️ Экран · ' + (p.name || p.identity), isLocal, true, screenPub.track);
+          }
+        }
+
+        // Remove stale tiles
+        Array.from(gridEl.children).forEach((el) => {
+          if (!existingKeys.has(el.dataset.key)) {
+            el.remove();
+          }
+        });
+      }
+
+      function renderTile(key, participant, displayName, isLocal, isScreen, explicitTrack) {
+        let tile = gridEl.querySelector('[data-key="' + CSS.escape(key) + '"]');
+        if (!tile) {
+          tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.dataset.key = key;
+          tile.onclick = () => {
+            pinnedKey = (pinnedKey === key) ? null : key;
+            Array.from(gridEl.children).forEach((t) => {
+              t.classList.toggle('is-pinned', t.dataset.key === pinnedKey);
+            });
+          };
+          gridEl.appendChild(tile);
+        }
+
+        tile.classList.toggle('is-pinned', pinnedKey === key);
+        tile.classList.toggle('speaking', !!participant.isSpeaking && !isScreen);
+
+        const camPub = participant.getTrackPublication(LivekitClient.Track.Source.Camera);
+        const videoTrack = isScreen ? explicitTrack : (camPub && !camPub.isMuted ? camPub.track : null);
+        const micPub = participant.getTrackPublication(LivekitClient.Track.Source.Microphone);
+        const micMuted = !micPub || micPub.isMuted;
+
+        let mediaSlot = tile.querySelector('.media-slot');
+        if (!mediaSlot) {
+          mediaSlot = document.createElement('div');
+          mediaSlot.className = 'media-slot';
+          mediaSlot.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
+          tile.appendChild(mediaSlot);
+        }
+
+        const currentTrackSid = mediaSlot.dataset.trackSid || '';
+        const nextTrackSid = videoTrack ? (videoTrack.sid || 'local_' + key) : '';
+
+        if (currentTrackSid !== nextTrackSid) {
+          mediaSlot.innerHTML = '';
+          mediaSlot.dataset.trackSid = nextTrackSid;
+          if (videoTrack) {
+            const vid = videoTrack.attach();
+            vid.autoplay = true;
+            vid.playsInline = true;
+            if (isLocal) vid.muted = true;
+            if (isLocal && !isScreen && facingMode === 'user') vid.classList.add('mirror');
+            if (isScreen) vid.classList.add('screen');
+            mediaSlot.appendChild(vid);
+          } else {
+            const av = document.createElement('div');
+            av.className = 'avatar-wrap';
+            av.innerHTML = '<div class="avatar">' + initials(displayName) + '</div>';
+            mediaSlot.appendChild(av);
+          }
+        }
+
+        let label = tile.querySelector('.tile-label');
+        if (!label) {
+          label = document.createElement('div');
+          label.className = 'tile-label';
+          tile.appendChild(label);
+        }
+        label.innerHTML =
+          '<span class="name-badge"></span>' +
+          '<div class="status-icons">' + (micMuted && !isScreen ? '<span class="mini-badge">🔇</span>' : '') + '</div>';
+        label.querySelector('.name-badge').textContent = displayName;
+      }
+
+      async function connectRoom() {
+        if (typeof LivekitClient === 'undefined') {
+          showOverlay('Ошибка загрузки SDK', 'Не удалось загрузить модуль видеосвязи. Обновите страницу.', 'Повторить', connectRoom);
+          return;
+        }
+        showOverlay('Подключение к видеокомнате…', 'Настраиваем канал видео и звука (сервер РФ)…');
+        try {
+          const resp = await fetch('/livekit-api/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              room: roomName,
+              name: userName,
+              identity: identity,
+              isHost: isHost
+            })
+          });
+          if (!resp.ok) throw new Error('Token API HTTP ' + resp.status);
+          const data = await resp.json();
+
+          room = new LivekitClient.Room({
+            adaptiveStream: true,
+            dynacast: true,
+            videoCaptureDefaults: {
+              resolution: LivekitClient.VideoPresets.h540.resolution,
+              facingMode: facingMode
+            },
+            publishDefaults: {
+              simulcast: true,
+              videoEncoding: LivekitClient.VideoPresets.h540.encoding
+            }
+          });
+
+          room.on(LivekitClient.RoomEvent.ParticipantConnected, renderParticipants);
+          room.on(LivekitClient.RoomEvent.ParticipantDisconnected, renderParticipants);
+          room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+            if (track.kind === LivekitClient.Track.Kind.Audio) {
+              const el = track.attach();
+              el.autoplay = true;
+              audioContainer.appendChild(el);
+            }
+            renderParticipants();
+          });
+          room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+            track.detach().forEach((el) => el.remove());
+            renderParticipants();
+          });
+          room.on(LivekitClient.RoomEvent.LocalTrackPublished, renderParticipants);
+          room.on(LivekitClient.RoomEvent.LocalTrackUnpublished, renderParticipants);
+          room.on(LivekitClient.RoomEvent.TrackMuted, renderParticipants);
+          room.on(LivekitClient.RoomEvent.TrackUnmuted, renderParticipants);
+          room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged, renderParticipants);
+          room.on(LivekitClient.RoomEvent.AudioPlaybackStatusChanged, () => {
+            audioBanner.classList.toggle('show', !room.canPlaybackAudio);
+          });
+          room.on(LivekitClient.RoomEvent.Disconnected, () => {
+            liveDotEl.classList.add('off');
+            showOverlay('Вы вышли из видеокомнаты', 'Камера и микрофон отключены.', 'Подключиться снова', connectRoom);
+          });
+
+          await room.connect(data.wsUrl, data.token);
+          liveDotEl.classList.remove('off');
+          hideOverlay();
+
+          // Enable camera & mic gracefully (never fail join if user has no camera/mic)
+          try {
+            await room.localParticipant.setMicrophoneEnabled(true);
+            micEnabled = true;
+          } catch (e) {
+            console.warn('Mic denied/unavailable:', e);
+            micEnabled = false;
+          }
+          try {
+            await room.localParticipant.setCameraEnabled(true);
+            camEnabled = true;
+          } catch (e) {
+            console.warn('Camera denied/unavailable:', e);
+            camEnabled = false;
+          }
+
+          if (!room.canPlaybackAudio) {
+            audioBanner.classList.add('show');
+          }
+
+          updateControlButtons();
+          renderParticipants();
+        } catch (err) {
+          console.error('LiveKit connect error:', err);
+          liveDotEl.classList.add('off');
+          showOverlay(
+            'Не удалось подключиться',
+            'Проверьте интернет и разрешение на камеру/микрофон (' + (err && err.message ? err.message : err) + ')',
+            'Повторить',
+            connectRoom
+          );
+        }
+      }
+
+      audioBanner.onclick = async () => {
+        if (!room) return;
+        try {
+          await room.startAudio();
+          audioBanner.classList.remove('show');
+        } catch (_) {}
+      };
+
+      micBtn.onclick = async () => {
+        if (!room) return;
+        try {
+          const next = !micEnabled;
+          await room.localParticipant.setMicrophoneEnabled(next);
+          micEnabled = next;
+          updateControlButtons();
+          renderParticipants();
+        } catch (e) {
+          alert('Нет доступа к микрофону в браузере.');
+        }
+      };
+
+      camBtn.onclick = async () => {
+        if (!room) return;
+        try {
+          const next = !camEnabled;
+          await room.localParticipant.setCameraEnabled(next);
+          camEnabled = next;
+          updateControlButtons();
+          renderParticipants();
+        } catch (e) {
+          alert('Нет доступа к камере в браузере.');
+        }
+      };
+
+      flipBtn.onclick = async () => {
+        if (!room || !camEnabled) return;
+        facingMode = facingMode === 'user' ? 'environment' : 'user';
+        try {
+          await room.localParticipant.setCameraEnabled(false);
+          await room.localParticipant.setCameraEnabled(true, { facingMode: facingMode });
+          renderParticipants();
+        } catch (_) {}
+      };
+
+      screenBtn.onclick = async () => {
+        if (!room) return;
+        try {
+          const next = !screenEnabled;
+          await room.localParticipant.setScreenShareEnabled(next);
+          screenEnabled = next;
+          updateControlButtons();
+          renderParticipants();
+        } catch (_) {}
+      };
+
+      fsBtn.onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      };
+
+      leaveBtn.onclick = async () => {
+        if (room) {
+          await room.disconnect();
+          room = null;
+        }
+        gridEl.innerHTML = '';
+        audioContainer.innerHTML = '';
+        try { window.parent?.postMessage({ type: 'territory_video_left' }, '*'); } catch (_) {}
+      };
+
+      window.addEventListener('beforeunload', () => {
+        try { room?.disconnect(); } catch (_) {}
+      });
+
+      connectRoom();
+    })();
+  </script>
+</body>
+</html>
