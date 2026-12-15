@@ -4,7 +4,7 @@ const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
 const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c3192785bd",
-"version.json": "dda1b3563de5979b15cfa95181f0f7ad",
+"version.json": "ddb6e0ef3d3a53c3913f22065da3dda7",
 "event/index.html": "1ea843bdf88ebd2116e8e4147535762e",
 "event/EventCRM_Teaser.pdf": "79780b8fc1f3def864f7f5733dd9a202",
 "video-room/index.html": "d481d7d888e2f07c223ab5eef59ebd30",
@@ -156,7 +156,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "game/img/corporate.jpg": "fd27799fbf5f64d9c5589e4389ce3f1d",
 "game/Territory_of_Self_Presentation.pdf": "883b4b2af7a67f4fbe37bb722d427e82",
 "zoom_service.js": "5bbd0ac85ef90e6a64796769da698315",
-"flutter_bootstrap.js": "29ebe2d6b975b0857357fcfd8ee324ed",
+"flutter_bootstrap.js": "a817a3933699a14489a42cc66875900e",
 "oleg/index.html": "63f5a0b4f0b5ac218741afc761b8af6c",
 "oleg/img/portrait.jpg": "3fc381a85703448982d7ec7d28cbdf6a",
 "ekaterina/index.html": "c021449311c609fb16f42a7f9cb7a4d0",
