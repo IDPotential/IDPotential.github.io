@@ -141,7 +141,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "testportal/floors/floor_4_web.jpg": "f334c73ecaafd1bf9613e6847dbfecc8",
 "testportal/index.html": "4b20da31c49f0a56d46aef36136cdc34",
 "bot/index.html": "c94349988c2838bdf0095224d22c4cc9",
-"bot/Bots_IT_Teaser.pdf": "4c341ee6ec3c19f1eddefaeebd01e6f9",
+"bot/Bots_IT_Teaser.pdf": "5fbef88cc4ec5b44e72c8763ecc931c9",
 "index.html": "9acf24b446c2cb2bbee9f2b179c5a400",
 "/": "9acf24b446c2cb2bbee9f2b179c5a400",
 "icons/Icon-maskable-192.png": "f3939e049bc4c588ea6d37527b4bd07b",
@@ -156,7 +156,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "game/img/corporate.jpg": "fd27799fbf5f64d9c5589e4389ce3f1d",
 "game/Territory_of_Self_Presentation.pdf": "883b4b2af7a67f4fbe37bb722d427e82",
 "zoom_service.js": "5bbd0ac85ef90e6a64796769da698315",
-"flutter_bootstrap.js": "8c28149a39945c0e1629b3b5089b25c5",
+"flutter_bootstrap.js": "342d600ffcb8e8c9a384016deda57d0a",
 "oleg/index.html": "63f5a0b4f0b5ac218741afc761b8af6c",
 "oleg/img/portrait.jpg": "3fc381a85703448982d7ec7d28cbdf6a",
 "ekaterina/index.html": "c021449311c609fb16f42a7f9cb7a4d0",
@@ -176,10 +176,10 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "natali/index.html": "bc1f9cb255e80214578eb0a9bffc11d3",
 "natali/img/portrait.jpg": "11a5e8dcdb9137383c9f85f28ec58556",
 "livekit-client.umd.min.js": "8f5a02675a98fe4f27128823c2fed22e",
-"idp/IDP_Diagnostic_Teaser.pdf": "c94ce4bb98cebe2b8712f60085efe329",
+"idp/IDP_Diagnostic_Teaser.pdf": "f374973d8c97e4a40a331cdc45d5fdc8",
 "idp/index.html": "c19b441b6984dbd8fcaf0721c8960014",
 "consult/index.html": "9a24ff06819103541c5b35d5c84b780c",
-"consult/Consultations_Teaser.pdf": "dc8eb566d4f44ba3b5221645b575211c",
+"consult/Consultations_Teaser.pdf": "6df25627c355338206f2940a6613a3e1",
 "manifest.json": "4e84999547363880dbcf685cfb455098"};
 // The application shell files that are downloaded before a service worker can
 // start.
