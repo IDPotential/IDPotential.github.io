@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Контент-план — Территория Развития (Админ)</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=3" />
+<style>
+  :root {
+    --bg: #060b1a;
+    --panel: rgba(13, 22, 48, 0.92);
+    --panel2: #121f42;
+    --panel3: #091229;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-gold: rgba(245, 194, 92, 0.45);
+    --gold: #f5ce78;
+    --cyan: #38bdf8;
+    --teal: #5eead4;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --ok: #10b981;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 18% 0%, #132550 0%, #060b1a 56%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 22px;
+    background: rgba(10, 18, 40, 0.94);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img {
+    width: 42px; height: 42px; border-radius: 50%;
+    box-shadow: 0 0 18px rgba(245, 194, 92, 0.3);
+  }
+  .brand h1 { margin: 0; font-size: 17px; color: var(--gold); letter-spacing: 0.4px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
+  .btn.active { background: linear-gradient(135deg, #0284c7, #6d28d9); border-color: transparent; color: #fff; }
+  .btn.gold { background: rgba(245, 206, 120, 0.14); border-color: var(--border-gold); color: var(--gold); }
+  .btn.gold:hover { background: rgba(245, 206, 120, 0.24); }
+  .btn.ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+  .btn.danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+  .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn.xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+
+  .auth-user-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd; border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+  }
+
+  /* MAIN CONTAINER */
+  .container { max-width: 1440px; margin: 0 auto; padding: 18px 20px 44px; }
+
+  /* STATS ROW */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 15px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .stat-lbl { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-val { font-size: 24px; font-weight: 800; color: #fff; }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.cyan { color: var(--cyan); }
+  .stat-val.ok { color: #34d399; }
+
+  /* TABS BAR */
+  .tabs-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .tabs-left { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* FILTER PANEL */
+  .filter-bar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel3); color: var(--muted);
+    transition: all .15s; font-weight: 600;
+  }
+  .chip:hover { border-color: var(--cyan); color: #fff; }
+  .chip.active { color: #fff; border-color: var(--gold); background: rgba(245, 206, 120, 0.18); }
+
+  .search-inp {
+    background: var(--panel3); color: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; min-width: 230px; outline: none;
+  }
+  .search-inp:focus { border-color: var(--cyan); }
+
+  /* DAY GROUPS & ITEM CARDS */
+  .day-group { margin-bottom: 20px; }
+  .day-header {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
+    padding-bottom: 6px; border-bottom: 1px solid rgba(245, 206, 120, 0.22);
+  }
+  .day-title { font-size: 15px; font-weight: 800; color: var(--gold); }
+  .day-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .day-badge.today { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 12px;
+  }
+  @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .item-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 10px;
+    transition: border-color .15s;
+  }
+  .item-card:hover { border-color: rgba(56, 189, 248, 0.45); }
+  .item-card.is-event { border-left: 4px solid var(--gold); }
+  .item-card.is-published { opacity: 0.84; border-left: 4px solid var(--ok); }
+
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+    background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .tag.ch-tg { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+  .tag.ch-bar { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.4); }
+  .tag.ch-ig { background: rgba(244, 114, 182, 0.15); color: #fbcfe8; border-color: rgba(244, 114, 182, 0.4); }
+  .tag.ch-yt { background: rgba(239, 68, 68, 0.15); color: #fecaca; border-color: rgba(239, 68, 68, 0.4); }
+  .tag.ev { background: rgba(245, 206, 120, 0.16); color: var(--gold); border-color: var(--border-gold); }
+  .tag.pub { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+  .tag.has-txt { background: rgba(94, 234, 212, 0.12); color: var(--teal); border-color: rgba(94, 234, 212, 0.32); }
+
+  .item-title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.32; color: #fff; }
+  .item-details { font-size: 12.8px; color: var(--muted); line-height: 1.45; white-space: pre-wrap; }
+
+  .post-preview {
+    background: var(--panel3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #e2e8f0;
+    max-height: 120px; overflow-y: auto; white-space: pre-wrap;
+  }
+
+  .media-strip {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding-top: 4px;
+  }
+  .media-thumb {
+    position: relative; width: 64px; height: 80px; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border-gold); background: #050a18; display: block;
+  }
+  .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media-thumb:hover { transform: scale(1.06); transition: transform .15s; }
+
+  .item-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.12); }
+
+  /* LIST CARDS FOR IDEAS & TASKS */
+  .simple-list { display: flex; flex-direction: column; gap: 10px; }
+  .row-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .row-card-main { flex: 1; min-width: 260px; }
+  .row-card-text { font-size: 14px; line-height: 1.45; color: #f8fafc; white-space: pre-wrap; margin-top: 6px; }
+  .row-card-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .quick-add-box {
+    background: var(--panel); border: 1px solid var(--border-gold); border-radius: 14px;
+    padding: 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+  }
+  .quick-add-box textarea, .quick-add-box select, .quick-add-box input {
+    background: var(--panel3); color: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-family: inherit; outline: none;
+  }
+  .quick-add-box textarea { flex: 1; min-width: 260px; min-height: 46px; resize: vertical; }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 1000; display: none;
+    background: rgba(3, 7, 18, 0.78); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+    background: #0d1630; border: 1px solid var(--border-gold); border-radius: 18px;
+    padding: 22px 24px; box-shadow: 0 25px 80px rgba(0,0,0,0.7);
+  }
+  .modal h2 { margin: 0 0 14px; font-size: 18px; color: var(--gold); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    background: #070f26; color: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 11px; font-size: 13.5px; font-family: inherit; outline: none; width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--cyan); }
+  .field textarea.tall { min-height: 220px; line-height: 1.48; resize: vertical; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 2000;
+    background: #0f172a; border: 1px solid var(--gold); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none;
+  }
+
+  /* AUTH GATE (matching /neuro) */
+  #authGate {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at 25% 15%, #12234d 0%, #050a18 65%);
+  }
+  .auth-card {
+    width: 100%; max-width: 440px;
+    background: rgba(13, 22, 48, 0.96);
+    border: 1px solid rgba(245, 194, 92, 0.35);
+    border-radius: 20px; padding: 28px 24px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    text-align: center;
+  }
+  .auth-card h2 { margin: 0 0 8px; font-size: 20px; color: var(--gold); }
+  .auth-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .auth-form input {
+    width: 100%; background: #070f26; color: #f8fafc;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; font-size: 14px; outline: none;
+  }
+  .auth-err {
+    display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fecaca; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; margin-bottom: 10px;
+  }
+  .spinner {
+    width: 36px; height: 36px; margin: 12px auto 14px;
+    border: 3px solid rgba(94, 234, 212, 0.2); border-top-color: var(--cyan);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="authGate">
+  <div class="auth-card">
+    <div id="authChecking">
+      <div class="spinner"></div>
+      <h2>Проверка прав администратора</h2>
+      <p>Проверяем авторизацию на платформе «Территория Развития»…</p>
+    </div>
+
+    <div id="authLogin" style="display:none;">
+      <img src="/icons/Icon-192.png?v=3" alt="Территория Развития" style="width:68px;height:68px;border-radius:50%;margin-bottom:10px;box-shadow:0 0 22px rgba(245,194,92,0.35);" />
+      <h2>Контент-план · Только для админов</h2>
+      <p>Закрытый рабочий кабинет управления публикациями, событийными точками, идеями и задачами ИИ (синхронизировано с <b>@id_potential_bot</b>).</p>
+      <div id="authErrBox" class="auth-err"></div>
+      <form class="auth-form" onsubmit="handleEmailLogin(event)">
+        <input type="email" id="authEmail" placeholder="Email администратора" required autocomplete="email" />
+        <input type="password" id="authPass" placeholder="Пароль" required autocomplete="current-password" />
+        <button type="submit" class="btn active" id="authSubmitBtn" style="width:100%; justify-content:center; padding:11px;">Войти по Email и паролю</button>
+      </form>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+        <button class="btn" onclick="handleGoogleLogin()" style="width:100%; justify-content:center; padding:10px;">Войти через Google</button>
+        <a class="btn gold" href="/" style="justify-content:center; padding:10px;">Войти через Telegram на платформе →</a>
+      </div>
+    </div>
+
+    <div id="authDenied" style="display:none;">
+      <div style="font-size:40px; margin-bottom:8px;">⛔</div>
+      <h2>Доступ только для администраторов</h2>
+      <p id="authDeniedText">У вашего аккаунта нет прав администратора (pgmd ≥ 100).</p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="handleSignOut()" style="width:100%; justify-content:center; padding:10px;">Сменить аккаунт</button>
+        <a class="btn gold" href="/" style="justify-content:center; padding:10px;">← Вернуться на territory.website</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appShell" style="display:none;">
+  <header>
+    <div class="brand">
+      <img src="/icons/Icon-192.png?v=3" alt="Логотип" />
+      <div>
+        <h1>📅 Контент-план · Территория Развития</h1>
+        <p>Единая база с @id_potential_bot в реальном времени · @id_territory · @baranetsinfo · @baranets.info · YouTube · VK</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span id="userAccessBadge" class="auth-user-badge"></span>
+      <a class="btn gold sm" href="/">← На портал</a>
+      <button class="btn sm" onclick="handleSignOut()">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-lbl">Всего в плане</span><span class="stat-val" id="stTotal">0</span></div>
+      <div class="stat-card"><span class="stat-lbl">Запланировано</span><span class="stat-val cyan" id="stPlanned">0</span></div>
+      <div class="stat-card"><span class="stat-lbl">Опубликовано</span><span class="stat-val ok" id="stPublished">0</span></div>
+      <div class="stat-card"><span class="stat-lbl">Событийные точки</span><span class="stat-val gold" id="stEvents">0</span></div>
+      <div class="stat-card"><span class="stat-lbl">Новых идей</span><span class="stat-val" id="stIdeas">0</span></div>
+      <div class="stat-card"><span class="stat-lbl">Задач ИИ в очереди</span><span class="stat-val gold" id="stTasks">0</span></div>
+    </div>
+
+    <!-- SECTION TABS -->
+    <div class="tabs-bar">
+      <div class="tabs-left">
+        <button class="btn active" id="tabPlan" onclick="switchTab('plan')">📅 Контент-план</button>
+        <button class="btn" id="tabEvents" onclick="switchTab('events')">📌 Событийные точки</button>
+        <button class="btn" id="tabIdeas" onclick="switchTab('ideas')">💡 Копилка идей</button>
+        <button class="btn" id="tabTasks" onclick="switchTab('tasks')">🤖 Задачи для ИИ</button>
+      </div>
+      <div class="tabs-right">
+        <button class="btn gold" onclick="openEditorModal()">➕ Добавить пост / событие</button>
+        <button class="btn sm" onclick="exportPlanText()">📥 Скачать план (.txt)</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: PLAN -->
+    <section id="viewPlan">
+      <div class="filter-bar">
+        <div class="chips" id="periodChips">
+          <span class="chip active" data-p="all" onclick="setPeriod('all')">Все даты</span>
+          <span class="chip" data-p="today" onclick="setPeriod('today')">Сегодня</span>
+          <span class="chip" data-p="tomorrow" onclick="setPeriod('tomorrow')">Завтра</span>
+          <span class="chip" data-p="dayafter" onclick="setPeriod('dayafter')">Через день</span>
+          <span class="chip" data-p="week" onclick="setPeriod('week')">7 дней</span>
+        </div>
+        <div class="chips" id="channelChips">
+          <span class="chip active" data-c="all" onclick="setChannel('all')">Все каналы</span>
+          <span class="chip" data-c="@id_territory" onclick="setChannel('@id_territory')">📣 @id_territory</span>
+          <span class="chip" data-c="@baranetsinfo" onclick="setChannel('@baranetsinfo')">🎯 @baranetsinfo</span>
+          <span class="chip" data-c="instagram" onclick="setChannel('instagram')">📸 Instagram</span>
+          <span class="chip" data-c="youtube" onclick="setChannel('youtube')">▶️ YouTube</span>
+          <span class="chip" data-c="vk" onclick="setChannel('vk')">💙 VK</span>
+        </div>
+        <input type="text" class="search-inp" id="searchInput" placeholder="🔍 Поиск по теме или тексту…" oninput="renderPlan()" />
+      </div>
+      <div id="planContainer"></div>
+    </section>
+
+    <!-- TAB 2: EVENTS -->
+    <section id="viewEvents" style="display:none;">
+      <div id="eventsContainer"></div>
+    </section>
+
+    <!-- TAB 3: IDEAS -->
+    <section id="viewIdeas" style="display:none;">
+      <div class="quick-add-box">
+        <select id="newIdeaChannel">
+          <option value="any">💡 Любой канал</option>
+          <option value="@id_territory">📣 @id_territory</option>
+          <option value="@baranetsinfo">🎯 @baranetsinfo</option>
+          <option value="instagram">📸 Instagram (@baranets.info)</option>
+          <option value="youtube">▶️ YouTube</option>
+          <option value="vk">💙 VK</option>
+        </select>
+        <textarea id="newIdeaText" placeholder="Запишите новую идею для контента — она сразу сохранится в общую базу с ботом…"></textarea>
+        <button class="btn gold" onclick="submitNewIdea()">💡 Сохранить идею</button>
+      </div>
+      <div id="ideasContainer" class="simple-list"></div>
+    </section>
+
+    <!-- TAB 4: AI TASKS -->
+    <section id="viewTasks" style="display:none;">
+      <div class="quick-add-box">
+        <textarea id="newTaskText" placeholder="Поставьте задачу ИИ-ассистенту (например: «Сделай Карусель №3 на 18.12 в стиле Наталии» или «Разбери идеи и обнови план»)…"></textarea>
+        <button class="btn active" onclick="submitNewTask()">🤖 Поставить задачу ИИ</button>
+      </div>
+      <div id="tasksContainer" class="simple-list"></div>
+    </section>
+  </main>
+</div>
+
+<!-- EDIT / CREATE MODAL -->
+<div class="modal-backdrop" id="editorModal">
+  <div class="modal">
+    <h2 id="modalTitle">➕ Новая запись в контент-плане</h2>
+    <input type="hidden" id="editId" />
+    <div class="form-grid">
+      <div class="field">
+        <label>Тип записи</label>
+        <select id="editType">
+          <option value="post">📄 Публикация (пост / ролик / карусель)</option>
+          <option value="event">📌 Событийная точка (эфир / игра / дедлайн)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Канал / площадка</label>
+        <select id="editChannel">
+          <option value="@id_territory">📣 @id_territory</option>
+          <option value="@baranetsinfo">🎯 @baranetsinfo</option>
+          <option value="instagram">📸 Instagram</option>
+          <option value="youtube">▶️ YouTube</option>
+          <option value="vk">💙 VK</option>
+          <option value="all">🌐 Все площадки</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Дата публикации / события</label>
+        <input type="date" id="editDate" required />
+      </div>
+      <div class="field">
+        <label>Время (МСК, опционально)</label>
+        <input type="text" id="editTime" placeholder="12:00" />
+      </div>
+      <div class="field">
+        <label>Ветка воронки</label>
+        <select id="editBranch">
+          <option value="1">Ветка 1 · B2C Человек и Семья</option>
+          <option value="2">Ветка 2 · B2B Бизнес и Собственники</option>
+          <option value="3">Ветка 3 · Эксперты и Фестиваль (февраль)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Статус</label>
+        <select id="editStatus">
+          <option value="planned">📝 Запланировано</option>
+          <option value="published">✅ Опубликовано</option>
+          <option value="cancelled">❌ Отменено</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Тема / заголовок</label>
+      <input type="text" id="editTitle" placeholder="Краткий заголовок поста или события" />
+    </div>
+    <div class="field">
+      <label>Заметки / хук / CTA</label>
+      <textarea id="editDetails" rows="2" placeholder="Краткий комментарий для команды…"></textarea>
+    </div>
+    <div class="field">
+      <label>Готовый текст поста (доступен для копирования, скачивания и выгрузки в боте) · <span id="charCount">0</span> симв.</label>
+      <textarea id="editPostText" class="tall" placeholder="Вставьте или отредактируйте готовый текст публикации…" oninput="updateCharCount()"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeEditorModal()">Отмена</button>
+      <button class="btn active" onclick="saveEditorItem()">💾 Сохранить изменения</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBFkAON3s4BazPkQoz-sBJs9bIjSagJB80",
+  authDomain: "id-potential.firebaseapp.com",
+  projectId: "id-potential",
+  storageBucket: "id-potential.firebasestorage.app",
+  messagingSenderId: "583337444864",
+  appId: "1:583337444864:web:0d704e03712d3411d2fae5",
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbDb = firebase.firestore();
+
+let currentUser = null;
+let currentAdminName = "Admin";
+let allItems = [];
+let allIdeas = [];
+let allTasks = [];
+let activeTab = "plan";
+let filterPeriod = "all";
+let filterChannel = "all";
+let listenersStarted = false;
+
+const CHANNEL_META = {
+  "@id_territory": { label: "📣 @id_territory", cls: "ch-tg" },
+  "@baranetsinfo": { label: "🎯 @baranetsinfo", cls: "ch-bar" },
+  "instagram":     { label: "📸 Instagram", cls: "ch-ig" },
+  "youtube":       { label: "▶️ YouTube", cls: "ch-yt" },
+  "vk":            { label: "💙 VK", cls: "ch-tg" },
+  "all":           { label: "🌐 Все площадки", cls: "" },
+  "any":           { label: "💡 Любой канал", cls: "" },
+};
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function mskDateStr(offsetDays = 0) {
+  const now = new Date(Date.now() + 3 * 3600 * 1000 + offsetDays * 86400 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+function fmtDateRu(iso) {
+  if (!iso || iso.length < 10) return iso || "";
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const wds = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+  return `${String(d).padStart(2,"0")}.${String(m).padStart(2,"0")}.${y} (${wds[dt.getUTCDay()]})`;
+}
+
+function mediaPathToUrl(mf) {
+  if (!mf || mf.type !== "path" || !mf.value) return null;
+  const prefix = "/var/www/id_potential_bot/content_media/";
+  if (mf.value.startsWith(prefix)) {
+    return "/plan-media/" + mf.value.slice(prefix.length);
+  }
+  return null;
+}
+
+/* ===== AUTH GATE ===== */
+function showGateState(stateName, msg) {
+  const gate = document.getElementById("authGate");
+  const shell = document.getElementById("appShell");
+  if (stateName === "granted") {
+    gate.style.display = "none";
+    shell.style.display = "block";
+    startLiveListeners();
+    return;
+  }
+  shell.style.display = "none";
+  gate.style.display = "flex";
+  document.getElementById("authChecking").style.display = stateName === "checking" ? "block" : "none";
+  document.getElementById("authLogin").style.display = stateName === "login" ? "block" : "none";
+  document.getElementById("authDenied").style.display = stateName === "denied" ? "block" : "none";
+  if (stateName === "denied" && msg) document.getElementById("authDeniedText").innerHTML = msg;
+}
+
+function showAuthError(text) {
+  const box = document.getElementById("authErrBox");
+  box.style.display = text ? "block" : "none";
+  box.textContent = text || "";
+}
+
+async function handleEmailLogin(ev) {
+  ev.preventDefault();
+  showAuthError("");
+  const btn = document.getElementById("authSubmitBtn");
+  btn.disabled = true; btn.textContent = "Вход…";
+  try {
+    await fbAuth.signInWithEmailAndPassword(
+      document.getElementById("authEmail").value.trim(),
+      document.getElementById("authPass").value
+    );
+  } catch (err) {
+    showAuthError("Ошибка входа: " + (err?.message || "неверный email или пароль"));
+  } finally {
+    btn.disabled = false; btn.textContent = "Войти по Email и паролю";
+  }
+}
+
+async function handleGoogleLogin() {
+  showAuthError("");
+  try {
+    await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  } catch (err) {
+    showAuthError("Не удалось войти через Google: " + (err?.message || "повторите"));
+  }
+}
+
+async function handleSignOut() {
+  try { await fbAuth.signOut(); } catch (_) {}
+  showGateState("login");
+}
+
+fbAuth.onAuthStateChanged(async (user) => {
+  if (!user) { currentUser = null; showGateState("login"); return; }
+  currentUser = user;
+  showGateState("checking");
+  try {
+    const snap = await fbDb.collection("users").doc(user.uid).get();
+    let d = snap.exists ? (snap.data() || {}) : {};
+    if (d.linked_uid && d.linked_uid !== user.uid) {
+      const linkedSnap = await fbDb.collection("users").doc(String(d.linked_uid)).get();
+      if (linkedSnap.exists) d = { ...d, ...(linkedSnap.data() || {}) };
+    }
+    const role = String(d.role || "user").toLowerCase();
+    const pgmd = Number(d.pgmd || 1);
+    const isAdmin = role === "admin" || pgmd >= 100;
+    currentAdminName = d.name || d.first_name || user.displayName || user.email || "Админ";
+
+    if (isAdmin) {
+      document.getElementById("userAccessBadge").textContent = `👑 Админ: ${currentAdminName}`;
+      showGateState("granted");
+    } else {
+      showGateState("denied", `Вы вошли как <b>${esc(currentAdminName)}</b>, но раздел <b>/plan</b> доступен только администраторам (pgmd ≥ 100).`);
+    }
+  } catch (err) {
+    showGateState("denied", "Не удалось проверить права доступа в Firestore. Обновите страницу.");
+  }
+});
+
+/* ===== REAL-TIME FIRESTORE LISTENERS ===== */
+function startLiveListeners() {
+  if (listenersStarted) return;
+  listenersStarted = true;
+
+  fbDb.collection("content_plan_items").onSnapshot(snap => {
+    allItems = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
+      .filter(it => it.status !== "cancelled")
+      .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "99:99").localeCompare(b.time || "99:99"));
+    updateStats();
+    renderPlan();
+    renderEvents();
+  });
+
+  fbDb.collection("content_ideas").onSnapshot(snap => {
+    allIdeas = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
+      .sort((a, b) => (b.created_at?.seconds || 0) - (a.created_at?.seconds || 0));
+    updateStats();
+    renderIdeas();
+  });
+
+  fbDb.collection("ai_content_tasks").onSnapshot(snap => {
+    const order = { in_progress: 0, pending: 1, done: 2, cancelled: 3 };
+    allTasks = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
+      .sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.created_at?.seconds || 0) - (a.created_at?.seconds || 0));
+    updateStats();
+    renderTasks();
+  });
+}
+
+function updateStats() {
+  document.getElementById("stTotal").textContent = allItems.length;
+  document.getElementById("stPlanned").textContent = allItems.filter(i => i.status === "planned").length;
+  document.getElementById("stPublished").textContent = allItems.filter(i => i.status === "published").length;
+  document.getElementById("stEvents").textContent = allItems.filter(i => i.item_type === "event").length;
+  document.getElementById("stIdeas").textContent = allIdeas.filter(i => (i.status || "new") === "new").length;
+  document.getElementById("stTasks").textContent = allTasks.filter(t => t.status === "pending" || t.status === "in_progress").length;
+}
+
+/* ===== TABS & FILTERS ===== */
+function switchTab(tab) {
+  activeTab = tab;
+  ["plan","events","ideas","tasks"].forEach(t => {
+    document.getElementById("view" + t[0].toUpperCase() + t.slice(1)).style.display = (t === tab) ? "block" : "none";
+    document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+  });
+}
+
+function setPeriod(p) {
+  filterPeriod = p;
+  document.querySelectorAll("#periodChips .chip").forEach(el => el.classList.toggle("active", el.dataset.p === p));
+  renderPlan();
+}
+
+function setChannel(c) {
+  filterChannel = c;
+  document.querySelectorAll("#channelChips .chip").forEach(el => el.classList.toggle("active", el.dataset.c === c));
+  renderPlan();
+}
+
+function getFilteredPlanItems() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const t0 = mskDateStr(0), t1 = mskDateStr(1), t2 = mskDateStr(2), t6 = mskDateStr(6);
+  return allItems.filter(it => {
+    const d = it.date || "";
+    if (filterPeriod === "today" && d !== t0) return false;
+    if (filterPeriod === "tomorrow" && d !== t1) return false;
+    if (filterPeriod === "dayafter" && d !== t2) return false;
+    if (filterPeriod === "week" && (d < t0 || d > t6)) return false;
+    if (filterChannel !== "all" && it.channel !== filterChannel && it.channel !== "all") return false;
+    if (q) {
+      const hay = `${it.title || ""} ${it.details || ""} ${it.post_text || ""} ${it.channel || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ===== RENDER PLAN ===== */
+function renderItemCard(it) {
+  const ch = CHANNEL_META[it.channel] || { label: it.channel || "—", cls: "" };
+  const isEvent = it.item_type === "event";
+  const isPub = it.status === "published";
+  const postText = (it.post_text || "").trim();
+  const media = (it.media_files || []).map(mf => ({ mf, url: mediaPathToUrl(mf) })).filter(x => x.url);
+
+  let mediaHtml = "";
+  if (media.length) {
+    const thumbs = media.map((m, idx) =>
+      `<a class="media-thumb" href="${esc(m.url)}" download="${esc(m.mf.name || `slide_${idx+1}.jpg`)}" title="Нажмите, чтобы скачать ${esc(m.mf.name || '')}">
+         <img src="${esc(m.url)}" loading="lazy" alt="Слайд ${idx+1}" />
+       </a>`
+    ).join("");
+    mediaHtml = `
+      <div>
+        <div style="font-size:11.5px; color:var(--gold); font-weight:700; margin-bottom:4px;">🖼 Прикреплённые слайды (${media.length} шт. — кликните для скачивания):</div>
+        <div class="media-strip">${thumbs}</div>
+      </div>`;
+  }
+
+  return `
+    <article class="item-card ${isEvent ? 'is-event' : ''} ${isPub ? 'is-published' : ''}">
+      <div class="item-top">
+        <div class="badges">
+          <span class="tag ${ch.cls}">${esc(ch.label)}</span>
+          ${it.time ? `<span class="tag">⏰ ${esc(it.time)}</span>` : ""}
+          ${isEvent ? `<span class="tag ev">📌 Событие</span>` : ""}
+          ${isPub ? `<span class="tag pub">✅ Опубликовано</span>` : `<span class="tag">📝 В плане</span>`}
+          ${postText ? `<span class="tag has-txt">📎 Текст (${postText.length})</span>` : ""}
+        </div>
+        <span class="tag">Ветка ${esc(it.branch || "1")}</span>
+      </div>
+      <h3 class="item-title">${esc(it.title)}</h3>
+      ${it.details ? `<div class="item-details">${esc(it.details)}</div>` : ""}
+      ${postText ? `<div class="post-preview">${esc(postText)}</div>` : ""}
+      ${mediaHtml}
+      <div class="item-actions">
+        ${postText ? `<button class="btn xs ok" onclick="copyPostText('${it.id}')">📋 Копировать текст</button>` : ""}
+        ${postText ? `<button class="btn xs" onclick="downloadPostTxt('${it.id}')">⬇️ .txt</button>` : ""}
+        ${media.length ? `<button class="btn xs gold" onclick="downloadAllMedia('${it.id}')">📦 Скачать все слайды (${media.length})</button>` : ""}
+        <button class="btn xs" onclick="openEditorModal('${it.id}')">✏️ Редактировать</button>
+        <button class="btn xs" onclick="toggleItemStatus('${it.id}', '${isPub ? 'planned' : 'published'}')">${isPub ? '↩️ В план' : '✅ Опубликовано'}</button>
+        <button class="btn xs danger" onclick="deletePlanItem('${it.id}')">🗑</button>
+      </div>
+    </article>`;
+}
+
+function renderPlan() {
+  const container = document.getElementById("planContainer");
+  const items = getFilteredPlanItems();
+  if (!items.length) {
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:32px; color:var(--muted);">По выбранным фильтрам записей нет.</div>`;
+    return;
+  }
+  const t0 = mskDateStr(0), t1 = mskDateStr(1), t2 = mskDateStr(2);
+  const groups = {};
+  items.forEach(it => {
+    const d = it.date || "Без даты";
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(it);
+  });
+
+  container.innerHTML = Object.keys(groups).sort().map(d => {
+    let badge = "";
+    if (d === t0) badge = `<span class="day-badge today">СЕГОДНЯ</span>`;
+    else if (d === t1) badge = `<span class="day-badge">ЗАВТРА</span>`;
+    else if (d === t2) badge = `<span class="day-badge">ЧЕРЕЗ ДЕНЬ</span>`;
+    return `
+      <div class="day-group">
+        <div class="day-header">
+          <span class="day-title">📅 ${esc(fmtDateRu(d))}</span>
+          ${badge}
+          <span style="font-size:12px; color:var(--muted);">(${groups[d].length})</span>
+        </div>
+        <div class="cards-grid">${groups[d].map(renderItemCard).join("")}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderEvents() {
+  const container = document.getElementById("eventsContainer");
+  const events = allItems.filter(it => it.item_type === "event");
+  if (!events.length) {
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:32px; color:var(--muted);">Событийных точек пока нет.</div>`;
+    return;
+  }
+  container.innerHTML = `<div class="cards-grid">${events.map(renderItemCard).join("")}</div>`;
+}
+
+function renderIdeas() {
+  const container = document.getElementById("ideasContainer");
+  if (!allIdeas.length) {
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:28px; color:var(--muted);">Идей пока нет.</div>`;
+    return;
+  }
+  container.innerHTML = allIdeas.map(idea => {
+    const ch = CHANNEL_META[idea.channel || "any"] || { label: idea.channel || "any", cls: "" };
+    const isNew = (idea.status || "new") === "new";
+    return `
+      <div class="row-card" style="${isNew ? '' : 'opacity:0.6;'}">
+        <div class="row-card-main">
+          <div class="badges">
+            <span class="tag ${ch.cls}">${esc(ch.label)}</span>
+            <span class="tag ${isNew ? 'ev' : 'pub'}">${isNew ? '💡 Новая' : '✅ Обработана'}</span>
+            <span class="tag">👤 ${esc(idea.author_name || "Админ")}</span>
+          </div>
+          <div class="row-card-text">${esc(idea.text)}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn sm gold" onclick="promoteIdeaToPlan('${idea.id}')">➡️ В контент-план</button>
+          ${isNew ? `<button class="btn sm ok" onclick="markIdeaStatus('${idea.id}', 'used')">✅ В архив</button>` : `<button class="btn sm" onclick="markIdeaStatus('${idea.id}', 'new')">↩️ Вернуть</button>`}
+          <button class="btn sm danger" onclick="deleteIdea('${idea.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderTasks() {
+  const container = document.getElementById("tasksContainer");
+  if (!allTasks.length) {
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:28px; color:var(--muted);">Задач для ИИ пока нет. Поставьте задачу выше или через /task в боте.</div>`;
+    return;
+  }
+  const stMap = {
+    pending:     { lbl: "⏳ В очереди", cls: "ev" },
+    in_progress: { lbl: "⚙️ В работе", cls: "ch-tg" },
+    done:        { lbl: "✅ Выполнено", cls: "pub" },
+    cancelled:   { lbl: "❌ Отменено", cls: "" },
+  };
+  container.innerHTML = allTasks.map(t => {
+    const st = stMap[t.status] || stMap.pending;
+    return `
+      <div class="row-card" style="${t.status === 'done' ? 'opacity:0.78;' : ''}">
+        <div class="row-card-main">
+          <div class="badges">
+            <span class="tag ${st.cls}">${st.lbl}</span>
+            <span class="tag">👤 ${esc(t.author_name || "Админ")}</span>
+            <span class="tag">ID: ${esc(t.id.slice(0,8))}</span>
+          </div>
+          <div class="row-card-text">${esc(t.text)}</div>
+          ${t.result_summary ? `<div class="row-card-sub">📝 <b>Итог:</b> ${esc(t.result_summary)}</div>` : ""}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${t.status !== 'done' ? `<button class="btn sm ok" onclick="markTaskDone('${t.id}')">✅ Выполнено</button>` : ""}
+          <button class="btn sm danger" onclick="deleteTask('${t.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* ===== ACTIONS ===== */
+function copyPostText(id) {
+  const it = allItems.find(x => x.id === id);
+  if (!it || !it.post_text) return;
+  navigator.clipboard.writeText(it.post_text).then(() => toast("📋 Текст поста скопирован в буфер обмена!"));
+}
+
+function downloadPostTxt(id) {
+  const it = allItems.find(x => x.id === id);
+  if (!it || !it.post_text) return;
+  const blob = new Blob([it.post_text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  const safeCh = (it.channel || "post").replace(/[^a-zA-Z0-9_]/g, "");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${it.date || "post"}_${safeCh}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("⬇️ Файл поста скачан!");
+}
+
+function downloadAllMedia(id) {
+  const it = allItems.find(x => x.id === id);
+  if (!it || !it.media_files) return;
+  const media = it.media_files.map(mf => ({ mf, url: mediaPathToUrl(mf) })).filter(x => x.url);
+  media.forEach((m, idx) => {
+    setTimeout(() => {
+      const a = document.createElement("a");
+      a.href = m.url;
+      a.download = m.mf.name || `slide_${idx+1}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }, idx * 250);
+  });
+  toast(`📦 Скачивание ${media.length} слайдов запущено…`);
+}
+
+function exportPlanText() {
+  const items = getFilteredPlanItems();
+  const lines = ["КОНТЕНТ-ПЛАН «ТЕРРИТОРИЯ РАЗВИТИЯ»", "=".repeat(50), ""];
+  items.forEach(it => {
+    lines.push(`[${it.date}${it.time ? ' ' + it.time : ''}] (${it.channel}) ${it.item_type === 'event' ? '[СОБЫТИЕ] ' : ''}${it.title} [${it.status}]`);
+    if (it.details) lines.push(`  Заметки: ${it.details}`);
+    if (it.post_text) {
+      lines.push("  --- ТЕКСТ ПОСТА ---");
+      lines.push(it.post_text);
+      lines.push("  -------------------");
+    }
+    lines.push("");
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `content_plan_${mskDateStr(0)}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("📥 Контент-план выгружен в .txt!");
+}
+
+async function toggleItemStatus(id, newStatus) {
+  await fbDb.collection("content_plan_items").doc(id).update({
+    status: newStatus,
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  toast(newStatus === "published" ? "✅ Отмечено опубликованным" : "📝 Возвращено в план");
+}
+
+async function deletePlanItem(id) {
+  if (!confirm("Удалить эту запись из контент-плана?")) return;
+  await fbDb.collection("content_plan_items").doc(id).delete();
+  toast("🗑 Запись удалена");
+}
+
+/* ===== EDITOR MODAL ===== */
+function updateCharCount() {
+  document.getElementById("charCount").textContent = (document.getElementById("editPostText").value || "").length;
+}
+
+function openEditorModal(id = null, prefill = null) {
+  const it = id ? allItems.find(x => x.id === id) : null;
+  document.getElementById("modalTitle").textContent = it ? "✏️ Редактирование записи" : "➕ Новая запись в контент-плане";
+  document.getElementById("editId").value = it ? it.id : "";
+  document.getElementById("editType").value = it?.item_type || prefill?.item_type || "post";
+  document.getElementById("editChannel").value = it?.channel || prefill?.channel || "@id_territory";
+  document.getElementById("editDate").value = it?.date || prefill?.date || mskDateStr(1);
+  document.getElementById("editTime").value = it?.time || prefill?.time || "12:00";
+  document.getElementById("editBranch").value = String(it?.branch || "1");
+  document.getElementById("editStatus").value = it?.status || "planned";
+  document.getElementById("editTitle").value = it?.title || prefill?.title || "";
+  document.getElementById("editDetails").value = it?.details || prefill?.details || "";
+  document.getElementById("editPostText").value = it?.post_text || prefill?.post_text || "";
+  updateCharCount();
+  document.getElementById("editorModal").classList.add("open");
+}
+
+function closeEditorModal() {
+  document.getElementById("editorModal").classList.remove("open");
+}
+
+async function saveEditorItem() {
+  const id = document.getElementById("editId").value.trim();
+  const title = document.getElementById("editTitle").value.trim();
+  const date = document.getElementById("editDate").value.trim();
+  if (!title || !date) { alert("Укажите дату и заголовок!"); return; }
+
+  const payload = {
+    item_type: document.getElementById("editType").value,
+    channel: document.getElementById("editChannel").value,
+    date,
+    time: document.getElementById("editTime").value.trim(),
+    branch: document.getElementById("editBranch").value,
+    status: document.getElementById("editStatus").value,
+    title,
+    details: document.getElementById("editDetails").value.trim(),
+    post_text: document.getElementById("editPostText").value.trim(),
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+  };
+
+  if (id) {
+    await fbDb.collection("content_plan_items").doc(id).update(payload);
+    toast("💾 Изменения сохранены (синхронизировано с ботом!)");
+  } else {
+    payload.created_by = currentAdminName;
+    payload.created_at = firebase.firestore.FieldValue.serverTimestamp();
+    await fbDb.collection("content_plan_items").add(payload);
+    toast("✅ Новая запись добавлена в план!");
+  }
+  closeEditorModal();
+}
+
+/* ===== IDEAS & TASKS CRUD ===== */
+async function submitNewIdea() {
+  const text = document.getElementById("newIdeaText").value.trim();
+  if (!text) return;
+  await fbDb.collection("content_ideas").add({
+    channel: document.getElementById("newIdeaChannel").value,
+    text,
+    author_id: currentUser?.uid || "",
+    author_name: currentAdminName,
+    status: "new",
+    created_at: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  document.getElementById("newIdeaText").value = "";
+  toast("💡 Идея сохранена в базу!");
+}
+
+function promoteIdeaToPlan(ideaId) {
+  const idea = allIdeas.find(x => x.id === ideaId);
+  if (!idea) return;
+  openEditorModal(null, {
+    channel: idea.channel === "any" ? "@id_territory" : idea.channel,
+    title: (idea.text || "").slice(0, 90),
+    details: idea.text || "",
+  });
+}
+
+async function markIdeaStatus(id, status) {
+  await fbDb.collection("content_ideas").doc(id).update({ status });
+  toast(status === "used" ? "✅ Идея перенесена в архив" : "↩️ Идея возвращена в новые");
+}
+
+async function deleteIdea(id) {
+  if (!confirm("Удалить идею?")) return;
+  await fbDb.collection("content_ideas").doc(id).delete();
+  toast("🗑 Идея удалена");
+}
+
+async function submitNewTask() {
+  const text = document.getElementById("newTaskText").value.trim();
+  if (!text) return;
+  await fbDb.collection("ai_content_tasks").add({
+    text,
+    author_id: currentUser?.uid || "",
+    author_name: currentAdminName,
+    status: "pending",
+    result_summary: "",
+    created_at: firebase.firestore.FieldValue.serverTimestamp(),
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  document.getElementById("newTaskText").value = "";
+  toast("🤖 Задача поставлена в очередь ИИ!");
+}
+
+async function markTaskDone(id) {
+  await fbDb.collection("ai_content_tasks").doc(id).update({
+    status: "done",
+    result_summary: "Отмечено выполненной вручную через /plan",
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+    completed_at: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  toast("✅ Задача отмечена выполненной");
+}
+
+async function deleteTask(id) {
+  if (!confirm("Удалить задачу?")) return;
+  await fbDb.collection("ai_content_tasks").doc(id).delete();
+  toast("🗑 Задача удалена");
+}
+</script>
+</body>
+</html>
