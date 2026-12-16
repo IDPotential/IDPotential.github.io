@@ -4,20 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Интросфера · Интерактивная 3D-карта чакр и контуров — Территория Себя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #060b1a;
-    --panel: #0d1630;
-    --panel2: #121f42;
-    --border: rgba(148, 163, 184, 0.22);
-    --gold: #ffd07b;
-    --cyan: #5eead4;
-    --purple: #a78bfa;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --danger: #ef4444;
-    --ok: #10b981;
-    /* Официальная палитра чакр из Брендбука Интросферы */
+    /* Официальная палитра Брендбука Интросферы (от 04.05.2026) */
     --c-sahasrara: #8D61F5;
     --c-ajna: #366BF0;
     --c-vishuddha: #91B8E4;
@@ -25,69 +17,112 @@
     --c-manipura: #F4E350;
     --c-svadhisthana: #F7BF33;
     --c-muladhara: #F04141;
+
+    /* Дополнительные цвета Брендбука */
+    --ink: #454545;
+    --bg: #FDFDFD;
+    --surface-gray: #F3F3F3;
+    --deep-violet: #48129A;
+    --lavender: #F2EFFE;
+    --magenta: #DD0879;
+
+    /* Семантические токены */
+    --panel: #FDFDFD;
+    --panel2: #F2EFFE;
+    --border: rgba(72, 18, 154, 0.12);
+    --gold: #48129A;
+    --cyan: #366BF0;
+    --purple: #8D61F5;
+    --text: #454545;
+    --muted: #6e6a7c;
+    --danger: #DD0879;
+    --ok: #2e9e4f;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
-    background: radial-gradient(circle at 20% 0%, #121e46 0%, #060b1a 58%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
 
+  /* ШАПКА В СТИЛЕ «ИНТРО» БРЕНДБУКА (#8D61F5 + #FDFDFD) */
   header {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px 20px;
-    background: rgba(13, 22, 48, 0.92);
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(10px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 16px 26px;
+    background: var(--c-sahasrara);
+    color: var(--bg);
+    border-bottom: none;
+    box-shadow: 0 8px 28px rgba(72, 18, 154, 0.16);
     position: sticky; top: 0; z-index: 20;
   }
-  .brand h1 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: 0.3px; }
-  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo-wordmark {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-weight: 800; font-size: 21px; letter-spacing: 1.4px; color: var(--bg);
+    line-height: 1; user-select: none;
+  }
+  .logo-wordmark.dark { color: var(--ink); }
+  .logo-wordmark.violet { color: var(--c-sahasrara); }
+  .logo-emblem { width: 32px; height: 32px; display: inline-block; flex-shrink: 0; }
+  .brand h1 { margin: 0; font-size: 14px; font-weight: 700; color: var(--bg); letter-spacing: 0.2px; }
+  .brand p { margin: 3px 0 0; font-size: 11.5px; color: rgba(253, 253, 253, 0.86); font-weight: 500; }
   .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
   .btn {
-    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
-    padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    transition: all .15s ease;
+    border: none;
+    background: var(--lavender);
+    color: var(--deep-violet);
+    padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+    transition: all .18s ease;
   }
-  .btn:hover { border-color: var(--cyan); color: #fff; }
-  .btn.active { background: linear-gradient(135deg, #4f46e5, #0e7490); border-color: transparent; color: #fff; }
-  .btn.gold { background: rgba(255, 208, 123, 0.14); border-color: rgba(255, 208, 123, 0.5); color: var(--gold); }
-  .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
-  .btn.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
-  .btn.danger.active { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: transparent; color: #fff; }
-  .btn.ok { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
-  .btn.ok.active { background: linear-gradient(135deg, #059669, #0e7490); border-color: transparent; color: #fff; }
+  .btn:hover { background: #e6dffd; transform: translateY(-1px); }
+  .btn.active { background: var(--deep-violet); color: var(--bg); box-shadow: 0 4px 14px rgba(72, 18, 154, 0.28); }
+  header .btn { background: rgba(253, 253, 253, 0.18); color: var(--bg); }
+  header .btn:hover { background: rgba(253, 253, 253, 0.3); }
+  header .btn.active { background: var(--bg); color: var(--deep-violet); box-shadow: 0 4px 14px rgba(72, 18, 154, 0.22); }
+  header .btn.gold { background: var(--deep-violet); color: var(--bg); }
+  header .btn.gold:hover { background: #3b0e7f; }
+
+  .btn.gold { background: var(--lavender); color: var(--deep-violet); }
+  .btn.sm { padding: 6px 12px; font-size: 11.5px; border-radius: 999px; }
+  .btn.danger { background: rgba(221, 8, 121, 0.1); color: var(--magenta); }
+  .btn.danger.active { background: var(--magenta); color: var(--bg); box-shadow: 0 4px 14px rgba(221, 8, 121, 0.28); }
+  .btn.ok { background: rgba(155, 228, 145, 0.3); color: #1e6b34; }
+  .btn.ok.active { background: #2e9e4f; color: var(--bg); box-shadow: 0 4px 14px rgba(46, 158, 79, 0.28); }
 
   .layout {
     display: grid;
     grid-template-columns: 1.32fr 1fr;
-    gap: 14px;
-    padding: 14px 18px 24px;
+    gap: 18px;
+    padding: 20px 22px 28px;
     max-width: 1580px;
     margin: 0 auto;
   }
   @media (max-width: 1080px) {
-    .layout { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: 1fr; padding: 14px; }
   }
 
+  /* ФОНОВЫЕ ПЛАШКИ БРЕНДБУКА: скругление 30px, мягкий #F2EFFE / #FDFDFD, без тяжёлых обводок */
   .card {
-    background: rgba(13, 22, 48, 0.9);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
+    background: var(--lavender);
+    border: none;
+    border-radius: 30px;
+    padding: 18px;
+    box-shadow: 0 10px 34px rgba(72, 18, 154, 0.06);
   }
 
   .canvas-wrap {
     position: relative;
     width: 100%;
-    height: 490px;
-    border-radius: 12px;
+    height: 495px;
+    border-radius: 24px;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 48%, #152552 0%, #070d1f 74%);
-    border: 1px solid rgba(141, 97, 245, 0.28);
+    background: radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F2EFFE 65%, #E7E0FD 100%);
+    border: 1px solid rgba(141, 97, 245, 0.18);
     cursor: grab;
     touch-action: none;
   }
@@ -95,35 +130,36 @@
   #field3d { width: 100%; height: 100%; display: block; }
 
   .overlay-top, .overlay-bottom {
-    position: absolute; left: 10px; right: 10px;
+    position: absolute; left: 12px; right: 12px;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
   }
-  .overlay-top { top: 10px; }
-  .overlay-bottom { bottom: 10px; }
+  .overlay-top { top: 12px; }
+  .overlay-bottom { bottom: 12px; }
   .overlay-top > *, .overlay-bottom > * { pointer-events: auto; }
 
   .pill {
-    background: rgba(6, 11, 26, 0.8);
-    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(253, 253, 253, 0.92);
+    border: 1px solid rgba(141, 97, 245, 0.22);
     border-radius: 999px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     font-size: 11.5px;
-    color: var(--cyan);
+    font-weight: 600;
+    color: var(--deep-violet);
     backdrop-filter: blur(6px);
   }
 
   .state-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 10px; padding: 10px 12px;
-    background: #081024; border: 1px solid var(--border); border-radius: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 12px; padding: 12px 16px;
+    background: var(--bg); border: none; border-radius: 22px;
   }
-  .state-bar-label { font-size: 11.5px; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-  .state-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .state-bar-label { font-size: 11.5px; color: var(--deep-violet); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+  .state-btns { display: flex; flex-wrap: wrap; gap: 7px; }
 
   .slices-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 12px;
     margin-top: 12px;
   }
   @media (max-width: 760px) {
@@ -131,146 +167,151 @@
     .canvas-wrap { height: 390px; }
   }
   .slice-box {
-    background: #081024;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 9px;
+    background: var(--bg);
+    border: none;
+    border-radius: 22px;
+    padding: 12px;
     text-align: center;
   }
-  .slice-title { font-size: 11px; color: var(--cyan); font-weight: 700; margin-bottom: 5px; letter-spacing: 0.3px; }
+  .slice-title { font-size: 11px; color: var(--deep-violet); font-weight: 800; margin-bottom: 6px; letter-spacing: 0.4px; }
   .slice-canvas { width: 100%; height: 155px; display: block; cursor: pointer; }
 
   .slider-wrap { padding: 8px 6px 2px; text-align: left; }
-  .slider-wrap input[type="range"] { width: 100%; accent-color: #9BE491; cursor: pointer; }
-  .slider-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .slider-wrap input[type="range"] { width: 100%; accent-color: var(--c-sahasrara); cursor: pointer; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
-  .filters-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .filters-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
   .chip {
-    font-size: 11.5px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--border); background: #0a1228; color: var(--muted);
+    font-size: 11.5px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    border: none; background: var(--bg); color: var(--ink); font-weight: 600; font-family: inherit;
     transition: all .15s;
   }
-  .chip.active { color: #fff; border-color: var(--gold); background: rgba(255, 208, 123, 0.16); }
+  .chip:hover { background: #e8e2fd; }
+  .chip.active { color: var(--bg); background: var(--c-sahasrara); box-shadow: 0 3px 10px rgba(141, 97, 245, 0.3); }
 
   .chakras-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
     margin-top: 8px;
   }
   .chakra-btn {
-    text-align: left; padding: 8px 9px; border-radius: 10px;
-    border: 1px solid var(--border); background: #0a1228; color: var(--text);
-    cursor: pointer; font-size: 11.5px; line-height: 1.3; transition: all .15s;
+    text-align: left; padding: 10px 12px; border-radius: 18px;
+    border: 2px solid transparent; background: var(--bg); color: var(--ink);
+    cursor: pointer; font-size: 11.5px; line-height: 1.3; font-family: inherit;
+    transition: all .15s;
     position: relative; overflow: hidden;
   }
-  .chakra-btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
-  .chakra-btn.selected { background: #172752; border-width: 1.5px; box-shadow: 0 0 14px rgba(141, 97, 245, 0.28); }
-  .chakra-btn .cid { font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 6px; }
-  .chakra-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-  .chakra-btn .csub { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+  .chakra-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(72, 18, 154, 0.1); }
+  .chakra-btn.selected { background: #FFFFFF; box-shadow: 0 6px 20px rgba(141, 97, 245, 0.22); }
+  .chakra-btn .cid { font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 7px; color: var(--ink); }
+  .chakra-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .chakra-btn .csub { font-size: 10.5px; color: var(--muted); display: block; margin-top: 3px; font-weight: 500; }
 
-  .detail-scroll { max-height: 820px; overflow-y: auto; padding-right: 4px; }
+  .detail-scroll { max-height: 830px; overflow-y: auto; padding-right: 6px; }
   .detail-scroll::-webkit-scrollbar { width: 6px; }
-  .detail-scroll::-webkit-scrollbar-thumb { background: #2d4375; border-radius: 6px; }
+  .detail-scroll::-webkit-scrollbar-thumb { background: rgba(141, 97, 245, 0.35); border-radius: 6px; }
 
-  .sec-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); margin: 14px 0 6px; font-weight: 800; }
+  .sec-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--deep-violet); margin: 16px 0 7px; font-weight: 800; }
   .kv-box {
-    background: #091126; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.8px; line-height: 1.5;
+    background: var(--bg); border: none; border-radius: 22px; padding: 13px 15px; font-size: 13px; line-height: 1.55; color: var(--ink);
   }
   .pair-banner {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    background: rgba(141, 97, 245, 0.11); border: 1px solid rgba(141, 97, 245, 0.35);
-    border-radius: 10px; padding: 9px 12px; margin-top: 8px; font-size: 12.5px;
+    background: var(--bg); border: 2px solid rgba(141, 97, 245, 0.25);
+    border-radius: 22px; padding: 11px 14px; margin-top: 10px; font-size: 12.5px; color: var(--ink);
   }
 
-  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
-  .bar-lbl { width: 140px; color: var(--muted); flex-shrink: 0; }
-  .bar-track { flex: 1; height: 9px; background: #162244; border-radius: 999px; overflow: hidden; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; }
+  .bar-lbl { width: 148px; color: var(--muted); flex-shrink: 0; font-weight: 600; }
+  .bar-track { flex: 1; height: 9px; background: var(--surface-gray); border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 999px; }
-  .bar-val { width: 46px; text-align: right; font-weight: 700; font-size: 11.5px; }
+  .bar-val { width: 44px; text-align: right; font-weight: 800; font-size: 11.5px; }
 
   .pr-card {
-    background: #091229; border-left: 3px solid var(--ok); border-radius: 8px;
-    padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.45;
+    background: var(--bg); border-left: 4px solid #2e9e4f; border-radius: 18px;
+    padding: 11px 14px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.48; color: var(--ink);
   }
-  .pr-card.warn { border-left-color: #f59e0b; }
-  .pr-card.danger { border-left-color: #ef4444; }
-  .pr-card.info { border-left-color: var(--purple); }
-  .pr-card .pr-name { font-weight: 700; color: #fff; }
-  .pr-card .pr-meta { font-size: 11px; color: var(--cyan); margin: 2px 0 4px; }
+  .pr-card.warn { border-left-color: var(--c-svadhisthana); }
+  .pr-card.danger { border-left-color: var(--magenta); }
+  .pr-card.info { border-left-color: var(--c-sahasrara); }
+  .pr-card .pr-name { font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+  .pr-card .pr-meta { font-size: 11px; color: var(--c-sahasrara); font-weight: 700; margin: 2px 0 4px; }
 
-  .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; margin-top: 8px; border-radius: 20px; overflow: hidden; background: var(--bg); }
   .cmp-table th, .cmp-table td {
-    border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top; line-height: 1.38;
+    border-bottom: 1px solid var(--surface-gray); padding: 9px 10px; text-align: left; vertical-align: top; line-height: 1.42; color: var(--ink);
   }
-  .cmp-table th { background: #101d3f; color: var(--gold); font-weight: 700; }
-  .cmp-table td.hl { background: rgba(155, 228, 145, 0.08); color: #e2fbe0; font-weight: 500; }
+  .cmp-table th { background: var(--c-sahasrara); color: var(--bg); font-weight: 700; }
+  .cmp-table td.hl { background: rgba(155, 228, 145, 0.25); color: #1b5e2b; font-weight: 700; }
 
   /* Breathing Pacer Widget */
   .breath-box {
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-    background: radial-gradient(circle at 50% 40%, #152552 0%, #081024 80%);
-    border: 1px solid rgba(94, 234, 212, 0.25);
-    border-radius: 14px; padding: 16px; margin-top: 8px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    background: var(--bg);
+    border: none;
+    border-radius: 24px; padding: 18px; margin-top: 8px; text-align: center;
   }
   .breath-orb {
-    width: 118px; height: 118px; border-radius: 50%;
+    width: 122px; height: 122px; border-radius: 50%;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle, rgba(155, 228, 145, 0.45), rgba(54, 107, 240, 0.2));
-    border: 2px solid var(--c-anahata);
-    box-shadow: 0 0 28px rgba(155, 228, 145, 0.35);
+    background: radial-gradient(circle, rgba(155, 228, 145, 0.72), rgba(141, 97, 245, 0.28));
+    border: 3px solid var(--c-sahasrara);
+    box-shadow: 0 10px 30px rgba(141, 97, 245, 0.25);
     transition: transform 0.25s linear, box-shadow 0.3s ease;
   }
-  .breath-phase { font-size: 14px; font-weight: 800; color: #fff; }
-  .breath-sec { font-size: 11.5px; color: var(--gold); margin-top: 2px; }
+  .breath-phase { font-size: 13.5px; font-weight: 800; color: var(--deep-violet); }
+  .breath-sec { font-size: 11.5px; color: var(--ink); font-weight: 700; margin-top: 2px; }
 
   footer {
-    text-align: center; padding: 10px 18px 24px; font-size: 11.5px; color: var(--muted);
-    max-width: 1200px; margin: 0 auto; line-height: 1.5;
+    text-align: center; padding: 14px 20px 26px; font-size: 11.5px; color: var(--ink);
+    background: var(--surface-gray);
+    border-radius: 24px;
+    max-width: 1540px; margin: 0 auto 20px; line-height: 1.55;
   }
 
-  /* AUTH GATE OVERLAY */
+  /* AUTH GATE OVERLAY (стиль «Интро» Брендбука: фон #8D61F5, белая карточка 30px) */
   #authGate {
     position: fixed; inset: 0; z-index: 9999;
     display: flex; align-items: center; justify-content: center; padding: 20px;
-    background: radial-gradient(circle at 25% 15%, #162454 0%, #050a18 65%);
+    background: linear-gradient(145deg, #8D61F5 0%, #6d42e2 60%, #48129A 100%);
   }
   .auth-card {
-    width: 100%; max-width: 450px;
-    background: rgba(13, 22, 48, 0.96);
-    border: 1px solid rgba(141, 97, 245, 0.35);
-    border-radius: 20px; padding: 28px 24px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    width: 100%; max-width: 460px;
+    background: var(--bg);
+    border: none;
+    border-radius: 30px; padding: 32px 28px;
+    box-shadow: 0 26px 70px rgba(72, 18, 154, 0.35);
     text-align: center;
   }
-  .auth-icon { font-size: 40px; margin-bottom: 10px; }
-  .auth-card h2 { margin: 0 0 8px; font-size: 20px; color: var(--gold); }
-  .auth-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .auth-icon { margin-bottom: 12px; display: flex; justify-content: center; }
+  .auth-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--deep-violet); }
+  .auth-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
   .auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
   .auth-form input {
-    width: 100%; background: #070f26; color: #f8fafc;
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 11px 12px; font-size: 14px; outline: none;
+    width: 100%; background: var(--lavender); color: var(--ink);
+    border: 2px solid transparent; border-radius: 16px;
+    padding: 12px 14px; font-size: 13.5px; font-family: inherit; outline: none;
+    transition: border-color .15s;
   }
-  .auth-form input:focus { border-color: var(--cyan); }
+  .auth-form input:focus { border-color: var(--c-sahasrara); background: var(--bg); }
   .auth-err {
-    display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
-    color: #fecaca; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; margin-bottom: 10px;
+    display: none; background: rgba(221, 8, 121, 0.1); border: 1px solid rgba(221, 8, 121, 0.35);
+    color: var(--magenta); border-radius: 16px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; margin-bottom: 10px;
   }
   .auth-user-badge {
     display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(141, 97, 245, 0.16); border: 1px solid rgba(141, 97, 245, 0.4);
-    color: #ddd6fe; border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+    background: rgba(253, 253, 253, 0.2); border: 1px solid rgba(253, 253, 253, 0.35);
+    color: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
   }
   .access-marker-pill {
     display: inline-flex; align-items: center; gap: 5px;
-    background: rgba(255, 208, 123, 0.1); border: 1px solid rgba(255, 208, 123, 0.35);
-    color: var(--gold); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+    background: var(--deep-violet); border: none;
+    color: var(--bg); border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700;
   }
   .spinner {
-    width: 36px; height: 36px; margin: 12px auto 14px;
-    border: 3px solid rgba(141, 97, 245, 0.25); border-top-color: var(--cyan);
+    width: 38px; height: 38px; margin: 12px auto 14px;
+    border: 3px solid var(--lavender); border-top-color: var(--c-sahasrara);
     border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -292,7 +333,9 @@
     </div>
 
     <div id="authLogin" style="display:none;">
-      <div class="auth-icon">🌀</div>
+      <div class="auth-icon">
+        <span class="logo-wordmark violet" style="font-size:23px;">ИНТР<svg class="logo-emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="7"/><path d="M32 4c8 6 8 18 0 21M60 32c-6 8-18 8-21 0M32 60c-8-6-8-18 0-21M4 32c6-8 18-8 21 0M12 12c10 1 16 9 15 15M52 12c-1 10-9 16-15 15M52 52c-10-1-16-9-15-15M12 52c1-10 9-16 15-15"/></svg>СФЕРА</span>
+      </div>
       <h2>Закрытый раздел · Интросфера</h2>
       <p>Интерактивная визуализация контурно-чакровой модели «Интросфера» сейчас открыта <b>только для авторизованных администраторов</b> (маркер доступа: <code>hasIntrosferaAccess</code> · уровень <code>admin_only</code>).</p>
       <div id="authErrBox" class="auth-err"></div>
@@ -322,9 +365,12 @@
 <!-- MAIN APPLICATION SHELL -->
 <div id="appShell" style="display:none;">
 <header>
-  <div class="brand">
-    <h1>🌀 Интросфера · 3D-Модель чакр и энергоинформационных контуров (N–0–Ni)</h1>
-    <p>Интерактивная карта 7 чакр, 3 контуров вокруг сердца (0), принципа 50/50 и 5 навыков внутреннего менеджмента · Система А. П. Спирина</p>
+  <div class="brand-row">
+    <span class="logo-wordmark">ИНТР<svg class="logo-emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="7"/><path d="M32 4c8 6 8 18 0 21M60 32c-6 8-18 8-21 0M32 60c-8-6-8-18 0-21M4 32c6-8 18-8 21 0M12 12c10 1 16 9 15 15M52 12c-1 10-9 16-15 15M52 52c-10-1-16-9-15-15M12 52c1-10 9-16 15-15"/></svg>СФЕРА</span>
+    <div class="brand">
+      <h1>3D-Модель чакр и энергоинформационных контуров (N–0–Ni)</h1>
+      <p>7 чакр · 3 контура вокруг сердца (0) · принцип 50/50 · 5 навыков · Система А. П. Спирина</p>
+    </div>
   </div>
   <div class="mode-tabs">
     <span id="userAccessBadge" class="auth-user-badge" style="display:none;"></span>
@@ -354,8 +400,8 @@
         </div>
       </div>
       <div class="overlay-bottom">
-        <span class="pill" style="color:#ffd07b;">▲ Восходящий (Энергия · Я)   ▼ Нисходящий (Информация · Мы)   ● Центр 0 (Сердце)</span>
-        <span class="pill" id="statePill" style="color:#9BE491;">Режим: Резонанс 50/50</span>
+        <span class="pill" style="color:#48129A;">▲ Восходящий (Энергия · Я) &nbsp; ▼ Нисходящий (Информация · Мы) &nbsp; ● Центр 0 (Сердце)</span>
+        <span class="pill" id="statePill" style="color:#1e6b34; background:rgba(155,228,145,0.35); border-color:rgba(46,158,79,0.35);">Режим: Резонанс 50/50</span>
       </div>
     </div>
 
@@ -792,13 +838,13 @@ function draw3DField() {
   const fieldR = (132 * zoom) * (0.72 + balanceFactor * 0.34);
   const auraGrad = ctx.createRadialGradient(c0.sx, c0.sy, 8, c0.sx, c0.sy, fieldR * 1.45);
   if (stressFactor > 0.5) {
-    auraGrad.addColorStop(0, "rgba(239, 68, 68, 0.14)");
-    auraGrad.addColorStop(0.6, "rgba(245, 158, 11, 0.06)");
-    auraGrad.addColorStop(1, "rgba(6, 11, 26, 0)");
+    auraGrad.addColorStop(0, "rgba(221, 8, 121, 0.16)");
+    auraGrad.addColorStop(0.6, "rgba(240, 65, 65, 0.08)");
+    auraGrad.addColorStop(1, "rgba(242, 239, 254, 0)");
   } else {
-    auraGrad.addColorStop(0, "rgba(155, 228, 145, 0.18)");
-    auraGrad.addColorStop(0.55, "rgba(141, 97, 245, 0.08)");
-    auraGrad.addColorStop(1, "rgba(6, 11, 26, 0)");
+    auraGrad.addColorStop(0, "rgba(155, 228, 145, 0.34)");
+    auraGrad.addColorStop(0.55, "rgba(141, 97, 245, 0.12)");
+    auraGrad.addColorStop(1, "rgba(242, 239, 254, 0)");
   }
   ctx.fillStyle = auraGrad;
   ctx.beginPath();
@@ -810,15 +856,15 @@ function draw3DField() {
     const neoP = proj3D(0, 1.48, 0, w, h);
     const jitter = Math.sin(animPhase * 42) * 3 * stressFactor;
     const neoR = (28 + stressFactor * 36) * zoom;
-    ctx.strokeStyle = `rgba(239, 68, 68, ${0.25 + stressFactor * 0.55})`;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = `rgba(221, 8, 121, ${0.3 + stressFactor * 0.6})`;
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.arc(neoP.sx + jitter, neoP.sy, neoR, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(254, 202, 202, ${0.45 + stressFactor * 0.5})`;
-    ctx.font = "600 11px sans-serif";
+    ctx.fillStyle = `rgba(221, 8, 121, ${0.65 + stressFactor * 0.35})`;
+    ctx.font = "700 11px Montserrat, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("⚠ Мнимый центр (Неокортекс / DMN)", neoP.sx, neoP.sy - neoR - 7);
   }
@@ -854,23 +900,23 @@ function draw3DField() {
       ctx.lineWidth = isHighlighted ? 1.5 : 0.85;
       ctx.stroke();
 
-      // Анимированные частицы потоков вдоль дуг (Восходящий = золотой, Нисходящий = циан/фиолет)
+      // Анимированные частицы потоков вдоль дуг (Восходящий = #F7BF33, Нисходящий = #48129A)
       if (isHighlighted && m < 3) {
         const speed = stressFactor > 0.5 ? 2.2 : (inwardFactor > 0.5 ? 0.55 : 1.0);
         // Восходящий поток (снизу вверх: t от PI к 0)
         const tUp = Math.PI - ((animPhase * speed + m * 0.33) % 1.0) * Math.PI;
         const pUp = proj3D(Math.cos(ang) * Math.sin(tUp) * cd.rx, Math.cos(tUp) * cd.yMax, Math.sin(ang) * Math.sin(tUp) * cd.rx, w, h);
-        ctx.fillStyle = "#ffd07b";
+        ctx.fillStyle = "#F7BF33";
         ctx.beginPath();
-        ctx.arc(pUp.sx, pUp.sy, 2.7, 0, Math.PI * 2);
+        ctx.arc(pUp.sx, pUp.sy, 3.1, 0, Math.PI * 2);
         ctx.fill();
 
         // Нисходящий поток (сверху вниз: t от 0 к PI с противоположной стороны)
         const tDown = ((animPhase * speed + m * 0.33 + 0.5) % 1.0) * Math.PI;
         const pDn = proj3D(-Math.cos(ang) * Math.sin(tDown) * cd.rx, Math.cos(tDown) * cd.yMax, -Math.sin(ang) * Math.sin(tDown) * cd.rx, w, h);
-        ctx.fillStyle = "#5eead4";
+        ctx.fillStyle = "#48129A";
         ctx.beginPath();
-        ctx.arc(pDn.sx, pDn.sy, 2.5, 0, Math.PI * 2);
+        ctx.arc(pDn.sx, pDn.sy, 2.8, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -884,9 +930,9 @@ function draw3DField() {
     const phaseR = ((animPhase * (stressFactor > 0.5 ? 1.8 : 0.7) + r * 0.5) % 1.0);
     const rad = (16 + phaseR * 72 * balanceFactor) * zoom;
     ctx.strokeStyle = stressFactor > 0.5
-      ? `rgba(239, 68, 68, ${(1 - phaseR) * 0.45})`
-      : `rgba(155, 228, 145, ${(1 - phaseR) * 0.55})`;
-    ctx.lineWidth = 1.6;
+      ? `rgba(221, 8, 121, ${(1 - phaseR) * 0.5})`
+      : `rgba(46, 158, 79, ${(1 - phaseR) * 0.55})`;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(c0.sx, c0.sy, rad, 0, Math.PI * 2);
     ctx.stroke();
@@ -905,19 +951,19 @@ function draw3DField() {
     const isZero = ch.id === "anahata";
     const dimmed = filterContour !== "all" && Number(filterContour) !== ch.contourId && !isZero;
 
-    let baseR = isZero ? 17 : 12;
+    let baseR = isZero ? 17 : 12.5;
     if (isSel) baseR += 4;
     if (isZero) baseR += heartPulse * 3.5 * balanceFactor;
     const rad = baseR * Math.min(1.25, Math.max(0.75, zoom));
 
     // Ореол свечения
-    const glow = ctx.createRadialGradient(p.sx, p.sy, 2, p.sx, p.sy, rad * 2.5);
-    glow.addColorStop(0, hexToRgba(ch.color, dimmed ? 0.25 : (isSel ? 0.95 : 0.72)));
-    glow.addColorStop(0.5, hexToRgba(ch.color, dimmed ? 0.08 : 0.25));
-    glow.addColorStop(1, "rgba(0,0,0,0)");
+    const glow = ctx.createRadialGradient(p.sx, p.sy, 2, p.sx, p.sy, rad * 2.3);
+    glow.addColorStop(0, hexToRgba(ch.color, dimmed ? 0.2 : (isSel ? 0.65 : 0.45)));
+    glow.addColorStop(0.55, hexToRgba(ch.color, dimmed ? 0.05 : 0.16));
+    glow.addColorStop(1, "rgba(242,239,254,0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(p.sx, p.sy, rad * 2.5, 0, Math.PI * 2);
+    ctx.arc(p.sx, p.sy, rad * 2.3, 0, Math.PI * 2);
     ctx.fill();
 
     // Ядро чакры
@@ -928,16 +974,16 @@ function draw3DField() {
 
     // Обводка выбранной или парной чакры
     if (isSel || isPair) {
-      ctx.strokeStyle = isSel ? "#ffffff" : "#ffd07b";
-      ctx.lineWidth = isSel ? 2.5 : 1.8;
+      ctx.strokeStyle = isSel ? "#48129A" : "#DD0879";
+      ctx.lineWidth = isSel ? 2.6 : 1.9;
       ctx.beginPath();
       ctx.arc(p.sx, p.sy, rad + 4, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Код внутри чакры (1, 2, 3, 0, 3i, 2i, 1i)
-    ctx.fillStyle = "#060b1a";
-    ctx.font = `800 ${isZero ? 12 : 10.5}px sans-serif`;
+    ctx.fillStyle = (ch.id === "manipura" || ch.id === "anahata" || ch.id === "svadhisthana" || ch.id === "vishuddha") ? "#454545" : "#FDFDFD";
+    ctx.font = `800 ${isZero ? 12 : 10.5}px Montserrat, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(ch.code, p.sx, p.sy + 0.5);
@@ -945,9 +991,9 @@ function draw3DField() {
     // Подпись справа от чакры
     if (!dimmed) {
       ctx.textAlign = "left";
-      ctx.fillStyle = isSel ? "#ffffff" : (isPair ? "#ffd07b" : "#cbd5e1");
-      ctx.font = `${isSel ? "700 12.5px" : "600 11px"} sans-serif`;
-      ctx.fillText(`${ch.name}${isPair ? " (пара)" : ""}`, p.sx + rad + 9, p.sy);
+      ctx.fillStyle = isSel ? "#48129A" : (isPair ? "#DD0879" : "#454545");
+      ctx.font = `${isSel ? "800 12.5px" : "600 11px"} Montserrat, sans-serif`;
+      ctx.fillText(`${ch.name}${isPair ? " (пара)" : ""}`, p.sx + rad + 10, p.sy);
     }
 
     hitTargets3D.push({ id: ch.id, sx: p.sx, sy: p.sy, rad: rad + 10 });
@@ -995,8 +1041,8 @@ function drawContourScheme() {
     ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = active ? "#f1f5f9" : "#64748b";
-    ctx.font = "700 9.5px sans-serif";
+    ctx.fillStyle = active ? "#48129A" : "#9c98a8";
+    ctx.font = "700 9.5px Montserrat, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(rg.label, cx, cy - rg.r - 3);
   }
@@ -1004,10 +1050,10 @@ function drawContourScheme() {
   // Центр 0
   ctx.fillStyle = "#9BE491";
   ctx.beginPath();
-  ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#060b1a";
-  ctx.font = "800 10px sans-serif";
+  ctx.fillStyle = "#454545";
+  ctx.font = "800 10px Montserrat, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("0", cx, cy + 0.5);
@@ -1027,15 +1073,15 @@ function drawHRVWave() {
   ctx.clearRect(0, 0, w, h);
 
   // Сетка
-  ctx.strokeStyle = "rgba(148,163,184,0.12)";
+  ctx.strokeStyle = "rgba(72,18,154,0.1)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
   ctx.stroke();
 
   const isStress = systemState === "stress" || attentionOutPct > 74;
-  ctx.strokeStyle = isStress ? "#ef4444" : "#9BE491";
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = isStress ? "#DD0879" : "#2e9e4f";
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   for (let x = 0; x <= w; x += 2) {
     const t = (x / w) * Math.PI * 6 + animPhase * Math.PI * 6;
@@ -1050,8 +1096,8 @@ function drawHRVWave() {
   }
   ctx.stroke();
 
-  ctx.fillStyle = isStress ? "#fecaca" : "#a7f3d0";
-  ctx.font = "600 10.5px sans-serif";
+  ctx.fillStyle = isStress ? "#DD0879" : "#1e6b34";
+  ctx.font = "700 10.5px Montserrat, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(isStress ? "Хаотичный ритм (Симпатика / Кортизол)" : "Когерентная волна (Баланс ВНС · 0.1 Гц)", w / 2, h - 10);
 }
@@ -1072,27 +1118,27 @@ function drawBalanceGauge() {
   const cx = w / 2, cy = h * 0.82, r = Math.min(w * 0.38, h * 0.65);
   // Дуга фона
   ctx.lineWidth = 10;
-  ctx.strokeStyle = "#162244";
+  ctx.strokeStyle = "#F3F3F3";
   ctx.beginPath();
   ctx.arc(cx, cy, r, Math.PI, 0);
   ctx.stroke();
 
   // Зелёная зона 50/50 (40..60%)
-  ctx.strokeStyle = "rgba(155, 228, 145, 0.7)";
+  ctx.strokeStyle = "#9BE491";
   ctx.beginPath();
   ctx.arc(cx, cy, r, Math.PI + Math.PI * 0.38, Math.PI + Math.PI * 0.62);
   ctx.stroke();
 
   // Стрелка
   const ang = Math.PI + (attentionOutPct / 100) * Math.PI;
-  ctx.strokeStyle = (attentionOutPct >= 38 && attentionOutPct <= 62) ? "#9BE491" : (attentionOutPct > 62 ? "#ef4444" : "#8D61F5");
+  ctx.strokeStyle = (attentionOutPct >= 38 && attentionOutPct <= 62) ? "#2e9e4f" : (attentionOutPct > 62 ? "#DD0879" : "#8D61F5");
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(ang) * (r - 6), cy + Math.sin(ang) * (r - 6));
   ctx.stroke();
 
-  ctx.fillStyle = "#ffd07b";
+  ctx.fillStyle = "#48129A";
   ctx.beginPath();
   ctx.arc(cx, cy, 5, 0, Math.PI * 2);
   ctx.fill();
@@ -1100,8 +1146,8 @@ function drawBalanceGauge() {
   const statusTxt = (attentionOutPct >= 38 && attentionOutPct <= 62)
     ? "Золотая середина 50/50"
     : (attentionOutPct > 62 ? "Перекос в Неокортекс" : "Уход только вовнутрь");
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "700 10.5px sans-serif";
+  ctx.fillStyle = "#454545";
+  ctx.font = "700 10.5px Montserrat, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(statusTxt, cx, 14);
 }
@@ -1152,9 +1198,12 @@ function renderRightPanel() {
     panel.innerHTML = `
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
         <div>
-          <span class="pill" style="color:${ch.color}; border-color:${hexToRgba(ch.color, 0.5)};">${ct.formula} · ${ch.pole}</span>
-          <h2 style="margin:8px 0 2px; font-size:21px; color:${ch.color};">${ch.code} · ${ch.name}</h2>
-          <div style="font-size:12.5px; color:var(--muted);">${ch.subtitle}</div>
+          <span class="pill" style="color:#48129A; border-color:${hexToRgba(ch.color, 0.7)}; background:${hexToRgba(ch.color, 0.18)};">${ct.formula} · ${ch.pole}</span>
+          <h2 style="margin:9px 0 3px; font-size:22px; font-weight:800; color:#48129A; display:flex; align-items:center; gap:9px;">
+            <span style="width:16px; height:16px; border-radius:50%; background:${ch.color}; display:inline-block; box-shadow:0 0 0 4px ${hexToRgba(ch.color, 0.25)};"></span>
+            ${ch.code} · ${ch.name}
+          </h2>
+          <div style="font-size:12.5px; color:var(--muted); font-weight:500;">${ch.subtitle}</div>
         </div>
       </div>
 
@@ -1177,7 +1226,7 @@ function renderRightPanel() {
         <div><b>Интеллект:</b> ${ct.intellect}</div>
         <div><b>Возрастная фаза:</b> ${ct.phase}</div>
         <div><b>Стихия и драйвер:</b> ${ch.element} · ${ch.instinct}</div>
-        <div style="margin-top:6px; color:#cbd5e1;">${ct.summary}</div>
+        <div style="margin-top:6px; color:var(--muted);">${ct.summary}</div>
       </div>
 
       <div class="sec-title">Нейрофизиология и эндокринология</div>
@@ -1190,7 +1239,7 @@ function renderRightPanel() {
             <div class="bar-val" style="color:${hm.color};">${hm.level}%</div>
           </div>
         `).join("")}
-        <div style="margin-top:8px; font-size:12.3px; color:#cbd5e1;">${ch.physiology}</div>
+        <div style="margin-top:8px; font-size:12.3px; color:var(--muted);">${ch.physiology}</div>
       </div>
 
       <div class="sec-title">Баланс vs Дисбаланс и «Контурное смешение»</div>
@@ -1239,8 +1288,8 @@ function renderRightPanel() {
 
       <div class="sec-title">Два потока жизненной силы</div>
       <div class="kv-box">
-        <div style="margin-bottom:8px;"><b style="color:#ffd07b;">▲ Восходящий поток (1 → 2 → 3 · Прана · Экспансия):</b> идёт изнутри наружу, питает «я-желания», выживание, самоутверждение, бизнес и материальную реализацию. Доминирует в первой половине жизни.</div>
-        <div><b style="color:#5eead4;">▼ Нисходящий поток (1i → 2i → 3i · Апана · Интеграция):</b> информационно-упорядочивающий поток, отвечает за целостность, смыслы, «мы-возможности» и групповой разум. Нарастает со зрелостью.</div>
+        <div style="margin-bottom:8px;"><b style="color:#d49300;">▲ Восходящий поток (1 → 2 → 3 · Прана · Экспансия):</b> идёт изнутри наружу, питает «я-желания», выживание, самоутверждение, бизнес и материальную реализацию. Доминирует в первой половине жизни.</div>
+        <div><b style="color:#48129A;">▼ Нисходящий поток (1i → 2i → 3i · Апана · Интеграция):</b> информационно-упорядочивающий поток, отвечает за целостность, смыслы, «мы-возможности» и групповой разум. Нарастает со зрелостью.</div>
       </div>
 
       <div class="sec-title">Закон питания контуров</div>
@@ -1274,7 +1323,7 @@ function renderRightPanel() {
           <div class="pr-name">${s.num}. ${s.name}</div>
           <div class="pr-meta">${s.tag}</div>
           <div style="margin-bottom:4px;"><b>Механизм:</b> ${s.mechanism}</div>
-          <div style="color:#cbd5e1;"><b>Практика:</b> ${s.practice}</div>
+          <div style="color:var(--muted);"><b>Практика:</b> ${s.practice}</div>
         </div>
       `).join("")}
     `;
@@ -1391,15 +1440,18 @@ function setSystemState(st) {
   if (st === "balance") {
     attentionOutPct = 50;
     pill.textContent = "Режим: Резонанс 50/50";
-    pill.style.color = "#9BE491";
+    pill.style.color = "#1e6b34";
+    pill.style.background = "rgba(155,228,145,0.35)";
   } else if (st === "stress") {
     attentionOutPct = 90;
     pill.textContent = "Режим: Дисфункция неокортекса (перекос вовне)";
-    pill.style.color = "#fecaca";
+    pill.style.color = "#DD0879";
+    pill.style.background = "rgba(221,8,121,0.12)";
   } else {
     attentionOutPct = 15;
     pill.textContent = "Режим: Только внутренний центр («коврик»)";
-    pill.style.color = "#c4b5fd";
+    pill.style.color = "#48129A";
+    pill.style.background = "rgba(141,97,245,0.16)";
   }
   if (slider) slider.value = attentionOutPct;
   document.getElementById("lblIn").textContent = (100 - attentionOutPct) + "%";
