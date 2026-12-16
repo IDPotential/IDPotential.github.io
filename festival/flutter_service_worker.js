@@ -3,8 +3,9 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c3192785bd",
-"version.json": "3782d28003038584c70a6a43b2cdb464",
+const RESOURCES = {"neuro/index.html": "0a2052c0482d31dab19012c01fd8c49b",
+"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c3192785bd",
+"version.json": "ed8e96b7e5d156944a30015bdb77115a",
 "event/index.html": "1ea843bdf88ebd2116e8e4147535762e",
 "event/EventCRM_Teaser.pdf": "79780b8fc1f3def864f7f5733dd9a202",
 "video-room/index.html": "d481d7d888e2f07c223ab5eef59ebd30",
@@ -125,7 +126,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "enent/EventCRM_Teaser.pdf": "79780b8fc1f3def864f7f5733dd9a202",
 "CNAME": "866afae2958dd8f6243f9ea485fc9b65",
 "flutter.js": "24bc71911b75b5f8135c949e27a2984e",
-"main.dart.js": "e4056bcc1d2024f4ce35471d238a62b7",
+"main.dart.js": "33bc362665e9e94ac136bc6170ed9f02",
 "404.html": "9ef20682831364acb93a689d53ca58ea",
 "coi-serviceworker.js": "f4e6e0859e3bb0a3c96a7604fc2f2df1",
 "testportal/assets/index-028a4ef8.css": "3e42d129459e958cfd9944560d1737e2",
@@ -156,7 +157,7 @@ const RESOURCES = {"EventPlatform_Presentation.pdf": "0a76e07e64791f33cba455c319
 "game/img/corporate.jpg": "fd27799fbf5f64d9c5589e4389ce3f1d",
 "game/Territory_of_Self_Presentation.pdf": "883b4b2af7a67f4fbe37bb722d427e82",
 "zoom_service.js": "5bbd0ac85ef90e6a64796769da698315",
-"flutter_bootstrap.js": "a1579fbc2b6a456f475a3bc7d8cdc90d",
+"flutter_bootstrap.js": "3c17e71fe583c1f5f47665aef0c8d567",
 "oleg/index.html": "63f5a0b4f0b5ac218741afc761b8af6c",
 "oleg/img/portrait.jpg": "3fc381a85703448982d7ec7d28cbdf6a",
 "ekaterina/index.html": "c021449311c609fb16f42a7f9cb7a4d0",

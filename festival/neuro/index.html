@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D-Нейрокарта ролей ИДП (MNI152) — Территория Себя</title>
+<style>
+  :root {
+    --bg: #060b1a;
+    --panel: #0d1630;
+    --panel2: #121f42;
+    --border: rgba(148, 163, 184, 0.22);
+    --gold: #ffd07b;
+    --cyan: #5eead4;
+    --purple: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --ok: #10b981;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #111f45 0%, #060b1a 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 20px;
+    background: rgba(13, 22, 48, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand h1 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: 0.3px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn.active { background: linear-gradient(135deg, #0e7490, #7c3aed); border-color: transparent; color: #fff; }
+  .btn.gold { background: rgba(255, 208, 123, 0.14); border-color: rgba(255, 208, 123, 0.5); color: var(--gold); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 14px;
+    padding: 14px 18px 24px;
+    max-width: 1580px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(13, 22, 48, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #122147 0%, #070d1f 75%);
+    border: 1px solid rgba(94, 234, 212, 0.18);
+    cursor: grab;
+    touch-action: none;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  #brain3d { width: 100%; height: 100%; display: block; }
+  .overlay-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
+  }
+  .overlay-top > * { pointer-events: auto; }
+  .pill {
+    background: rgba(6, 11, 26, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    color: var(--cyan);
+  }
+  .overlay-bottom {
+    position: absolute; bottom: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
+  }
+  .overlay-bottom > * { pointer-events: auto; }
+
+  .slices-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .slices-grid { grid-template-columns: 1fr; }
+    .canvas-wrap { height: 360px; }
+  }
+  .slice-box {
+    background: #081024;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+  }
+  .slice-title { font-size: 11px; color: var(--cyan); font-weight: 700; margin-bottom: 4px; }
+  .slice-canvas { width: 100%; height: 170px; display: block; cursor: pointer; }
+
+  .filters-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    font-size: 11.5px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: #0a1228; color: var(--muted);
+    transition: all .15s;
+  }
+  .chip.active { color: #fff; border-color: var(--gold); background: rgba(255, 208, 123, 0.16); }
+
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .role-btn {
+    text-align: left; padding: 7px 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0a1228; color: var(--text);
+    cursor: pointer; font-size: 11.5px; line-height: 1.25; transition: all .15s;
+  }
+  .role-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .role-btn.selected { background: #192954; border-width: 1.5px; box-shadow: 0 0 12px rgba(94, 234, 212, 0.25); }
+  .role-btn .rid { font-weight: 800; font-size: 12px; }
+  .role-btn .rsub { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .detail-scroll { max-height: 760px; overflow-y: auto; padding-right: 4px; }
+  .detail-scroll::-webkit-scrollbar { width: 6px; }
+  .detail-scroll::-webkit-scrollbar-thumb { background: #2d4375; border-radius: 6px; }
+
+  .sec-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); margin: 14px 0 6px; font-weight: 800; }
+  .kv-box {
+    background: #091126; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45;
+  }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .bar-lbl { width: 130px; color: var(--muted); }
+  .bar-track { flex: 1; height: 9px; background: #162244; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-val { width: 42px; text-align: right; font-weight: 700; font-size: 12px; }
+
+  .pr-card {
+    background: #091229; border-left: 3px solid var(--ok); border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.4;
+  }
+  .pr-card.calm { border-left-color: #fb7185; }
+  .pr-card .pr-name { font-weight: 700; color: #fff; }
+  .pr-card .pr-meta { font-size: 11px; color: var(--cyan); margin: 2px 0 4px; }
+
+  .matrix-form {
+    display: grid; grid-template-columns: 1.2fr 1.1fr 0.7fr auto; gap: 8px; margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .matrix-form { grid-template-columns: 1fr 1fr; } }
+  .inp {
+    background: #081024; color: #fff; border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; font-size: 13px; width: 100%;
+  }
+  .flag-box {
+    padding: 9px 11px; border-radius: 10px; font-size: 12.5px; margin-top: 8px; line-height: 1.4;
+    background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca;
+  }
+  .flag-box.ok {
+    background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0;
+  }
+  .pos-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pos-chip {
+    background: #0a1430; border: 1px solid var(--border); border-radius: 8px;
+    padding: 5px 8px; font-size: 11.5px; cursor: pointer;
+  }
+  .pos-chip:hover { border-color: var(--gold); }
+  .pos-chip.stress { border-color: var(--danger); background: rgba(239, 68, 68, 0.15); }
+  .pos-chip.resource { border-color: var(--ok); background: rgba(16, 185, 129, 0.15); }
+
+  footer {
+    text-align: center; padding: 10px 18px 22px; font-size: 11.5px; color: var(--muted);
+    max-width: 1200px; margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>🧠 3D-Нейрокарта ролей ИДП · Шаблон МРТ MNI152</h1>
+    <p>Интерактивная визуализация 11 подкорковых хабов, 30 полей Бродмана (BA) и 14 гормонов · Проект «Территория Себя»</p>
+  </div>
+  <div class="mode-tabs">
+    <button id="tabAtlas" class="btn active" onclick="setMode('atlas')">🗺 Атлас 22 ролей</button>
+    <button id="tabPersonal" class="btn" onclick="setMode('personal')">✨ Моя матрица ИДП</button>
+    <a class="btn gold" href="/" style="text-decoration:none;">← На платформу</a>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ЛЕВАЯ КОЛОНКА: 3D СТЕКЛЯННЫЙ МОЗГ + 3 ОРТОГОНАЛЬНЫХ СРЕЗА MNI152 -->
+  <section class="card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="brain3d"></canvas>
+      <div class="overlay-top">
+        <span class="pill" id="coordPill">MNI152 · Вращайте 3D-мозг мышкой или пальцем · кликните на ядро</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn sm" onclick="setCam(-0.42, 0.22)">3D</button>
+          <button class="btn sm" onclick="setCam(0.0, 0.0)">Сбоку</button>
+          <button class="btn sm" onclick="setCam(1.57, 0.0)">Спереди</button>
+          <button class="btn sm" onclick="setCam(0.0, 1.48)">Сверху</button>
+          <button class="btn sm" id="spinBtn" onclick="toggleSpin()">⟳ Авто</button>
+        </div>
+      </div>
+      <div class="overlay-bottom">
+        <span class="pill" style="color:#ffd07b;">● Подкорковые ядра (11)   ◆ Кора Бродмана (BA)   ━━ Петли связи</span>
+        <span class="pill" id="legendModePill" style="color:#94a3b8;">5 нейроэндокринных кластеров</span>
+      </div>
+    </div>
+
+    <!-- 3 СИНХРОНИЗИРОВАННЫХ ОРТОГОНАЛЬНЫХ СРЕЗА MNI152 -->
+    <div class="slices-grid">
+      <div class="slice-box">
+        <div class="slice-title">САГИТТАЛЬНЫЙ СРЕЗ (Y–Z, мм)</div>
+        <canvas id="sliceSag" class="slice-canvas"></canvas>
+      </div>
+      <div class="slice-box">
+        <div class="slice-title">КОРОНАЛЬНЫЙ СРЕЗ (X–Z, мм)</div>
+        <canvas id="sliceCor" class="slice-canvas"></canvas>
+      </div>
+      <div class="slice-box">
+        <div class="slice-title">АКСИАЛЬНЫЙ СРЕЗ (X–Y, мм)</div>
+        <canvas id="sliceAxi" class="slice-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- ФИЛЬТРЫ И СЕТКА 22 РОЛЕЙ (В РЕЖИМЕ АТЛАСА) -->
+    <div id="atlasControls" style="margin-top:12px;">
+      <div class="filters-row" id="clusterFilters"></div>
+      <div class="roles-grid" id="rolesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ПРАВАЯ КОЛОНКА: КАРТОЧКА РОЛИ ИЛИ ПЕРСОНАЛЬНЫЙ РАСЧЁТ МАТРИЦЫ -->
+  <aside class="card detail-scroll" id="rightPanel"></aside>
+</main>
+
+<footer>
+  Анатомическая проекция построена на стандартном стереотаксическом шаблоне мозга человека ICBM 152 (MNI152, мм).
+  Представленные связи отражают функционально-семантический изоморфизм ролей ИДП с подкорково-корковыми контурами (тест Мантеля: мозг r = 0.511, гормоны r = 0.521).
+  Все практики носят немедикаментозный поведенческий характер и не заменяют консультацию врача.
+</footer>
+
+<script>
+const DATA = {"meta":{"schema_version":"1.0.0","title":"IDP Neuro-Endocrine Knowledge Base (22 Roles × Brain Systems × 14 Hormones × Practices)","date":"2026-12-04","scientific_basis":["Лурия А.Р. (3 функциональных блока мозга, системная динамическая локализация)","Бехтерева Н.П. (жёсткие/гибкие звенья, детектор ошибок BA 24 + хвостатое ядро)","Корсакова Н.К., Московичюте Л.И. (подкорковые структуры мозга и психические процессы)","Семенович А.В. (онтогенез ФБМ, замещающий онтогенез)","Alexander, DeLong & Strick (5 корково-стриато-таламо-кортикальных петель)","Поведенческая нейроэндокринология (Panksepp, Sapolsky, Feldman)"],"statistical_validation":{"brain_layer_mantel_r":0.511,"brain_layer_mantel_p":"1.24e-30","hormone_layer_mantel_r":0.521,"hormone_layer_mantel_p":"8.54e-23"},"disclaimer":"Представленные связи отражают функционально-семантический изоморфизм ролей ИДП с нейронными и эндокринными контурами. Все практики являются немедикаментозными поведенческими и телесно-когнитивными инструментами саморегуляции и не заменяют диагностику и назначения врача-эндокринолога или невролога."},"roles":{"1":{"role_id":1,"alt_id":1,"role_name":"Ученик","zone_name":"Ученик","tarot":"Маг","category":"Антагонист","age_stage":"Детская","direction":"Пространственная","sexual_potential":"высокий","functional_task":"накопить опыт, узнать, применить","brain":{"cluster_id":1,"cluster_name":"Дофаминовый поиск, новизна и спонтанность","primary_system":{"id":"B06","name":"Прилежащее ядро (NAc / VTA)","pearson_r":0.631,"spearman_rho":0.561,"q_fdr":0.02518,"text_validation_r":0.071},"subcortical_primary":{"name":"Прилежащее ядро (NAc / VTA)","r":0.631},"subcortical_secondary":{"name":"Ретикулярная формация (ARAS/LC)","r":0.444},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.297,"brodmann_areas":["BA 6","BA 8","BA 44","BA 45","BA 11"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":62.3,"block_2_info_pct":7.8,"block_3_control_pct":29.9,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H01","name":"Дофамин (DA)","pearson_r":0.771,"spearman_rho":0.736,"q_fdr":0.00053,"endocrine_axis":"Мезолимбический и мезокортикальный пути (VTA → NAc, стриатум, ПФК)"},"secondary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.67},"tertiary_activator":{"name":"Тестостерон (T)","pearson_r":0.474},"biochemical_antagonist":{"name":"ГАМК (GABA)","pearson_r":-0.631}},"aspect_counterbalance":{"pair":"1-21","partner_role_id":21,"partner_role_name":"Мастер","aspect_name":"Мудрость в Действии","brain_profile_r":0.078,"hormone_profile_r":-0.253},"interpreter_insights":{"resource_state":"Мезолимбический путь (VTA→NAc) и премоторная кора дают живой интерес, быстрое усвоение навыков через практику и смелость новичка.","stress_mechanism":"Дофаминовые «качели» при дефиците ГАМК: импульсивность, разбросанность, вспышка раздражения на критику и страх довести эксперимент до конца.","balancing_key":"Переводить импульс новизны в маленькие завершённые циклы «узнал → проверил → объяснил другому» (аспект 1–21)."},"practices":{"activate_when_low":[{"name":"Микро-новизна «15 минут нового навыка»","target_hormone":"Дофамин (DA)","how":"Ежедневно выполнять 15-минутный микро-эксперимент (новый маршрут, новый инструмент, новая задача с мгновенной практической пробой) и фиксировать 1 конкретный вывод.","duration":"15 мин / день","mechanism":"Тоническая и фазическая активация VTA→NAc без перегруза стрессом."},{"name":"Утренний дневной свет + бодрая ходьба","target_hormone":"Дофамин + Тиреоидный метаболизм (T3/T4)","how":"10–20 минут естественного утреннего света в первый час после пробуждения в сочетании с быстрой ходьбой и проговариванием цели дня вслух (активация BA 44/45).","duration":"15–20 мин утром","mechanism":"Повышает базовый уровень дофамина и метаболический тонус ЦНС."}],"calm_when_overloaded":[{"name":"Дыхание «Удлинённый выдох 4–7–8»","target_hormone":"ГАМК (GABA) + парасимпатика","how":"Вдох 4 сек → мягкая пауза 7 сек → плавный выдох 8 сек (4–6 циклов) в момент вспыльчивости или расфокуса.","duration":"3–5 мин","mechanism":"Повышает ГАМК-торможение и снижает импульсивный шум в премоторной коре."},{"name":"Дофаминовый детокс + передача опыта (аспект 1–21)","target_hormone":"Серотонин (5-HT) / стабилизация DA","how":"Убрать бесконечный скроллинг на 2 часа и оформить уже накопленный опыт в короткую заметку/инструкцию для другого человека.","duration":"30–60 мин","mechanism":"Переключает контур с хаотичного поиска на интеграцию в BA 10 и dlPFC."}]}},"2":{"role_id":2,"alt_id":2,"role_name":"Хранитель","zone_name":"Порядок","tarot":"Верховная Жрица","category":"Союзник","age_stage":"Детская","direction":"Пространственная","sexual_potential":"средний","functional_task":"накопить, сохранить накопленное, урегулировать траты","brain":{"cluster_id":2,"cluster_name":"Гипоталамо-гомеостатический контур заботы и ресурсов","primary_system":{"id":"B05","name":"Гиппокамп + круг Папеца","pearson_r":0.361,"spearman_rho":0.181,"q_fdr":0.32712,"text_validation_r":-0.063},"subcortical_primary":{"name":"Гиппокамп + круг Папеца","r":0.361},"subcortical_secondary":{"name":"Гипоталамус (POA/VMH/PVN/СХЯ)","r":0.206},"cortical_brodmann_loop":{"name":"Зона ТРО (BA 39, 40, 37, 7, 19, 22)","r":0.106,"brodmann_areas":["BA 28","BA 34","BA 39","BA 40","BA 7","BA 19"],"anatomical_note":"BA 39, 40 (TPJ/угловая/надкраевая), 37, 7, 19, 21, 22 ↔ подушка таламуса, гиппокамп"},"luria_blocks":{"block_1_energy_pct":80.6,"block_2_info_pct":19.4,"block_3_control_pct":0.0,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H05","name":"Вазопрессин (AVP)","pearson_r":0.565,"spearman_rho":0.566,"q_fdr":0.03888,"endocrine_axis":"Гипоталамус (PVN/SON) + BNST + медиальная миндалина → перегородка"},"secondary_activator":{"name":"Кортизол (ось HPA)","pearson_r":0.43},"tertiary_activator":{"name":"Эстрадиол / Прогестерон","pearson_r":0.295},"biochemical_antagonist":{"name":"Глутамат (Glu / LTP)","pearson_r":-0.395}},"aspect_counterbalance":{"pair":"2-20","partner_role_id":20,"partner_role_name":"Законодатель","aspect_name":"Исполнение Воли","brain_profile_r":-0.272,"hormone_profile_r":-0.402},"interpreter_insights":{"resource_state":"Гиппокампальные карты пространства, зона ТРО и вазопрессиновая опора на границы создают устойчивый быт, порядок и бережное управление ресурсами.","stress_mechanism":"Избыток кортизола (ось HPA) и гиперактивность BNST запускают тревожный гиперконтроль, страх любых трат и навязчивое перекладывание вещей.","balancing_key":"Заменять тревожное накопление осознанным бюджетом и чёткими правилами (переход по аспекту 2–20 в III ФБМ dlPFC)."},"practices":{"activate_when_low":[{"name":"Телесный аудит 1 квадратного метра","target_hormone":"Вазопрессин (AVP) + пространственный синтез","how":"Навести физический порядок на одном конкретном участке (рабочий стол, полка) с чётким разделением «оставить / убрать», завершая чувством «моя территория защищена».","duration":"15–20 мин","mechanism":"Активирует гиппокампально-теменной контур (ТРО) и чувство контроля границ."},{"name":"Ревизия ресурсов без самокритики","target_hormone":"Стабилизация HPA / базовый тонус","how":"Раз в неделю выписывать 3 реальных ресурса (деньги, время, вещи), которые уже есть в запасе, и планировать один разумный резерв.","duration":"20 мин / неделя","mechanism":"Переводит тревогу неопределённости из миндалины в измеримые опоры."}],"calm_when_overloaded":[{"name":"Физиологический вздох (двойной вдох + длинный выдох)","target_hormone":"Снижение Кортизола (HPA) + активация ГАМК","how":"Двойной вдох через нос (глубокий + короткий довдох) и длинный мягкий выдох через рот; повторить 5 раз при тревоге о тратах.","duration":"2–3 мин","mechanism":"Быстро снижает тонус симпатики и уровень тревожного возбуждения BNST."},{"name":"Ритуал «Запланированная свободная трата» (аспект 2–20)","target_hormone":"Дофамин / Серотонин вместо кортизола","how":"Выделить фиксированный «фонд радости» (5% бюджета) по собственному правилу (роль 20), который официально предназначен на удовольствие без чувства вины.","duration":"Ежемесячно","mechanism":"Снимает конфликт между законом экономии и правом на жизнь."}]}},"3":{"role_id":3,"alt_id":3,"role_name":"Мать","zone_name":"Любовь","tarot":"Императрица","category":"Антагонист","age_stage":"Детская","direction":"Пространственная","sexual_potential":"высокий (зависит от напряжения)","functional_task":"созидание и управление развитием","brain":{"cluster_id":2,"cluster_name":"Гипоталамо-гомеостатический контур заботы и ресурсов","primary_system":{"id":"B02","name":"Гипоталамус (POA/VMH/PVN/СХЯ)","pearson_r":0.631,"spearman_rho":0.577,"q_fdr":0.02518,"text_validation_r":0.301},"subcortical_primary":{"name":"Гипоталамус (POA/VMH/PVN/СХЯ)","r":0.631},"subcortical_secondary":{"name":"Прилежащее ядро (NAc / VTA)","r":0.52},"cortical_brodmann_loop":{"name":"OFC / vmPFC (BA 11, 12, 25, 47)","r":0.221,"brodmann_areas":["BA 11","BA 12","BA 25","BA 47","BA 13"],"anatomical_note":"BA 11, 12, 25, 47 ↔ NAc, миндалина, гипоталамус, MD таламуса"},"luria_blocks":{"block_1_energy_pct":84.7,"block_2_info_pct":0.0,"block_3_control_pct":15.3,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H07","name":"Эстрадиол / Прогестерон","pearson_r":0.817,"spearman_rho":0.794,"q_fdr":8e-05,"endocrine_axis":"Ось гипоталамус–гипофиз–гонады (HPG) → гипоталамус, гиппокамп, NAc, островок"},"secondary_activator":{"name":"Окситоцин (OXT)","pearson_r":0.581},"tertiary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.424},"biochemical_antagonist":{"name":"Глутамат (Glu / LTP)","pearson_r":-0.591}},"aspect_counterbalance":{"pair":"3-19","partner_role_id":19,"partner_role_name":"Меценат","aspect_name":"Плодородная Почва","brain_profile_r":0.587,"hormone_profile_r":0.931},"interpreter_insights":{"resource_state":"Гипоталамическая система заботы (эстрадиол/прогестерон + окситоцин) и OFC создают тёплую, плодородную, творческую среду для роста людей и проектов.","stress_mechanism":"Эмоциональное истощение от жертвенной гиперопеки, тревога одиночества и падение жизненного тонуса при нарушении баланса «отдаю / принимаю».","balancing_key":"Сначала наполнять собственное тело и ресурсную базу (синергия 3–19), затем делиться из избытка."},"practices":{"activate_when_low":[{"name":"Сенсорно-телесное удовольствие и тёплый контакт","target_hormone":"Окситоцин (OXT) + Эстрадиол/Прогестерон (баланс)","how":"20-секундные объятия с близким, тёплая ванна/массаж, приготовление красивой еды или уход за живым растением с полным вниманием к запахам и текстурам.","duration":"15–30 мин","mechanism":"Стимулирует гипоталамический выброс окситоцина и островковую чувственность."},{"name":"Творческое созидание руками (без оценки результата)","target_hormone":"Эндорфины + Окситоцин + Дофамин","how":"Рисование, лепка, кулинария, садоводство или обустройство уюта в доме в медленном, приятном ритме.","duration":"30–45 мин / 2 раза в неделю","mechanism":"Запускает правополушарный гештальтный синтез и систему CARE."}],"calm_when_overloaded":[{"name":"Практика «Разделение ответственности» на бумаге","target_hormone":"Ацетилхолин / dlPFC (охлаждение гиперопеки)","how":"Разделить лист на 2 колонки: «Моя зона заботы» и «Зона роста другого человека» — осознанно вернуть 1 чужую задачу её владельцу.","duration":"10 мин","mechanism":"Подключает OFC и dlPFC для мягкого выставления границ."},{"name":"Ритмичное восстановление сна и белково-жирового питания","target_hormone":"Баланс оси HPG (E2/P4) и пролактина","how":"Соблюдать стабильное время отхода ко сну (до 23:00) и регулярное тёплое питание без жёстких голодных дефицитов.","duration":"Ежедневно","mechanism":"Гипоталамус и ось HPG критически зависят от энергетической безопасности."}]}},"4":{"role_id":4,"alt_id":4,"role_name":"Аналитик","zone_name":"Информация","tarot":"Император","category":"Антагонист","age_stage":"Детская","direction":"Пространственная","sexual_potential":"средний","functional_task":"набор и оперирование информацией","brain":{"cluster_id":3,"cluster_name":"Таламо-префронтальный и мозжечковый контур аналитики и времени","primary_system":{"id":"B03","name":"Таламус (MD / Pulvinar / ILN)","pearson_r":0.617,"spearman_rho":0.531,"q_fdr":0.02624,"text_validation_r":0.406},"subcortical_primary":{"name":"Таламус (MD / Pulvinar / ILN)","r":0.617},"subcortical_secondary":{"name":"Хвостатое ядро (Caudatus)","r":0.473},"cortical_brodmann_loop":{"name":"dlPFC (BA 9, 46)","r":0.531,"brodmann_areas":["BA 9","BA 46","BA 6","BA 8","BA 39","BA 40"],"anatomical_note":"BA 9, 46 ↔ головка хвостатого ядра, MD таламуса"},"luria_blocks":{"block_1_energy_pct":29.6,"block_2_info_pct":22.4,"block_3_control_pct":48.0,"dominant_block":"III блок (Регуляция/контроль)"}},"hormones":{"primary_activator":{"id":"H09","name":"Ацетилхолин (ACh)","pearson_r":0.651,"spearman_rho":0.59,"q_fdr":0.01039,"endocrine_axis":"Холинергическая система базального переднего мозга (ядро Мейнерта NBM → кора, гиппокамп)"},"secondary_activator":{"name":"Глутамат (Glu / LTP)","pearson_r":0.528},"tertiary_activator":{"name":"Тестостерон (T)","pearson_r":0.269},"biochemical_antagonist":{"name":"Эндорфины / Опиоиды","pearson_r":-0.598}},"aspect_counterbalance":{"pair":"4-18","partner_role_id":18,"partner_role_name":"Архивариус","aspect_name":"Разрыв Цепей","brain_profile_r":0.041,"hormone_profile_r":-0.201},"interpreter_insights":{"resource_state":"Ассоциативный таламус (MD), хвостатое ядро и dlPFC (BA 9/46) на ацетилхолине и глутамате дают безупречную логику, схемы и тактическую точность.","stress_mechanism":"Когнитивное перенапряжение, «аналитический паралич» и отрыв от телесного удовольствия (антагонист — эндорфины, r = -0.60); ступор при нехватке данных.","balancing_key":"Чередовать глубокую аналитику с телесной разгрузкой и проверять, не подменяет ли сбор данных реальное решение (аспект 4–18)."},"practices":{"activate_when_low":[{"name":"Спринт глубокого фокуса (Pomodoro 45/10) + визуальная схема","target_hormone":"Ацетилхолин (ACh) + Глутамат","how":"Убрать все уведомления на 45 минут, выписать задачу в виде таблицы или блок-схемы «Факты → Риски → 3 варианта решения».","duration":"45 мин","mechanism":"Активирует холинергическое внимание (ядро Мейнерта → dlPFC BA 9/46)."},{"name":"Зрительная фиксация точки (30–60 сек перед работой)","target_hormone":"Ацетилхолин + норадреналин (фокус)","how":"Перед аналитической работой 45 секунд спокойно удерживать взгляд на одной точке на уровне глаз, затем сразу перейти к задаче.","duration":"1 мин","mechanism":"Активирует зрительно-лобный контур внимания (FEF BA 8 + таламус)."}],"calm_when_overloaded":[{"name":"Аэробная разгрузка 25–30 минут (бег, плавание, танцы)","target_hormone":"Эндорфины (биохимический антагонист перегруза)","how":"Умеренная циклическая физическая нагрузка без подкастов и рабочих мыслей.","duration":"30 мин / 3 раза в неделю","mechanism":"Высвобождает эндорфины и разгружает перегретую dlPFC."},{"name":"Правило «70% информации достаточно»","target_hormone":"Снижение кортизола / выход из паралича","how":"Поставить таймер на 15 минут анализа, принять пилотное решение при 70% ясности и протестировать его на малом шаге.","duration":"15 мин","mechanism":"Переводит из бесконечной петли хвостатого ядра в действие."}]}},"5":{"role_id":5,"alt_id":5,"role_name":"Лидер","zone_name":"Самец","tarot":"Иерофант","category":"Антагонист","age_stage":"Детская","direction":"Временная. Вертикальная","sexual_potential":"высокий","functional_task":"завоевание и созидание, расширение","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B19","name":"Премоторная + Брока (BA 6, 8, 44, 45)","pearson_r":0.626,"spearman_rho":0.529,"q_fdr":0.02624,"text_validation_r":0.329},"subcortical_primary":{"name":"Ретикулярная формация (ARAS/LC)","r":0.46},"subcortical_secondary":{"name":"Гипоталамус (POA/VMH/PVN/СХЯ)","r":0.399},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.626,"brodmann_areas":["BA 6","BA 8","BA 44","BA 45","BA 9"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":61.5,"block_2_info_pct":0.0,"block_3_control_pct":38.5,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H06","name":"Тестостерон (T)","pearson_r":0.874,"spearman_rho":0.834,"q_fdr":1e-05,"endocrine_axis":"Ось гипоталамус–гипофиз–гонады (HPG) → миндалина, гипоталамус, стриатум"},"secondary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.651},"tertiary_activator":{"name":"Норадреналин / Адреналин","pearson_r":0.441},"biochemical_antagonist":{"name":"Серотонин (5-HT)","pearson_r":-0.438}},"aspect_counterbalance":{"pair":"5-17","partner_role_id":17,"partner_role_name":"Отшельник","aspect_name":"Сила Изнутри","brain_profile_r":-0.354,"hormone_profile_r":-0.759},"interpreter_insights":{"resource_state":"Премоторная кора и зона Брока (BA 6/8/44/45) на тестостероне (r=0.874) и тиреоидном драйве дают харизматичную волю, масштаб и ответственность.","stress_mechanism":"Дефицит серотонина (-0.44) и перегрев симпатики: подавление вместо лидерства, позёрство, неспособность делегировать, скрытое выгорание.","balancing_key":"Сила рождается из паузы и тишины: обязательно уравновешивать экспансию через аспект 5–17 (Отшельник: островок, мелатонин, ГАМК)."},"practices":{"activate_when_low":[{"name":"Силовая тренировка с крупными группами мышц + осанка","target_hormone":"Тестостерон (T) + тиреоидный тонус","how":"Короткие интенсивные базовые упражнения (приседания, отжимания, тяга) 25–35 минут + 2 минуты открытой устойчивой позы перед важными переговорами.","duration":"30 мин / 3 раза в неделю","mechanism":"Физиологически поддерживает андрогенный тонус и моторную уверенность."},{"name":"Голосовая декларация решения (активация BA 44/45)","target_hormone":"Тестостерон + Дофамин","how":"Сформулировать 1 конкретное волевое решение вслух ровным низким голосом и сделать первый шаг по нему в течение 10 минут.","duration":"10 мин","mechanism":"Связывает зону Брока (BA 44/45) и премоторную инициацию с победным подкреплением."}],"calm_when_overloaded":[{"name":"«Пауза Отшельника» — 20 минут полной тишины без экрана (аспект 5–17)","target_hormone":"Мелатонин + ГАМК + Серотонин","how":"После пикового давления уйти в тишину, закрыть глаза, почувствовать вес тела и замедлить дыхание (выдох длиннее вдоха).","duration":"20 мин вечером","mechanism":"Гасит симпатическую перегрузку и включает островковую саморегуляцию."},{"name":"Практика делегирования и признания заслуг команды","target_hormone":"Серотонин + Окситоцин","how":"Ежедневно искренне поблагодарить 1 человека за его вклад и передать 1 задачу без микроконтроля.","duration":"5 мин / день","mechanism":"Смещает статус с агрессивного доминирования на устойчивый серотониновый авторитет."}]}},"6":{"role_id":6,"alt_id":6,"role_name":"Искуситель","zone_name":"Выгода","tarot":"Влюблённые","category":"Союзник","age_stage":"Детская","direction":"Пространственная. Склонность к вертикали","sexual_potential":"высокий","functional_task":"предприимчивость, приобретения, связи","brain":{"cluster_id":1,"cluster_name":"Дофаминовый поиск, новизна и спонтанность","primary_system":{"id":"B06","name":"Прилежащее ядро (NAc / VTA)","pearson_r":0.758,"spearman_rho":0.711,"q_fdr":0.00398,"text_validation_r":0.805},"subcortical_primary":{"name":"Прилежащее ядро (NAc / VTA)","r":0.758},"subcortical_secondary":{"name":"Мозолистое тело (комиссуры)","r":0.175},"cortical_brodmann_loop":{"name":"OFC / vmPFC (BA 11, 12, 25, 47)","r":0.425,"brodmann_areas":["BA 11","BA 12","BA 25","BA 47"],"anatomical_note":"BA 11, 12, 25, 47 ↔ NAc, миндалина, гипоталамус, MD таламуса"},"luria_blocks":{"block_1_energy_pct":57.1,"block_2_info_pct":5.7,"block_3_control_pct":37.2,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H01","name":"Дофамин (DA)","pearson_r":0.715,"spearman_rho":0.641,"q_fdr":0.00222,"endocrine_axis":"Мезолимбический и мезокортикальный пути (VTA → NAc, стриатум, ПФК)"},"secondary_activator":{"name":"Эстрадиол / Прогестерон","pearson_r":0.644},"tertiary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.531},"biochemical_antagonist":{"name":"Мелатонин (циркадные часы)","pearson_r":-0.44}},"aspect_counterbalance":{"pair":"6-16","partner_role_id":16,"partner_role_name":"Чистильщик","aspect_name":"Расчистка для Прибыли","brain_profile_r":-0.121,"hormone_profile_r":-0.233},"interpreter_insights":{"resource_state":"Мезолимбическое прилежащее ядро (NAc, r=0.758) и OFC (BA 11/47) на дофамине и эстрадиоле дают природное обаяние, вкус к жизни и чутьё на выгодные сделки.","stress_mechanism":"Зависимость от внешнего одобрения и «быстрого дофамина», тревога упустить выгоду, риск компромисса с собственными принципами.","balancing_key":"Отсекать токсичные и невыгодные связи вовремя через аспект 6–16 (система «СТОП» STN/Хабенулы) и ценить долгосрочный выигрыш."},"practices":{"activate_when_low":[{"name":"Эстетическая перезагрузка и игра в «Win-Win переговоры»","target_hormone":"Дофамин (DA) + Эстрадиол","how":"Осознанно уделить время внешнему виду, красивому пространству и потренироваться предложить 1 взаимовыгодную идею партнёру или коллеге.","duration":"20–30 мин","mechanism":"Активирует контур субъективной ценности OFC (BA 11/47) ↔ NAc."},{"name":"Дневник «Мои активы и сильные стороны»","target_hormone":"Дофамин + Серотонин","how":"Еженедельно записывать 5 ситуаций, где ваше обаяние, вкус или предприимчивость принесли реальную пользу обеим сторонам.","duration":"15 мин / неделя","mechanism":"Укрепляет здоровую самооценку в vmPFC без зависимости от чужой лести."}],"calm_when_overloaded":[{"name":"Пауза 24 часа перед импульсивной покупкой/сделкой (аспект 6–16)","target_hormone":"ГАМК / торможение избыточного DA","how":"Ввести правило: любая соблазнительная сделка или покупка откладывается на сутки с вопросом «Что я реально получу через месяц?»","duration":"24 часа","mechanism":"Включает тормозной гиперпрямой путь rIFG (BA 47) → STN."},{"name":"Цифровой вечерний закат (гигиена мелатонина)","target_hormone":"Мелатонин (антагонист перегруза роли 6)","how":"За 90 минут до сна убрать яркие экраны, маркетплейсы и соцсети — приглушённый тёплый свет.","duration":"90 мин перед сном","mechanism":"Восстанавливает чувствительность дофаминовых рецепторов за ночь."}]}},"7":{"role_id":7,"alt_id":7,"role_name":"Хронос","zone_name":"Время","tarot":"Колесница","category":"Антагонист","age_stage":"Детская","direction":"Временная. Вертикальная","sexual_potential":"средний","functional_task":"распределение времени","brain":{"cluster_id":3,"cluster_name":"Таламо-префронтальный и мозжечковый контур аналитики и времени","primary_system":{"id":"B12","name":"Мозжечок (тайминг/прогноз)","pearson_r":0.566,"spearman_rho":0.45,"q_fdr":0.05436,"text_validation_r":0.728},"subcortical_primary":{"name":"Мозжечок (тайминг/прогноз)","r":0.566},"subcortical_secondary":{"name":"Скорлупа + Бледный шар (Putamen/GP)","r":0.442},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.451,"brodmann_areas":["BA 6","BA 8","BA 44","BA 45","BA 9","BA 46"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":29.3,"block_2_info_pct":11.3,"block_3_control_pct":59.4,"dominant_block":"III блок (Регуляция/контроль)"}},"hormones":{"primary_activator":{"id":"H13","name":"Мелатонин (циркадные часы)","pearson_r":0.346,"spearman_rho":0.127,"q_fdr":0.2714,"endocrine_axis":"Ретино-гипоталамический тракт → СХЯ гипоталамуса → эпифиз (шишковидная железа)"},"secondary_activator":{"name":"Норадреналин / Адреналин","pearson_r":0.23},"tertiary_activator":{"name":"Глутамат (Glu / LTP)","pearson_r":0.226},"biochemical_antagonist":{"name":"Эндорфины / Опиоиды","pearson_r":-0.468}},"aspect_counterbalance":{"pair":"7-15","partner_role_id":15,"partner_role_name":"Провокатор","aspect_name":"Момент Истины","brain_profile_r":0.156,"hormone_profile_r":0.396},"interpreter_insights":{"resource_state":"Мозжечок (r=0.566), скорлупа/бледный шар и премоторная кора (59% III ФБМ) обеспечивают точнейшее чувство времени, ритм и попадание в цель.","stress_mechanism":"Дефицит эндорфинов (-0.47) и жёсткость графиков: паника при опоздании, эмоциональная холодность, фатализм («второго шанса не будет»).","balancing_key":"Встраивать «буферное время» и проверять, на истинные ли цели тратится время (аспект 7–15)."},"practices":{"activate_when_low":[{"name":"Синхронизация циркадного ритма + тайм-блокинг","target_hormone":"Мелатонин (СХЯ) + Дофамин завершения","how":"Просыпаться и ложиться в одно время (±30 мин) и разбивать день на 3 чётких временных блока с понятной точкой «А → Б».","duration":"Ежедневно","mechanism":"Настраивает супрахиазматическое ядро (СХЯ) и стриато-мозжечковые часы."},{"name":"Ритмическая нейрогимнастика (метроном / координация)","target_hormone":"Тонус мозжечка и скорлупы (BA 6)","how":"5–10 минут ритмичных координационных упражнений (жонглирование, отбивание сложного ритма руками, ходьба в заданном темпе).","duration":"10 мин / день","mechanism":"Прямая тренировка мозжечково-премоторного тайминга."}],"calm_when_overloaded":[{"name":"«Буферные 20%» + намеренное замедление без часов","target_hormone":"Эндорфины + ГАМК (смягчение ригидности)","how":"Раз в неделю устраивать 2-часовую прогулку без часов и телефона в произвольном темпе, наслаждаясь процессом, а не маршрутом.","duration":"2 часа / неделя","mechanism":"Снимает хронический дефицит эндорфинов и страх опоздания."},{"name":"Упражнение «Успеть главное, а не всё» (аспект 7–15)","target_hormone":"Снижение кортизола и норадреналина","how":"Утром вычёркивать из плана 2 навязанные/иллюзорные задачи, оставляя 1–3 действительно своевременные.","duration":"5 мин утром","mechanism":"Включает ACC (BA 24) для отсечения ложных приоритетов."}]}},"8":{"role_id":8,"alt_id":8,"role_name":"Защитник","zone_name":"Защита","tarot":"Правосудие","category":"Союзник","age_stage":"Детская","direction":"Пространственная","sexual_potential":"средний","functional_task":"контроль за исполнением закона","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B09","name":"STN + Хабенула (система СТОП)","pearson_r":0.364,"spearman_rho":0.382,"q_fdr":0.32712,"text_validation_r":-0.172},"subcortical_primary":{"name":"STN + Хабенула (система СТОП)","r":0.364},"subcortical_secondary":{"name":"Гипоталамус (POA/VMH/PVN/СХЯ)","r":0.304},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.263,"brodmann_areas":["BA 6","BA 8","BA 44","BA 24","BA 32"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":58.8,"block_2_info_pct":0.0,"block_3_control_pct":41.2,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H05","name":"Вазопрессин (AVP)","pearson_r":0.831,"spearman_rho":0.817,"q_fdr":5e-05,"endocrine_axis":"Гипоталамус (PVN/SON) + BNST + медиальная миндалина → перегородка"},"secondary_activator":{"name":"Тестостерон (T)","pearson_r":0.49},"tertiary_activator":{"name":"Кортизол (ось HPA)","pearson_r":0.239},"biochemical_antagonist":{"name":"Эндорфины / Опиоиды","pearson_r":-0.341}},"aspect_counterbalance":{"pair":"8-14","partner_role_id":14,"partner_role_name":"Дипломат","aspect_name":"Защита Через Дипломатию","brain_profile_r":-0.319,"hormone_profile_r":-0.628},"interpreter_insights":{"resource_state":"Вазопрессин (r=0.831), тестостерон и контур STN/гипоталамус/ACC дают храбрость, верность семье, честность и защиту справедливых границ.","stress_mechanism":"Избыточное напряжение и ригидность: «глухое» упрямство, решение споров силой, чувство тяжёлой вины, если не удалось защитить близких.","balancing_key":"Добавлять к принципиальности дипломатию и гибкость (аспект 8–14: переключение с вазопрессина на окситоцин и мозолистое тело)."},"practices":{"activate_when_low":[{"name":"Спорт на стойкость и удержание баланса + чёткое «Нет»","target_hormone":"Вазопрессин (AVP) + Тестостерон (T)","how":"Изометрические упражнения (планка, статические стойки, единоборства/бокс с грушей) + 1 тренировка спокойного отстаивания своей границы без агрессии.","duration":"20 мин / 3 раза в неделю","mechanism":"Укрепляет соматическое чувство устойчивости и решительность."},{"name":"Кодекс 3 незыблемых ценностей","target_hormone":"Вазопрессин + Серотонин","how":"Сформулировать и записать 3 главных правила для себя и своей семьи — знать точно, что именно вы защищаете.","duration":"15 мин","mechanism":"Переводит тревогу неопределённости в ясную структуру III ФБМ."}],"calm_when_overloaded":[{"name":"Перекрёстная гимнастика + «Режим Дипломата» (аспект 8–14)","target_hormone":"Окситоцин + межполушарный синтез (Мозолистое тело)","how":"Перед сложным разговором — 2 минуты перекрёстных движений и формулировка 1 общего интереса, который объединяет вас с оппонентом.","duration":"5 мин","mechanism":"Активирует мозолистое тело и TPJ (BA 39/40), снижая тоннельное упрямство."},{"name":"Тишина для «звуковичка» + телесная разрядка (эндорфины)","target_hormone":"Эндорфины (антагонист перегруза) + ГАМК","how":"30 минут тишины без фонового шума и быстрая ходьба/плавание для снятия мышечного панциря.","duration":"30 мин","mechanism":"Восстанавливает слуховую чувствительность и снижает гипертонус."}]}},"9":{"role_id":9,"alt_id":9,"role_name":"Эрудит","zone_name":"Знание","tarot":"Отшельник","category":"Нейтральный усилитель","age_stage":"Детская","direction":"Временная. Вертикальная","sexual_potential":"низкий","functional_task":"накопление знаний","brain":{"cluster_id":3,"cluster_name":"Таламо-префронтальный и мозжечковый контур аналитики и времени","primary_system":{"id":"B03","name":"Таламус (MD / Pulvinar / ILN)","pearson_r":0.623,"spearman_rho":0.57,"q_fdr":0.02624,"text_validation_r":0.239},"subcortical_primary":{"name":"Таламус (MD / Pulvinar / ILN)","r":0.623},"subcortical_secondary":{"name":"Ограда (Claustrum)","r":0.394},"cortical_brodmann_loop":{"name":"dlPFC (BA 9, 46)","r":0.553,"brodmann_areas":["BA 9","BA 46","BA 39","BA 40","BA 37"],"anatomical_note":"BA 9, 46 ↔ головка хвостатого ядра, MD таламуса"},"luria_blocks":{"block_1_energy_pct":27.9,"block_2_info_pct":31.4,"block_3_control_pct":40.7,"dominant_block":"III блок (Регуляция/контроль)"}},"hormones":{"primary_activator":{"id":"H09","name":"Ацетилхолин (ACh)","pearson_r":0.761,"spearman_rho":0.695,"q_fdr":0.00062,"endocrine_axis":"Холинергическая система базального переднего мозга (ядро Мейнерта NBM → кора, гиппокамп)"},"secondary_activator":{"name":"Глутамат (Glu / LTP)","pearson_r":0.549},"tertiary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.131},"biochemical_antagonist":{"name":"Эстрадиол / Прогестерон","pearson_r":-0.449}},"aspect_counterbalance":{"pair":"9-13","partner_role_id":13,"partner_role_name":"Феникс","aspect_name":"Огонь Познания","brain_profile_r":-0.246,"hormone_profile_r":0.061},"interpreter_insights":{"resource_state":"Ассоциативный таламус (r=0.623), dlPFC (BA 9/46) и ТРО на ацетилхолине (r=0.761) и глутамате дают глубину ума, методологию и кристальный контроль качества знаний.","stress_mechanism":"Интеллектуальное «сгорание в одиночестве», категоричный сарказм, страх ошибиться и обесценивание чувственной сферы.","balancing_key":"Выводить накопленные знания в социум и позволять картине мира обновляться (аспект 9–13)."},"practices":{"activate_when_low":[{"name":"Метод Фейнмана (проверка глубины понимания)","target_hormone":"Ацетилхолин (ACh) + Глутамат (LTP)","how":"Изучить 1 сложную тему и за 10 минут объяснить её простыми словами на листе бумаги, находя пробелы в логике.","duration":"30 мин","mechanism":"Максимально активирует ядро Мейнерта, dlPFC и гиппокампальную консолидацию."},{"name":"Питание для холинергической системы + интервальное чтение","target_hormone":"Ацетилхолин (прекурсор холин)","how":"Включать в рацион источники холина (яйца, рыба, брокколи) и читать первоисточники блоками по 25 минут с конспектом ключевых тезисов.","duration":"Ежедневно","mechanism":"Обеспечивает биохимический субстрат для синтеза ацетилхолина."}],"calm_when_overloaded":[{"name":"Выход в живой диалог без критики («Режим интереса»)","target_hormone":"Окситоцин + Серотонин","how":"Раз в неделю обсуждать идеи в живой компании с правилом: задать 3 искренних вопроса, прежде чем указать на неточность.","duration":"1 встреча / неделя","mechanism":"Снимает изоляцию («сжигание себя») и подключает социальный контур."},{"name":"Сенсорное переключение в тело (прогулка / музыка / тепло)","target_hormone":"Эндорфины + Эстрадиол/чувственный баланс","how":"После 3 часов интеллектуальной работы полностью выключить внутренний монолог через музыку, плавание или массаж.","duration":"30 мин","mechanism":"Снимает глутаматное переутомление лобной коры."}]}},"10":{"role_id":10,"alt_id":10,"role_name":"Импровизатор","zone_name":"Перемены","tarot":"Колесо Фортуны","category":"Союзник","age_stage":"Детская","direction":"Пространственная. Горизонтальная","sexual_potential":"высокий","functional_task":"право на перемены","brain":{"cluster_id":1,"cluster_name":"Дофаминовый поиск, новизна и спонтанность","primary_system":{"id":"B06","name":"Прилежащее ядро (NAc / VTA)","pearson_r":0.611,"spearman_rho":0.586,"q_fdr":0.02676,"text_validation_r":0.072},"subcortical_primary":{"name":"Прилежащее ядро (NAc / VTA)","r":0.611},"subcortical_secondary":{"name":"Мозолистое тело (комиссуры)","r":0.346},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.084,"brodmann_areas":["BA 6","BA 8","BA 11","BA 47","BA 39"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":52.2,"block_2_info_pct":18.2,"block_3_control_pct":29.5,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H01","name":"Дофамин (DA)","pearson_r":0.722,"spearman_rho":0.716,"q_fdr":0.00199,"endocrine_axis":"Мезолимбический и мезокортикальный пути (VTA → NAc, стриатум, ПФК)"},"secondary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.575},"tertiary_activator":{"name":"Эстрадиол / Прогестерон","pearson_r":0.479},"biochemical_antagonist":{"name":"ГАМК (GABA)","pearson_r":-0.332}},"aspect_counterbalance":{"pair":"10-12","partner_role_id":12,"partner_role_name":"Целитель","aspect_name":"Гармоничная Помощь","brain_profile_r":-0.1,"hormone_profile_r":-0.218},"interpreter_insights":{"resource_state":"Прилежащее ядро (NAc, r=0.611) и мозолистое тело на дофамине (r=0.722) и тиреоидных гормонах дают лёгкость, гибкость и талант попадать в удачные перемены.","stress_mechanism":"Скука в рутине, бегство от обязательств и глубины при дефиците ГАМК (-0.33), суетливая смена декораций вместо решения задачи.","balancing_key":"Направлять лёгкость и спонтанность на конкретную помощь и созидание (аспект 10–12)."},"practices":{"activate_when_low":[{"name":"Упражнение «Смена контекста»","target_hormone":"Дофамин (DA) + Тиреоидная подвижность","how":"Раз в неделю поработать из нового места, поехать новой дорогой, познакомиться с новым человеком или попробовать новый формат досуга.","duration":"1–2 часа / неделя","mechanism":"Стимулирует правое полушарие (новизна) и дофаминовую адаптивность."},{"name":"Импровизационная разминка (10 нестандартных решений)","target_hormone":"Дофамин + межполушарный обмен","how":"Взять текущую рутинную задачу и за 5 минут придумать 10 лёгких, нестандартных способов её решить (включая смешные).","duration":"5–10 мин","mechanism":"Активирует мозолистое тело и дивергентное мышление."}],"calm_when_overloaded":[{"name":"Якорь глубины «1 дело до результата»","target_hormone":"ГАМК + Серотонин (стабилизация)","how":"Выбрать 1 важный проект на 30 дней и фиксировать ежедневный шаг в трекере, не переключаясь на новые идеи до закрытия этапа.","duration":"10 мин / день","mechanism":"Укрепляет тормозной контроль III ФБМ над импульсивным переключением."},{"name":"Заземляющая помощь близкому (аспект 10–12)","target_hormone":"Окситоцин + Эндорфины","how":"Оказать кому-то простую, искреннюю поддержку без спешки, оставаясь в контакте до завершения разговора.","duration":"20 мин","mechanism":"Подключает островок (BA 13) и перегородку для глубины контакта."}]}},"11":{"role_id":11,"alt_id":11,"role_name":"Буря","zone_name":"Сила","tarot":"Сила","category":"Нейтральный усилитель","age_stage":"Подростковая","direction":"Пространственно-временная","sexual_potential":"средний","functional_task":"постижение силы","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B01","name":"Ретикулярная формация (ARAS/LC)","pearson_r":0.876,"spearman_rho":0.867,"q_fdr":1e-05,"text_validation_r":0.73},"subcortical_primary":{"name":"Ретикулярная формация (ARAS/LC)","r":0.876},"subcortical_secondary":{"name":"Миндалина (Amygdala BLA/CeA)","r":0.689},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.314,"brodmann_areas":["BA 6","BA 8","BA 44","BA 45","BA 24"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":78.3,"block_2_info_pct":0.0,"block_3_control_pct":21.7,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H02","name":"Норадреналин / Адреналин","pearson_r":0.837,"spearman_rho":0.808,"q_fdr":5e-05,"endocrine_axis":"Симпато-адреналовая система и голубое пятно (LC / РФ → кора, миндалина)"},"secondary_activator":{"name":"Тестостерон (T)","pearson_r":0.621},"tertiary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.334},"biochemical_antagonist":{"name":"Серотонин (5-HT)","pearson_r":-0.721}},"aspect_counterbalance":{"pair":"11-11","partner_role_id":11,"partner_role_name":"Буря","aspect_name":"Внутренняя Битва","brain_profile_r":1.0,"hormone_profile_r":1.0},"interpreter_insights":{"resource_state":"Ретикулярная формация ствола (ARAS/LC, r=0.876) и миндалина на норадреналине (r=0.837) и тестостероне дают колоссальный энергетический прорыв и физический интеллект.","stress_mechanism":"Резкий антагонизм серотонину (-0.72): вспышки слепой ярости или, при подавлении силы, глубокая депрессия, бессилие и психосоматическое истощение.","balancing_key":"Не подавлять энергию, а переводить её в структурированную физическую нагрузку и серотониновую устойчивость (ось 11–11)."},"practices":{"activate_when_low":[{"name":"Интервальный выброс (HIIT / спринт / контрастный душ)","target_hormone":"Норадреналин (NE) + Тестостерон + ARAS","how":"Короткая взрывная физическая нагрузка 15–20 минут или 30–60 секунд прохладного душа утром для пробуждения ретикулярной формации.","duration":"15–20 мин","mechanism":"Безопасно повышает норадреналин голубого пятна и общий тонус I ФБМ."},{"name":"Телесная практика «Осознанная опора и голос»","target_hormone":"Тестостерон + здоровый драйв","how":"Упражнение на твёрдую опору стоп, глубокое диафрагмальное дыхание и чёткое проговаривание своих реальных границ и желаний («Я хочу…»).","duration":"10 мин","mechanism":"Возвращает доступ к силе без ухода в агрессию или подавленность."}],"calm_when_overloaded":[{"name":"Экологичная разрядка + последующее растяжение","target_hormone":"Сброс избытка Адреналина → Серотонин + ГАМК","how":"Сначала сжечь адреналин быстрой ходьбой/боксёрской грушей (10 мин), затем 10 минут медленной растяжки и длинных выдохов.","duration":"20 мин","mechanism":"Завершает стресс-цикл симпатики и переводит в парасимпатику."},{"name":"Триптофановый ритм и дневной свет (поддержка серотонина)","target_hormone":"Серотонин (5-HT — главный антагонист ярости, r = -0.72)","how":"Регулярная дневная прогулка на свету (30 мин), ритмичные циклические движения и полноценный сон для восстановления серотонинового тормоза миндалины.","duration":"Ежедневно","mechanism":"Серотонин в OFC/ACC напрямую тормозит амигдалярную ярость."}]}},"12":{"role_id":12,"alt_id":12,"role_name":"Целитель","zone_name":"Помощь","tarot":"Повешенный","category":"Союзник","age_stage":"Подростковая","direction":"Пространственная. Горизонтальная","sexual_potential":"низкий","functional_task":"распределение помощи","brain":{"cluster_id":5,"cluster_name":"Инсулярно-гиппокампально-интегративный контур эмпатии, памяти и смысла","primary_system":{"id":"B14","name":"Островок (Insula BA 13/14/16)","pearson_r":0.681,"spearman_rho":0.605,"q_fdr":0.01752,"text_validation_r":0.423},"subcortical_primary":{"name":"Перегородка (Septum) + BNST","r":0.666},"subcortical_secondary":{"name":"Мозолистое тело (комиссуры)","r":0.356},"cortical_brodmann_loop":{"name":"Островок (Insula BA 13/14/16)","r":0.681,"brodmann_areas":["BA 13","BA 14","BA 16","BA 10","BA 23","BA 31"],"anatomical_note":"BA 13, 14, 16 (островковая область) ↔ гипоталамус, миндалина, ствол (NTS)"},"luria_blocks":{"block_1_energy_pct":48.8,"block_2_info_pct":28.9,"block_3_control_pct":22.2,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H04","name":"Окситоцин (OXT)","pearson_r":0.773,"spearman_rho":0.593,"q_fdr":0.00053,"endocrine_axis":"Гипоталамо-нейрогипофизарная ось (PVN/SON → перегородка, островок, NAc)"},"secondary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.551},"tertiary_activator":{"name":"Эстрадиол / Прогестерон","pearson_r":0.468},"biochemical_antagonist":{"name":"Глутамат (Glu / LTP)","pearson_r":-0.57}},"aspect_counterbalance":{"pair":"10-12","partner_role_id":10,"partner_role_name":"Импровизатор","aspect_name":"Гармоничная Помощь","brain_profile_r":-0.1,"hormone_profile_r":-0.218},"interpreter_insights":{"resource_state":"Островковая кора (BA 13/14/16, r=0.681) и область перегородки (r=0.666) на окситоцине (r=0.773) и эндорфинах дают тонкую эмпатию, милосердие и целительное присутствие.","stress_mechanism":"Эмоциональное слияние («впитывание» чужой боли), чувство вины за отказ и глубокое выгорание.","balancing_key":"Переходить от «сострадания через боль» к избирательной, лёгкой помощи без чувства долга (аспект 10–12)."},"practices":{"activate_when_low":[{"name":"Медитация доброжелательности (Metta / Loving-Kindness)","target_hormone":"Окситоцин (OXT) + Эндорфины","how":"10 минут направленного мысленного пожелания благополучия сначала себе, затем близкому, затем нейтральному человеку.","duration":"10 мин / день","mechanism":"Клинически подтверждена активация переднего островка и выброс окситоцина."},{"name":"Тёплое волонтёрство / осознанный акт доброты","target_hormone":"Окситоцин + Эндорфины («helper's high»)","how":"Раз в неделю сделать 1 конкретное, посильное доброе дело по свободному выбору (не из чувства вины).","duration":"1 раз / неделя","mechanism":"Активирует септально-инсулярный контур просоциального вознаграждения."}],"calm_when_overloaded":[{"name":"Телесный ритуал «Возврат границ» после общения","target_hormone":"ГАМК + снижение эмпатического перегруза","how":"Вымыть руки прохладной водой, почувствовать контуры собственного тела, сделать 5 спокойных выдохов и мысленно сказать: «Я помог(ла) тем, чем мог(ла), остальное — путь другого».","duration":"3–5 мин после сложных встреч","mechanism":"Переключает островок с чужих ощущений обратно на собственную интероцепцию."},{"name":"Чек-лист уместности помощи (аспект 10–12)","target_hormone":"Ацетилхолин / Дофамин лёгкости","how":"Перед помощью проверять 3 вопроса: «Меня попросили? У меня есть ресурс? Не лишаю ли я человека самостоятельности?»","duration":"1 мин","mechanism":"Подключает dlPFC и предотвращает созависимость."}]}},"13":{"role_id":13,"alt_id":13,"role_name":"Феникс","zone_name":"Трансформация","tarot":"Смерть","category":"Антагонист","age_stage":"Подростковая","direction":"Временная","sexual_potential":"высокий","functional_task":"трансформация","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B01","name":"Ретикулярная формация (ARAS/LC)","pearson_r":0.542,"spearman_rho":0.575,"q_fdr":0.07605,"text_validation_r":-0.002},"subcortical_primary":{"name":"Ретикулярная формация (ARAS/LC)","r":0.542},"subcortical_secondary":{"name":"STN + Хабенула (система СТОП)","r":0.542},"cortical_brodmann_loop":{"name":"Премоторная + Брока (BA 6, 8, 44, 45)","r":0.315,"brodmann_areas":["BA 6","BA 8","BA 24","BA 32","BA 44"],"anatomical_note":"BA 6, 8, 44, 45 ↔ скорлупа, хвостатое ядро, VA/VL таламуса, мозжечок"},"luria_blocks":{"block_1_energy_pct":62.6,"block_2_info_pct":0.0,"block_3_control_pct":37.4,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H02","name":"Норадреналин / Адреналин","pearson_r":0.739,"spearman_rho":0.762,"q_fdr":0.00127,"endocrine_axis":"Симпато-адреналовая система и голубое пятно (LC / РФ → кора, миндалина)"},"secondary_activator":{"name":"Тестостерон (T)","pearson_r":0.377},"tertiary_activator":{"name":"Кортизол (ось HPA)","pearson_r":0.23},"biochemical_antagonist":{"name":"Серотонин (5-HT)","pearson_r":-0.392}},"aspect_counterbalance":{"pair":"9-13","partner_role_id":9,"partner_role_name":"Эрудит","aspect_name":"Огонь Познания","brain_profile_r":-0.246,"hormone_profile_r":0.061},"interpreter_insights":{"resource_state":"Голубое пятно ствола (LC/РФ, r=0.542) и STN/Хабенула (r=0.542) на норадреналине (r=0.739) дают уникальную способность проходить кризисы и перерождаться сильнее.","stress_mechanism":"Склонность создавать кризисы «на пустом месте» ради остроты ощущений, нетерпимость к спокойствию, жёсткий фатализм.","balancing_key":"Проводить управляемую трансформацию через обновление знаний и навыков, а не через разрушение жизни (аспект 9–13)."},"practices":{"activate_when_low":[{"name":"Контролируемый выход из зоны комфорта (гормезис)","target_hormone":"Норадреналин (LC network reset) + Эндорфины","how":"Баня/сауна с контрастным охлаждением или осознанное завершение 1 давно тянущегося «хвоста» одним решительным действием.","duration":"20–30 мин / неделя","mechanism":"Даёт физиологическую перезагрузку голубого пятна без жизненного кризиса."},{"name":"Упражнение «Похороны старой стратегии»","target_hormone":"Норадреналин + Глутаматная перестройка","how":"Выписать 1 отжившую привычку или роль, символически закрыть её и сформулировать новую стратегию на ближайшие 30 дней.","duration":"15 мин","mechanism":"Включает ACC (BA 24) и STN для осознанной перестройки программы."}],"calm_when_overloaded":[{"name":"«Стабильность как ресурс» — серотониновая рутина","target_hormone":"Серотонин (5-HT, антагонист перегруза, r = -0.39)","how":"В период острых перемен сохранить 3 неизменных ежедневных якоря (время сна, завтрак, вечерняя прогулка).","duration":"Ежедневно","mechanism":"Стабилизирует лимбическую систему, не давая кризису перейти в истощение."},{"name":"Обучение вместо слома (аспект 9–13)","target_hormone":"Ацетилхолин + Дофамин познания","how":"При желании «всё сжечь» направить энергию в освоение нового глубокого знания или терапии.","duration":"30–60 мин","mechanism":"Перенаправляет импульс трансформации в нейропластичность (LTP)."}]}},"14":{"role_id":14,"alt_id":14,"role_name":"Дипломат","zone_name":"Интеграция","tarot":"Умеренность","category":"Союзник","age_stage":"Подростковая","direction":"Пространственная. Горизонтальная","sexual_potential":"средний","functional_task":"интеграция","brain":{"cluster_id":5,"cluster_name":"Инсулярно-гиппокампально-интегративный контур эмпатии, памяти и смысла","primary_system":{"id":"B13","name":"Мозолистое тело (комиссуры)","pearson_r":0.676,"spearman_rho":0.622,"q_fdr":0.01752,"text_validation_r":0.635},"subcortical_primary":{"name":"Мозолистое тело (комиссуры)","r":0.676},"subcortical_secondary":{"name":"Ограда (Claustrum)","r":0.446},"cortical_brodmann_loop":{"name":"Зона ТРО (BA 39, 40, 37, 7, 19, 22)","r":0.476,"brodmann_areas":["BA 39","BA 40","BA 11","BA 47","BA 22"],"anatomical_note":"BA 39, 40 (TPJ/угловая/надкраевая), 37, 7, 19, 21, 22 ↔ подушка таламуса, гиппокамп"},"luria_blocks":{"block_1_energy_pct":31.0,"block_2_info_pct":36.0,"block_3_control_pct":33.0,"dominant_block":"II блок (Приём/переработка)"}},"hormones":{"primary_activator":{"id":"H04","name":"Окситоцин (OXT)","pearson_r":0.617,"spearman_rho":0.614,"q_fdr":0.01845,"endocrine_axis":"Гипоталамо-нейрогипофизарная ось (PVN/SON → перегородка, островок, NAc)"},"secondary_activator":{"name":"Эстрадиол / Прогестерон","pearson_r":0.482},"tertiary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.436},"biochemical_antagonist":{"name":"Кортизол (ось HPA)","pearson_r":-0.432}},"aspect_counterbalance":{"pair":"8-14","partner_role_id":8,"partner_role_name":"Защитник","aspect_name":"Защита Через Дипломатию","brain_profile_r":-0.319,"hormone_profile_r":-0.628},"interpreter_insights":{"resource_state":"Мозолистое тело (r=0.676), зона ТРО/TPJ (BA 39/40) и OFC на окситоцине (r=0.617) и эстрадиоле дают идеальный баланс 3 блоков Лурия (31/36/33%) и талант дипломата.","stress_mechanism":"Подавление собственных интересов ради мира, накопление скрытого раздражения и рост кортизола (-0.43) от страха открытого конфликта.","balancing_key":"Опираться на честные границы и внутреннюю твёрдость, чтобы компромисс был сильным, а не жертвенным (аспект 8–14)."},"practices":{"activate_when_low":[{"name":"Межполушарная интеграция + «Позиция третьей стороны»","target_hormone":"Окситоцин + Серотонин","how":"2 минуты бимануальной координации (рисование двумя руками/перекрёстные шаги), затем описать конфликтную ситуацию с точки зрения обеих сторон и найти 3-й общий вариант.","duration":"10–15 мин","mechanism":"Синхронизирует полушария через мозолистое тело и активирует TPJ (BA 39/40)."},{"name":"Тёплый социальный диалог без гаджетов","target_hormone":"Окситоцин (OXT)","how":"Живая беседа с открытым зрительным контактом и активным слушанием (перефразирование чувств собеседника).","duration":"20–30 мин","mechanism":"Усиливает социальный резонанс и доверие."}],"calm_when_overloaded":[{"name":"Практика «Честное несогласие» (аспект 8–14)","target_hormone":"Вазопрессин / Тестостерон (здоровая граница)","how":"В безопасной ситуации мягко, но прямо озвучить своё «нет» или личное предпочтение без извинений и оправданий.","duration":"1 раз / день","mechanism":"Снимает внутреннее напряжение от подавленного конфликта и снижает кортизол."},{"name":"Сенсорная пауза от людей (перезагрузка зеркальных нейронов)","target_hormone":"ГАМК + Мелатонин","how":"После интенсивных переговоров побыть 20 минут в одиночестве, переведя внимание с чужих ожиданий на свои ощущения.","duration":"20 мин","mechanism":"Восстанавливает энергетику префронтально-теменной сети."}]}},"15":{"role_id":15,"alt_id":15,"role_name":"Провокатор","zone_name":"Провокация","tarot":"Дьявол","category":"Антагонист","age_stage":"Подростковая","direction":"Временная. Вертикальная","sexual_potential":"высокий","functional_task":"выявление фальши","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B04","name":"Миндалина (Amygdala BLA/CeA)","pearson_r":0.396,"spearman_rho":0.406,"q_fdr":0.26696,"text_validation_r":0.112},"subcortical_primary":{"name":"Миндалина (Amygdala BLA/CeA)","r":0.396},"subcortical_secondary":{"name":"Ретикулярная формация (ARAS/LC)","r":0.349},"cortical_brodmann_loop":{"name":"Передняя поясная (ACC BA 24/32)","r":0.357,"brodmann_areas":["BA 24","BA 32","BA 33","BA 6","BA 8"],"anatomical_note":"BA 24 (детектор ошибок), BA 32 (эмоц. переживания), BA 33 ↔ хвостатое ядро, NAc"},"luria_blocks":{"block_1_energy_pct":62.1,"block_2_info_pct":0.0,"block_3_control_pct":37.9,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H01","name":"Дофамин (DA)","pearson_r":0.514,"spearman_rho":0.573,"q_fdr":0.06982,"endocrine_axis":"Мезолимбический и мезокортикальный пути (VTA → NAc, стриатум, ПФК)"},"secondary_activator":{"name":"Норадреналин / Адреналин","pearson_r":0.485},"tertiary_activator":{"name":"Тестостерон (T)","pearson_r":0.461},"biochemical_antagonist":{"name":"ГАМК (GABA)","pearson_r":-0.555}},"aspect_counterbalance":{"pair":"7-15","partner_role_id":7,"partner_role_name":"Хронос","aspect_name":"Момент Истины","brain_profile_r":0.156,"hormone_profile_r":0.396},"interpreter_insights":{"resource_state":"«Детектор ошибок и лжи» Н.П. Бехтеревой (ACC BA 24/32 + хвостатое ядро + миндалина) на дофамине и норадреналине даёт бритвенную проницательность и защиту от манипуляций.","stress_mechanism":"При низком ГАМК (-0.56) и серотонине (-0.53) — цинизм, язвительные разоблачения ради хаоса, подозрительность и одиночество.","balancing_key":"Использовать проницательность своевременно и конструктивно, а не для осуждения (аспект 7–15)."},"practices":{"activate_when_low":[{"name":"Упражнение «Проверка реальности на факты»","target_hormone":"Дофамин + Норадреналин (фокус ACC BA 24)","how":"При сомнении в сделке или отношениях выписать отдельно: «Что было сказано» и «Что реально сделано» — зафиксировать рассогласование без эмоций.","duration":"10 мин","mechanism":"Тренирует точный, экологичный режим детектора ошибок."},{"name":"Сложная стратегическая игра или дебаты","target_hormone":"Дофамин + Тестостерон","how":"Шахматы, покер/мафия, переговоры или разбор кейсов — безопасная арена для диагностики намерений.","duration":"30–60 мин / неделя","mechanism":"Сублимирует провокационную энергию в интеллектуальную игру."}],"calm_when_overloaded":[{"name":"Фильтр 3 вопросов перед разоблачением (аспект 7–15)","target_hormone":"ГАМК (тормоз импульса, r = -0.56) + Серотонин","how":"Перед резкой ремаркой сделать 3 медленных выдоха и спросить себя: «Это сейчас уместно? Это освободит ситуацию или просто ранит?»","duration":"1–2 мин","mechanism":"Включает тормозной контроль OFC/dlPFC над импульсом ACC и миндалины."},{"name":"Практика поиска 3 искренних проявлений в день","target_hormone":"Окситоцин + Серотонин","how":"Вечером намеренно отметить 3 честных, тёплых поступка людей за день, чтобы сбалансировать «фильтр фальши».","duration":"5 мин вечером","mechanism":"Снижает хроническую настороженность миндалины."}]}},"16":{"role_id":16,"alt_id":16,"role_name":"Чистильщик","zone_name":"Разрушение","tarot":"Башня","category":"Антагонист","age_stage":"Подростковая","direction":"Временная. Вертикальная","sexual_potential":"высокий","functional_task":"постижение разрушения","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B09","name":"STN + Хабенула (система СТОП)","pearson_r":0.663,"spearman_rho":0.552,"q_fdr":0.01752,"text_validation_r":0.705},"subcortical_primary":{"name":"STN + Хабенула (система СТОП)","r":0.663},"subcortical_secondary":{"name":"Миндалина (Amygdala BLA/CeA)","r":0.514},"cortical_brodmann_loop":{"name":"Передняя поясная (ACC BA 24/32)","r":0.337,"brodmann_areas":["BA 24","BA 32","BA 44","BA 45","BA 47","BA 6"],"anatomical_note":"BA 24 (детектор ошибок), BA 32 (эмоц. переживания), BA 33 ↔ хвостатое ядро, NAc"},"luria_blocks":{"block_1_energy_pct":61.5,"block_2_info_pct":0.0,"block_3_control_pct":38.5,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H02","name":"Норадреналин / Адреналин","pearson_r":0.712,"spearman_rho":0.744,"q_fdr":0.00227,"endocrine_axis":"Симпато-адреналовая система и голубое пятно (LC / РФ → кора, миндалина)"},"secondary_activator":{"name":"Тестостерон (T)","pearson_r":0.495},"tertiary_activator":{"name":"Кортизол (ось HPA)","pearson_r":0.338},"biochemical_antagonist":{"name":"Серотонин (5-HT)","pearson_r":-0.444}},"aspect_counterbalance":{"pair":"6-16","partner_role_id":6,"partner_role_name":"Искуситель","aspect_name":"Расчистка для Прибыли","brain_profile_r":-0.121,"hormone_profile_r":-0.233},"interpreter_insights":{"resource_state":"Субталамическое ядро (STN) и латеральная хабенула (r=0.663) на норадреналине (r=0.712) и тестостероне дают радикальную чистоту, смелость отсекать токсичное и закрывать провальное.","stress_mechanism":"При дефиците серотонина (-0.44) — эмоциональная холодность, «рубка с плеча» и разрушение работающих систем от скуки.","balancing_key":"Всегда расчищать пространство ПОД конкретную новую ценность и прибыль (аспект 6–16)."},"practices":{"activate_when_low":[{"name":"«Санитарный час» — расхламление 10 лишних вещей/подписок","target_hormone":"Норадреналин + Дофамин освобождения (STN/LHb)","how":"Безжалостно удалить 10 ненужных файлов, токсичных контактов, неработающих задач или старых вещей за один присест.","duration":"20 мин / неделя","mechanism":"Экологично реализует функцию гиперпрямого СТОП-контура."},{"name":"Чёткое завершение незакрытого цикла","target_hormone":"Тестостерон + Норадреналин","how":"Поставить официальную точку в одном «зависшем» деле (написать отказ, закрыть нерентабельный проект).","duration":"15 мин","mechanism":"Высвобождает когнитивную энергию из незавершённых гештальтов."}],"calm_when_overloaded":[{"name":"Правило «Сначала построй, потом сноси» (аспект 6–16)","target_hormone":"Серотонин + Дофамин созидания","how":"Прежде чем разорвать проект или связь, описать 3 конкретные ценности, которые должны вырасти на освободившемся месте.","duration":"15 мин","mechanism":"Соединяет анти-вознаграждение хабенулы с контуром ценности OFC/NAc."},{"name":"Тёплая телесная забота и благодарность настоящему","target_hormone":"Окситоцин + Эндорфины","how":"В моменты скуки («нечего рушить») переключиться на созидательный телесный комфорт — спорт, сауну, кулинарию, живое общение.","duration":"30 мин","mechanism":"Снижает апатию и эмоциональную отстранённость."}]}},"17":{"role_id":17,"alt_id":17,"role_name":"Отшельник","zone_name":"Исцеление","tarot":"Звезда","category":"Нейтральный усилитель","age_stage":"Подростковая","direction":"Временная","sexual_potential":"низкий","functional_task":"диагностика и исцеление","brain":{"cluster_id":5,"cluster_name":"Инсулярно-гиппокампально-интегративный контур эмпатии, памяти и смысла","primary_system":{"id":"B14","name":"Островок (Insula BA 13/14/16)","pearson_r":0.696,"spearman_rho":0.646,"q_fdr":0.01722,"text_validation_r":0.54},"subcortical_primary":{"name":"Перегородка (Septum) + BNST","r":0.466},"subcortical_secondary":{"name":"Гипоталамус (POA/VMH/PVN/СХЯ)","r":0.24},"cortical_brodmann_loop":{"name":"Островок (Insula BA 13/14/16)","r":0.696,"brodmann_areas":["BA 13","BA 14","BA 16","BA 10","BA 23","BA 31"],"anatomical_note":"BA 13, 14, 16 (островковая область) ↔ гипоталамус, миндалина, ствол (NTS)"},"luria_blocks":{"block_1_energy_pct":63.4,"block_2_info_pct":17.3,"block_3_control_pct":19.3,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H13","name":"Мелатонин (циркадные часы)","pearson_r":0.762,"spearman_rho":0.73,"q_fdr":0.00062,"endocrine_axis":"Ретино-гипоталамический тракт → СХЯ гипоталамуса → эпифиз (шишковидная железа)"},"secondary_activator":{"name":"ГАМК (GABA)","pearson_r":0.695},"tertiary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.576},"biochemical_antagonist":{"name":"Дофамин (DA)","pearson_r":-0.534}},"aspect_counterbalance":{"pair":"5-17","partner_role_id":5,"partner_role_name":"Лидер","aspect_name":"Сила Изнутри","brain_profile_r":-0.354,"hormone_profile_r":-0.759},"interpreter_insights":{"resource_state":"Островковая кора (r=0.696) и сеть DMN (BA 10/23/31) на мелатонине (r=0.762) и ГАМК (r=0.695) обеспечивают глубокое самовосстановление, тишину и чувственный интеллект.","stress_mechanism":"При резком подавлении дофамина (-0.53) — побег от реальных задач в изоляцию, обидчивость, апатия и потеря контакта с внешним миром.","balancing_key":"Использовать уединение как «зарядную станцию» перед уверенным выходом в лидерское действие (аспект 5–17)."},"practices":{"activate_when_low":[{"name":"Сканирование тела (Body Scan) + парасимпатическая тишина","target_hormone":"ГАМК (GABA) + Мелатонин + Островок BA 13","how":"15 минут в тишине с закрытыми глазами последовательно наблюдать ощущения от стоп до макушки без оценки, замедляя дыхание.","duration":"15 мин / день","mechanism":"Прямая активация интероцептивного островка и блуждающего нерва."},{"name":"Вечерний ритуал темноты и прохлады","target_hormone":"Мелатонин (эпифиз / СХЯ)","how":"За 1–1.5 часа до сна приглушить свет, проветрить комнату (18–20°C), исключить рабочие разговоры — полноценный сон 7.5–8.5 ч.","duration":"Ежедневно вечером","mechanism":"Максимизирует естественный ночной пик мелатонина и регенерацию ЦНС."}],"calm_when_overloaded":[{"name":"«Маленький выход в мир» по расписанию (аспект 5–17)","target_hormone":"Дофамин (антагонист изоляции, r = -0.53) + T3/T4","how":"После периода уединения назначить 1 конкретное короткое внешнее действие (встреча, прогулка в оживлённом месте, публичный шаг).","duration":"30 мин","mechanism":"Возвращает дофаминовый тонус и предотвращает застревание в изоляции."},{"name":"Умеренная утренняя зарядка на свежем воздухе","target_hormone":"Кортизол утреннего пробуждения (CAR) + Дофамин","how":"15 минут энергичной ходьбы на дневном свету для переключения из ночной фазы мелатонина в дневную активность.","duration":"15 мин утром","mechanism":"Задаёт чёткий контраст фаз «покой / действие»."}]}},"18":{"role_id":18,"alt_id":18,"role_name":"Архивариус","zone_name":"Прошлое","tarot":"Луна","category":"Нейтральный усилитель","age_stage":"Старшая","direction":"Пространственно-временная","sexual_potential":"низкий","functional_task":"анализ прошлого","brain":{"cluster_id":5,"cluster_name":"Инсулярно-гиппокампально-интегративный контур эмпатии, памяти и смысла","primary_system":{"id":"B05","name":"Гиппокамп + круг Папеца","pearson_r":0.697,"spearman_rho":0.733,"q_fdr":0.01722,"text_validation_r":0.854},"subcortical_primary":{"name":"Гиппокамп + круг Папеца","r":0.697},"subcortical_secondary":{"name":"Миндалина (Amygdala BLA/CeA)","r":0.349},"cortical_brodmann_loop":{"name":"Островок (Insula BA 13/14/16)","r":0.441,"brodmann_areas":["BA 28","BA 34","BA 35","BA 36","BA 13","BA 38"],"anatomical_note":"BA 13, 14, 16 (островковая область) ↔ гипоталамус, миндалина, ствол (NTS)"},"luria_blocks":{"block_1_energy_pct":68.5,"block_2_info_pct":23.7,"block_3_control_pct":7.8,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H08","name":"Кортизол (ось HPA)","pearson_r":0.527,"spearman_rho":0.338,"q_fdr":0.05851,"endocrine_axis":"Гипоталамо-гипофизарно-надпочечниковая ось (HPA: КРГ → АКТГ → кортизол)"},"secondary_activator":{"name":"Мелатонин (циркадные часы)","pearson_r":0.367},"tertiary_activator":{"name":"Ацетилхолин (ACh)","pearson_r":0.092},"biochemical_antagonist":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":-0.549}},"aspect_counterbalance":{"pair":"4-18","partner_role_id":4,"partner_role_name":"Аналитик","aspect_name":"Разрыв Цепей","brain_profile_r":0.041,"hormone_profile_r":-0.201},"interpreter_insights":{"resource_state":"Гиппокамп и круг Папеца (r=0.697, TF-IDF r=0.854) в связке с островком дают глубокий эмоциональный интеллект, понимание причинно-следственных связей и мудрость опыта.","stress_mechanism":"Хронически высокий кортизол (ось HPA, r=0.527) и падение метаболического темпа (-0.55): застревание в старых травмах, фокус на негативе, родовое давление и недоверие.","balancing_key":"Переводить эмоциональные следы прошлого в рациональную базу данных и уроки через аспект 4–18 (dlPFC + ацетилхолин)."},"practices":{"activate_when_low":[{"name":"Письменная рефлексия причинно-следственных цепочек","target_hormone":"Консолидация гиппокампа + Ацетилхолин","how":"Разобрать 1 повторяющийся жизненный сюжет по схеме: «Событие → Какой старый опыт включился → Какой полезный урок я беру в будущее».","duration":"15–20 мин","mechanism":"Связывает гиппокампальный контекст с префронтальным осмыслением."},{"name":"Работа с эмоциональным дневником («Назвать чувство»)","target_hormone":"Интеграция Островка и Гиппокампа","how":"Точно называть текущую эмоцию и место в теле, где она ощущается (affect labeling).","duration":"5 мин / день","mechanism":"Нейровизуализационно снижает реактивность миндалины через BA 47/vmPFC."}],"calm_when_overloaded":[{"name":"Разделение «Прошлое vs Сейчас» (аспект 4–18)","target_hormone":"Снижение Кортизола (HPA) + Ацетилхолин (dlPFC)","how":"При тревожном триггере выписать 5 объективных фактов, чем сегодняшняя ситуация отличается от прошлой травмы.","duration":"5–10 мин","mechanism":"Нисходящее торможение миндалины и гиппокампальной тревоги со стороны dlPFC."},{"name":"Движение вперёд + ритмическая прогулка (EMDR-эффект оптокинетики)","target_hormone":"Тиреоидный тонус + Дофамин (снижение руминации)","how":"30 минут бодрой ходьбы с наблюдением за движущимся пейзажем по сторонам (без наушников и прокручивания обид).","duration":"30 мин","mechanism":"Боковое оптическое движение при ходьбе снижает активность миндалины и уровень кортизола."}]}},"19":{"role_id":19,"alt_id":19,"role_name":"Меценат","zone_name":"Богатство","tarot":"Солнце","category":"Нейтральный усилитель","age_stage":"Старшая","direction":"Временная","sexual_potential":"высокий","functional_task":"материальная адаптация","brain":{"cluster_id":2,"cluster_name":"Гипоталамо-гомеостатический контур заботы и ресурсов","primary_system":{"id":"B02","name":"Гипоталамус (POA/VMH/PVN/СХЯ)","pearson_r":0.597,"spearman_rho":0.559,"q_fdr":0.03246,"text_validation_r":0.106},"subcortical_primary":{"name":"Гипоталамус (POA/VMH/PVN/СХЯ)","r":0.597},"subcortical_secondary":{"name":"Прилежащее ядро (NAc / VTA)","r":0.505},"cortical_brodmann_loop":{"name":"OFC / vmPFC (BA 11, 12, 25, 47)","r":0.272,"brodmann_areas":["BA 11","BA 12","BA 25","BA 47"],"anatomical_note":"BA 11, 12, 25, 47 ↔ NAc, миндалина, гипоталамус, MD таламуса"},"luria_blocks":{"block_1_energy_pct":72.1,"block_2_info_pct":0.0,"block_3_control_pct":27.9,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H07","name":"Эстрадиол / Прогестерон","pearson_r":0.527,"spearman_rho":0.483,"q_fdr":0.05851,"endocrine_axis":"Ось гипоталамус–гипофиз–гонады (HPG) → гипоталамус, гиппокамп, NAc, островок"},"secondary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.428},"tertiary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.32},"biochemical_antagonist":{"name":"Глутамат (Glu / LTP)","pearson_r":-0.383}},"aspect_counterbalance":{"pair":"3-19","partner_role_id":3,"partner_role_name":"Мать","aspect_name":"Плодородная Почва","brain_profile_r":0.587,"hormone_profile_r":0.931},"interpreter_insights":{"resource_state":"Гипоталамус (r=0.597), NAc (r=0.505) и OFC (BA 11/47) на эстрадиоле/прогестероне, тиреоидном тонусе и дофамине создают изобилие, щедрость и материальную устойчивость.","stress_mechanism":"Иррациональный страх нищеты, скупость при малейшем риске потерь или, наоборот, бегство в абстрактную рационализацию с отречением от материального.","balancing_key":"Вкладывать ресурсы в живой рост и красоту, соединяя достаток с любовью и смыслом (синергия 3–19)."},"practices":{"activate_when_low":[{"name":"Практика материальной ценности и щедрости (аспект 3–19)","target_hormone":"Дофамин + Эндорфины + Окситоцин","how":"Инвестировать фиксированную сумму в качество своей среды (здоровье, уют, инструмент) и сделать 1 щедрый осознанный подарок из изобилия.","duration":"Еженедельно","mechanism":"Обучает контур OFC ↔ NAc связывать ресурсы с радостью, а не со страхом."},{"name":"Энергетический драйв созидания (солнечный свет + движение)","target_hormone":"Тиреоидные гормоны (T3/T4) + Витамин D / Серотонин","how":"Регулярная активность днём на свету + ведение счёта реальных финансовых и материальных побед недели.","duration":"30 мин / день","mechanism":"Поддерживает высокий психический и метаболический тонус."}],"calm_when_overloaded":[{"name":"Финансовый стресс-тест на бумаге (против страха нищеты)","target_hormone":"Снижение Кортизола + Глутамат/dlPFC","how":"Рассчитать точную «подушку безопасности» на 3–6 месяцев и чёткий план действий на случай падения дохода.","duration":"30 мин","mechanism":"Переводит иррациональную панику I ФБМ в управляемый расчёт III ФБМ."},{"name":"Практика нематериальной ценности","target_hormone":"Серотонин + Эндорфины","how":"Раз в неделю провести полдня, получая удовольствие от полностью бесплатных вещей (природа, разговор, чтение), чтобы отвязать самооценку от чека.","duration":"3–4 часа / неделя","mechanism":"Уравновешивает OFC и снимает меркантильный перекос."}]}},"20":{"role_id":20,"alt_id":20,"role_name":"Законодатель","zone_name":"Правосудие","tarot":"Суд","category":"Союзник","age_stage":"Старшая","direction":"Старшая Роль. Временная","sexual_potential":"высокий","functional_task":"утверждение законов","brain":{"cluster_id":4,"cluster_name":"Ретикуло-амигдалярно-лобный контур силы, конфликта и закона","primary_system":{"id":"B17","name":"dlPFC (BA 9, 46)","pearson_r":0.63,"spearman_rho":0.627,"q_fdr":0.02518,"text_validation_r":0.136},"subcortical_primary":{"name":"Мозжечок (тайминг/прогноз)","r":0.297},"subcortical_secondary":{"name":"Скорлупа + Бледный шар (Putamen/GP)","r":0.282},"cortical_brodmann_loop":{"name":"dlPFC (BA 9, 46)","r":0.63,"brodmann_areas":["BA 9","BA 46","BA 6","BA 8","BA 44","BA 45"],"anatomical_note":"BA 9, 46 ↔ головка хвостатого ядра, MD таламуса"},"luria_blocks":{"block_1_energy_pct":22.7,"block_2_info_pct":4.7,"block_3_control_pct":72.5,"dominant_block":"III блок (Регуляция/контроль)"}},"hormones":{"primary_activator":{"id":"H06","name":"Тестостерон (T)","pearson_r":0.503,"spearman_rho":0.54,"q_fdr":0.07993,"endocrine_axis":"Ось гипоталамус–гипофиз–гонады (HPG) → миндалина, гипоталамус, стриатум"},"secondary_activator":{"name":"Глутамат (Glu / LTP)","pearson_r":0.444},"tertiary_activator":{"name":"Ацетилхолин (ACh)","pearson_r":0.375},"biochemical_antagonist":{"name":"Эстрадиол / Прогестерон","pearson_r":-0.462}},"aspect_counterbalance":{"pair":"2-20","partner_role_id":2,"partner_role_name":"Хранитель","aspect_name":"Исполнение Воли","brain_profile_r":-0.272,"hormone_profile_r":-0.402},"interpreter_insights":{"resource_state":"Вершина III ФБМ (72.5%): dlPFC (BA 9/46, r=0.630) и премоторная кора (0.540) на тестостероне и глутамате позволяют создавать сильные, справедливые системы и законы.","stress_mechanism":"Догматизм, ультимативность («прав по умолчанию»), осуждение инакомыслия и чувство холодного одиночества «на вершине».","balancing_key":"Проверять каждый принцип живой практикой и бытовой целесообразностью (аспект 2–20), добавляя теплоту и эмпатию."},"practices":{"activate_when_low":[{"name":"Архитектура личного кодекса и стандартов","target_hormone":"Тестостерон + Глутамат (dlPFC BA 9/46)","how":"Сформулировать чёткие, измеримые правила для ключевой сферы (бизнес, семья, режим) и внедрить 1 новое правило на 14 дней.","duration":"20–30 мин","mechanism":"Включает высшую исполнительную функцию программирования III ФБМ."},{"name":"Менторская сессия / передача принципов","target_hormone":"Тестостерон + Серотонин статуса","how":"Провести структурированный разбор или обучение для коллег/учеников с акцентом на системную справедливость.","duration":"30–60 мин","mechanism":"Реализует социальный мандат законодателя через зону Брока и dlPFC."}],"calm_when_overloaded":[{"name":"Аудит гибкости правил («Освобождает или сковывает?»)","target_hormone":"Серотонин + Окситоцин (смягчение догматизма)","how":"Раз в месяц пересматривать 3 своих жёстких правила и осознанно ослаблять 1 устаревшее требование к себе или близким.","duration":"15 мин / месяц","mechanism":"Переводит dlPFC из ригидной персеверации в гибкое переключение."},{"name":"Бытовое заземление (аспект 2–20)","target_hormone":"Эндорфины / Эстрадиол-баланс (против сухости)","how":"Простые земные дела и тёплое неформальное общение на равных (без роли судьи и наставника).","duration":"1 час / неделя","mechanism":"Снимает изоляцию «позиции сверху вниз»."}]}},"21":{"role_id":21,"alt_id":21,"role_name":"Мастер","zone_name":"Миротворец","tarot":"Мир","category":"Союзник","age_stage":"Старшая","direction":"Пространственная","sexual_potential":"средний","functional_task":"распоряжение ресурсами","brain":{"cluster_id":5,"cluster_name":"Инсулярно-гиппокампально-интегративный контур эмпатии, памяти и смысла","primary_system":{"id":"B11","name":"Ограда (Claustrum)","pearson_r":0.658,"spearman_rho":0.595,"q_fdr":0.01752,"text_validation_r":0.388},"subcortical_primary":{"name":"Ограда (Claustrum)","r":0.658},"subcortical_secondary":{"name":"Мозолистое тело (комиссуры)","r":0.594},"cortical_brodmann_loop":{"name":"Фронтополярная BA 10 + DMN (23/31)","r":0.652,"brodmann_areas":["BA 10","BA 23","BA 31","BA 39","BA 40","BA 37"],"anatomical_note":"BA 10 (передняя ПФК), BA 23, 31 (задняя поясная) ↔ гиппокамп, ограда, MD таламуса"},"luria_blocks":{"block_1_energy_pct":17.4,"block_2_info_pct":44.3,"block_3_control_pct":38.4,"dominant_block":"II блок (Приём/переработка)"}},"hormones":{"primary_activator":{"id":"H03","name":"Серотонин (5-HT)","pearson_r":0.495,"spearman_rho":0.455,"q_fdr":0.08463,"endocrine_axis":"Серотонинергическая система (Ядра шва ствола → OFC, ACC, лимбика)"},"secondary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.421},"tertiary_activator":{"name":"Ацетилхолин (ACh)","pearson_r":0.384},"biochemical_antagonist":{"name":"Норадреналин / Адреналин","pearson_r":-0.617}},"aspect_counterbalance":{"pair":"1-21","partner_role_id":1,"partner_role_name":"Ученик","aspect_name":"Мудрость в Действии","brain_profile_r":0.078,"hormone_profile_r":-0.253},"interpreter_insights":{"resource_state":"Ограда Claustrum (r=0.658), фронтополярная BA 10/DMN (r=0.652), мозолистое тело (0.594) и ТРО на серотонине и эндорфинах дают целостную мудрость, покой и глобальное видение.","stress_mechanism":"При падении практического импульса — отрыв от реальности, «духовная гордыня», отстранённость от суеты и неспособность воплотить смыслы в земные дела.","balancing_key":"Постоянно заземлять мудрость в живое обучение, конкретный шаг и открытость новичка (аспект 1–21)."},"practices":{"activate_when_low":[{"name":"Созерцательная прогулка с панорамным взглядом","target_hormone":"Серотонин (5-HT) + Эндорфины + DMN (BA 10/23/31)","how":"30 минут на природе/открытом пространстве с расширенным периферическим зрением (панорама вместо туннельного фокуса) и осмыслением большой картины жизни.","duration":"30 мин / 2–3 раза в неделю","mechanism":"Снижает норадреналин суеты (-0.62) и активирует сеть целостного смысла."},{"name":"Практика благодарности и синтеза (дневник смыслов)","target_hormone":"Серотонин + Эндорфины","how":"Вечером записать 1 главный смысл прожитого дня и 3 события, за которые вы благодарны миру.","duration":"5–10 мин вечером","mechanism":"Укрепляет интегративную активность BA 10, Ограды и серотонинового контура."}],"calm_when_overloaded":[{"name":"«Шаг Ученика» — 1 практический земной эксперимент (аспект 1–21)","target_hormone":"Дофамин (DA) + Норадреналин действия","how":"Превратить 1 философскую идею в конкретное физическое или коммерческое действие уже сегодня и получить живую обратную связь.","duration":"30 мин","mechanism":"Заземляет сеть DMN (BA 10) через премоторную кору и NAc."},{"name":"Общение на простом языке без менторства","target_hormone":"Окситоцин + Дофамин любознательности","how":"Попросить совета у более молодого/необычного специалиста и искренне поучиться у него новому.","duration":"1 беседа / неделя","mechanism":"Растворяет риск духовной гордыни и обновляет нейронные связи."}]}},"22":{"role_id":22,"alt_id":0,"role_name":"Шут","zone_name":"НИ-ЧТО","tarot":"Шут/Дурак","category":"Антагонист","age_stage":"Самая старшая Роль","direction":"Пространственно-временная","sexual_potential":"средний/яркий","functional_task":"постижение свободы","brain":{"cluster_id":1,"cluster_name":"Дофаминовый поиск, новизна и спонтанность","primary_system":{"id":"B06","name":"Прилежащее ядро (NAc / VTA)","pearson_r":0.583,"spearman_rho":0.457,"q_fdr":0.04055,"text_validation_r":0.145},"subcortical_primary":{"name":"Прилежащее ядро (NAc / VTA)","r":0.583},"subcortical_secondary":{"name":"Мозолистое тело (комиссуры)","r":0.46},"cortical_brodmann_loop":{"name":"Фронтополярная BA 10 + DMN (23/31)","r":0.306,"brodmann_areas":["BA 10","BA 23","BA 31","BA 11"],"anatomical_note":"BA 10 (передняя ПФК), BA 23, 31 (задняя поясная) ↔ гиппокамп, ограда, MD таламуса"},"luria_blocks":{"block_1_energy_pct":41.0,"block_2_info_pct":18.5,"block_3_control_pct":40.5,"dominant_block":"I блок (Энергетический)"}},"hormones":{"primary_activator":{"id":"H01","name":"Дофамин (DA)","pearson_r":0.611,"spearman_rho":0.496,"q_fdr":0.01965,"endocrine_axis":"Мезолимбический и мезокортикальный пути (VTA → NAc, стриатум, ПФК)"},"secondary_activator":{"name":"Тиреоидные гормоны (T3/T4)","pearson_r":0.45},"tertiary_activator":{"name":"Эндорфины / Опиоиды","pearson_r":0.352},"biochemical_antagonist":{"name":"Вазопрессин (AVP)","pearson_r":-0.5}},"aspect_counterbalance":{"pair":"22-22","partner_role_id":22,"partner_role_name":"Шут","aspect_name":"Свобода и Анархия","brain_profile_r":1.0,"hormone_profile_r":1.0},"interpreter_insights":{"resource_state":"Прилежащее ядро (NAc, r=0.583), мозолистое тело (0.460), Ограда и BA 10 на дофамине (r=0.611) и тиреоидной лёгкости дают творческую свободу, игру и свежий взгляд без фильтров.","stress_mechanism":"Резкий антагонизм вазопрессину (-0.50): паническое бегство от любых правил и обязательств, анархия, скука, потеря собственных ощущений («полевое поведение» по А.Р. Лурия).","balancing_key":"Строить собственную добровольную структуру ресурсов — свобода как мастерство управления собой, а не бегство от рамок (ось 22–22)."},"practices":{"activate_when_low":[{"name":"Свободная игра / юмор / абсурдный мозговой штурм","target_hormone":"Дофамин (DA) + Эндорфины (система PLAY по Панксеппу)","how":"20 минут игры без KPI и правил (импровизация, смех, танцы, спонтанное творчество, нестандартное путешествие).","duration":"20–30 мин / 2 раза в неделю","mechanism":"Снимает избыточное корковое торможение и оживляет NAc + BA 10."},{"name":"Спонтанное исследование «День без жёсткого сценария»","target_hormone":"Дофамин + Тиреоидная живость","how":"Раз в 2 недели оставить половину выходного полностью незапланированной и следовать живому телесному отклику «чего хочу прямо сейчас?».","duration":"3–4 часа / 2 недели","mechanism":"Возвращает контакт с собственными ощущениями среди внешнего шума."}],"calm_when_overloaded":[{"name":"«Добровольный каркас» — 3 минимальных якоря дня","target_hormone":"Вазопрессин / Серотонин (мягкие границы без клетки)","how":"Выбрать всего 3 собственных (не навязанных!) правила дня: время сна, 1 фокусное дело и 1 финансовый лимит — остальное оставить свободным.","duration":"5 мин планирования утром","mechanism":"Компенсирует антагонизм вазопрессину (-0.50) и устраняет хаос."},{"name":"Интероцептивный якорь «Где сейчас я?»","target_hormone":"ГАМК + Островок (BA 13)","how":"3 раза в день на 60 секунд останавливаться, чувствовать опору стоп и отвечать на вопрос: «Это сейчас моё желание или чужой шум вокруг?»","duration":"3 × 1 мин / день","mechanism":"Возвращает собственную субъектность (ключевая задача роли 22/0)."}]}}},"aspects":{"1-21":{"pair":"1-21","title":"Мудрость в Действии (Ученик ↔ Мастер)","role_a":"1. Ученик (Ученик)","brain_a":"Прилежащее ядро (NAc / VTA) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_a":"Дофамин (DA) (r=0.77)","role_b":"21. Мастер (Миротворец)","brain_b":"Ограда (Claustrum) | Фронтополярная BA 10 + DMN (23/31)","hormone_b":"Серотонин (5-HT) (r=0.49)","brain_profile_r":0.078,"hormone_profile_r":-0.253,"interaction_type":"Реципрокный противовес"},"2-20":{"pair":"2-20","title":"Исполнение Воли (Хранитель ↔ Законодатель)","role_a":"2. Хранитель (Порядок)","brain_a":"Гиппокамп + круг Папеца | Зона ТРО (BA 39, 40, 37, 7, 19, 22)","hormone_a":"Вазопрессин (AVP) (r=0.56)","role_b":"20. Законодатель (Правосудие)","brain_b":"dlPFC (BA 9, 46) | dlPFC (BA 9, 46)","hormone_b":"Тестостерон (T) (r=0.50)","brain_profile_r":-0.272,"hormone_profile_r":-0.402,"interaction_type":"Реципрокный противовес"},"3-19":{"pair":"3-19","title":"Плодородная Почва (Мать ↔ Меценат)","role_a":"3. Мать (Любовь)","brain_a":"Гипоталамус (POA/VMH/PVN/СХЯ) | OFC / vmPFC (BA 11, 12, 25, 47)","hormone_a":"Эстрадиол / Прогестерон (r=0.82)","role_b":"19. Меценат (Богатство)","brain_b":"Гипоталамус (POA/VMH/PVN/СХЯ) | OFC / vmPFC (BA 11, 12, 25, 47)","hormone_b":"Эстрадиол / Прогестерон (r=0.53)","brain_profile_r":0.587,"hormone_profile_r":0.931,"interaction_type":"Синергия"},"4-18":{"pair":"4-18","title":"Разрыв Цепей (Аналитик ↔ Архивариус)","role_a":"4. Аналитик (Информация)","brain_a":"Таламус (MD / Pulvinar / ILN) | dlPFC (BA 9, 46)","hormone_a":"Ацетилхолин (ACh) (r=0.65)","role_b":"18. Архивариус (Прошлое)","brain_b":"Гиппокамп + круг Папеца | Островок (Insula BA 13/14/16)","hormone_b":"Кортизол (ось HPA) (r=0.53)","brain_profile_r":0.041,"hormone_profile_r":-0.201,"interaction_type":"Реципрокный противовес"},"5-17":{"pair":"5-17","title":"Сила Изнутри (Лидер ↔ Отшельник)","role_a":"5. Лидер (Самец)","brain_a":"Премоторная + Брока (BA 6, 8, 44, 45) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_a":"Тестостерон (T) (r=0.87)","role_b":"17. Отшельник (Исцеление)","brain_b":"Островок (Insula BA 13/14/16) | Островок (Insula BA 13/14/16)","hormone_b":"Мелатонин (циркадные часы) (r=0.76)","brain_profile_r":-0.354,"hormone_profile_r":-0.759,"interaction_type":"Реципрокный противовес"},"6-16":{"pair":"6-16","title":"Расчистка для Прибыли (Искуситель ↔ Чистильщик)","role_a":"6. Искуситель (Выгода)","brain_a":"Прилежащее ядро (NAc / VTA) | OFC / vmPFC (BA 11, 12, 25, 47)","hormone_a":"Дофамин (DA) (r=0.71)","role_b":"16. Чистильщик (Разрушение)","brain_b":"STN + Хабенула (система СТОП) | Передняя поясная (ACC BA 24/32)","hormone_b":"Норадреналин / Адреналин (r=0.71)","brain_profile_r":-0.121,"hormone_profile_r":-0.233,"interaction_type":"Реципрокный противовес"},"7-15":{"pair":"7-15","title":"Момент Истины (Хронос ↔ Провокатор)","role_a":"7. Хронос (Время)","brain_a":"Мозжечок (тайминг/прогноз) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_a":"Мелатонин (циркадные часы) (r=0.35)","role_b":"15. Провокатор (Провокация)","brain_b":"Миндалина (Amygdala BLA/CeA) | Передняя поясная (ACC BA 24/32)","hormone_b":"Дофамин (DA) (r=0.51)","brain_profile_r":0.156,"hormone_profile_r":0.396,"interaction_type":"Функциональное дополнение"},"8-14":{"pair":"8-14","title":"Защита Через Дипломатию (Защитник ↔ Дипломат)","role_a":"8. Защитник (Защита)","brain_a":"STN + Хабенула (система СТОП) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_a":"Вазопрессин (AVP) (r=0.83)","role_b":"14. Дипломат (Интеграция)","brain_b":"Мозолистое тело (комиссуры) | Зона ТРО (BA 39, 40, 37, 7, 19, 22)","hormone_b":"Окситоцин (OXT) (r=0.62)","brain_profile_r":-0.319,"hormone_profile_r":-0.628,"interaction_type":"Реципрокный противовес"},"9-13":{"pair":"9-13","title":"Огонь Познания (Эрудит ↔ Феникс)","role_a":"9. Эрудит (Знание)","brain_a":"Таламус (MD / Pulvinar / ILN) | dlPFC (BA 9, 46)","hormone_a":"Ацетилхолин (ACh) (r=0.76)","role_b":"13. Феникс (Трансформация)","brain_b":"Ретикулярная формация (ARAS/LC) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_b":"Норадреналин / Адреналин (r=0.74)","brain_profile_r":-0.246,"hormone_profile_r":0.061,"interaction_type":"Функциональное дополнение"},"10-12":{"pair":"10-12","title":"Гармоничная Помощь (Импровизатор ↔ Целитель)","role_a":"10. Импровизатор (Перемены)","brain_a":"Прилежащее ядро (NAc / VTA) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_a":"Дофамин (DA) (r=0.72)","role_b":"12. Целитель (Помощь)","brain_b":"Островок (Insula BA 13/14/16) | Островок (Insula BA 13/14/16)","hormone_b":"Окситоцин (OXT) (r=0.77)","brain_profile_r":-0.1,"hormone_profile_r":-0.218,"interaction_type":"Реципрокный противовес"},"11-11":{"pair":"11-11","title":"Внутренняя Битва (Буря ↔ Буря)","role_a":"11. Буря (Сила)","brain_a":"Ретикулярная формация (ARAS/LC) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_a":"Норадреналин / Адреналин (r=0.84)","role_b":"11. Буря (Сила)","brain_b":"Ретикулярная формация (ARAS/LC) | Премоторная + Брока (BA 6, 8, 44, 45)","hormone_b":"Норадреналин / Адреналин (r=0.84)","brain_profile_r":1.0,"hormone_profile_r":1.0,"interaction_type":"Синергия"},"22-22":{"pair":"22-22","title":"Свобода и Анархия (Шут ↔ Шут)","role_a":"22. Шут (НИ-ЧТО)","brain_a":"Прилежащее ядро (NAc / VTA) | Фронтополярная BA 10 + DMN (23/31)","hormone_a":"Дофамин (DA) (r=0.61)","role_b":"22. Шут (НИ-ЧТО)","brain_b":"Прилежащее ядро (NAc / VTA) | Фронтополярная BA 10 + DMN (23/31)","hormone_b":"Дофамин (DA) (r=0.61)","brain_profile_r":1.0,"hormone_profile_r":1.0,"interaction_type":"Синергия"}},"geom":{"mni_bounds":{"x":[-98.0,98.0],"y":[-134.0,98.0],"z":[-72.0,116.0]},"shell_3d_points":[[8.0,-98.0,-14.0],[26.0,-76.0,56.0],[70.0,-42.0,-12.0],[42.0,36.0,-22.0],[66.0,4.0,18.0],[-48.0,-46.0,-42.0],[4.0,40.0,-32.0],[-56.0,-46.0,-28.0],[-54.0,-54.0,-34.0],[0.0,-96.0,-8.0],[-18.0,8.0,72.0],[32.0,-98.0,8.0],[-32.0,-74.0,56.0],[12.0,72.0,-2.0],[62.0,-60.0,34.0],[0.0,-98.0,4.0],[36.0,-52.0,-60.0],[-16.0,42.0,52.0],[70.0,-22.0,2.0],[-12.0,-20.0,-42.0],[-26.0,-38.0,-50.0],[18.0,-30.0,78.0],[-62.0,16.0,12.0],[18.0,28.0,62.0],[-48.0,-34.0,64.0],[44.0,16.0,-44.0],[48.0,-80.0,32.0],[2.0,-84.0,-18.0],[-36.0,24.0,-30.0],[-56.0,-74.0,12.0],[-20.0,70.0,-6.0],[-12.0,-28.0,-46.0],[6.0,54.0,46.0],[22.0,14.0,-40.0],[-32.0,-32.0,74.0],[50.0,-72.0,40.0],[42.0,26.0,50.0],[32.0,-36.0,74.0],[-26.0,50.0,-18.0],[-2.0,-36.0,76.0],[42.0,24.0,-30.0],[-16.0,-88.0,44.0],[-40.0,-92.0,8.0],[-38.0,-64.0,58.0],[18.0,-66.0,-62.0],[10.0,-84.0,46.0],[48.0,34.0,36.0],[22.0,-98.0,-20.0],[-18.0,-68.0,68.0],[30.0,-96.0,-18.0],[-68.0,-32.0,40.0],[-2.0,62.0,-24.0],[18.0,16.0,-26.0],[-38.0,58.0,16.0],[-4.0,42.0,54.0],[56.0,-66.0,42.0],[-70.0,-42.0,0.0],[-12.0,-92.0,38.0],[44.0,-78.0,42.0],[-42.0,28.0,50.0],[10.0,72.0,10.0],[-58.0,-66.0,34.0],[-42.0,44.0,-20.0],[62.0,10.0,30.0],[-66.0,-22.0,42.0],[-20.0,-96.0,30.0],[36.0,-94.0,-16.0],[-20.0,38.0,-24.0],[26.0,32.0,-24.0],[66.0,-8.0,-26.0],[44.0,30.0,46.0],[66.0,-2.0,18.0],[32.0,-88.0,-40.0],[16.0,-42.0,80.0],[24.0,-104.0,2.0],[30.0,-46.0,74.0],[18.0,2.0,-32.0],[54.0,-72.0,-14.0],[-58.0,12.0,34.0],[-22.0,-62.0,70.0],[-66.0,-24.0,44.0],[56.0,-36.0,-30.0],[-22.0,-8.0,76.0],[-66.0,-2.0,20.0],[-68.0,-12.0,28.0],[-40.0,-84.0,-28.0],[70.0,-26.0,-20.0],[-12.0,-74.0,-56.0],[52.0,26.0,36.0],[-36.0,-84.0,-40.0],[36.0,-80.0,48.0],[0.0,10.0,70.0],[2.0,22.0,-28.0],[-44.0,56.0,12.0],[64.0,-54.0,36.0],[14.0,72.0,2.0],[34.0,8.0,64.0],[-62.0,-60.0,32.0],[-16.0,-104.0,16.0],[-40.0,-38.0,-38.0],[66.0,2.0,12.0],[-28.0,-42.0,72.0],[-10.0,12.0,-26.0],[44.0,-22.0,-34.0],[60.0,8.0,36.0],[46.0,-6.0,-50.0],[-6.0,-68.0,64.0],[66.0,-6.0,-28.0],[32.0,-20.0,74.0],[-4.0,-26.0,78.0],[-68.0,-6.0,28.0],[-32.0,-28.0,72.0],[-56.0,14.0,-4.0],[-70.0,-42.0,6.0],[-26.0,50.0,40.0],[14.0,-92.0,-26.0],[28.0,6.0,-50.0],[58.0,10.0,-18.0],[26.0,-12.0,-40.0],[38.0,24.0,-26.0],[-34.0,38.0,46.0],[-52.0,-46.0,-30.0],[68.0,-52.0,-8.0],[-58.0,4.0,-38.0],[58.0,10.0,-22.0],[-16.0,-28.0,-42.0],[16.0,-54.0,76.0],[58.0,-70.0,4.0],[2.0,4.0,-16.0],[16.0,-104.0,14.0],[-12.0,-106.0,12.0],[36.0,54.0,-18.0],[26.0,-24.0,-32.0],[-4.0,-30.0,-54.0],[-56.0,-74.0,22.0],[-62.0,-58.0,34.0],[46.0,-80.0,-36.0],[-10.0,-34.0,-48.0],[32.0,64.0,0.0],[12.0,-68.0,68.0],[64.0,4.0,32.0],[-34.0,-4.0,-52.0],[24.0,20.0,-26.0],[-2.0,-100.0,8.0],[50.0,8.0,-46.0],[16.0,-90.0,42.0],[30.0,-18.0,-36.0],[60.0,16.0,2.0],[-8.0,-12.0,-22.0],[48.0,-84.0,-8.0],[12.0,-94.0,32.0],[70.0,-32.0,-14.0],[60.0,6.0,-14.0],[24.0,-72.0,62.0],[14.0,-106.0,8.0],[-2.0,40.0,-32.0],[22.0,2.0,-46.0],[-50.0,-40.0,-30.0],[-34.0,-88.0,-36.0],[-16.0,-36.0,-48.0],[68.0,-40.0,36.0],[4.0,-8.0,-18.0],[8.0,14.0,-26.0],[64.0,-36.0,48.0],[-30.0,-76.0,54.0],[-16.0,28.0,62.0],[-12.0,8.0,72.0],[20.0,46.0,-22.0],[54.0,-68.0,40.0],[10.0,-56.0,76.0],[-68.0,-46.0,28.0],[-38.0,28.0,52.0],[-48.0,42.0,-20.0],[-30.0,56.0,28.0],[68.0,-50.0,20.0],[-70.0,-34.0,20.0],[-50.0,46.0,-10.0],[-20.0,48.0,48.0],[12.0,66.0,-22.0],[12.0,36.0,60.0],[52.0,12.0,-42.0],[62.0,12.0,20.0],[-18.0,-60.0,-62.0],[-68.0,-50.0,-10.0],[-58.0,-14.0,52.0],[-2.0,-74.0,-46.0],[0.0,-70.0,58.0],[42.0,58.0,10.0],[-4.0,-100.0,16.0],[6.0,24.0,-30.0],[-26.0,-8.0,-44.0],[-20.0,-28.0,-38.0],[44.0,-82.0,-30.0],[66.0,-4.0,22.0],[8.0,-106.0,2.0],[-30.0,-92.0,26.0],[52.0,-68.0,-40.0],[-14.0,-16.0,-32.0],[-4.0,-34.0,-60.0],[-22.0,-10.0,-38.0],[44.0,-60.0,-58.0],[20.0,42.0,52.0],[32.0,-82.0,44.0],[0.0,-64.0,62.0],[-6.0,-104.0,8.0],[-28.0,64.0,-16.0],[42.0,24.0,52.0],[54.0,-18.0,-40.0],[-26.0,-36.0,-40.0],[48.0,-42.0,60.0],[0.0,58.0,36.0],[28.0,-24.0,-32.0],[-22.0,-52.0,-62.0],[26.0,-80.0,-54.0],[-64.0,-58.0,-12.0],[10.0,54.0,-28.0],[30.0,48.0,40.0],[36.0,-88.0,-30.0],[18.0,10.0,-28.0],[-18.0,68.0,16.0],[16.0,-74.0,62.0],[4.0,-98.0,-8.0],[14.0,-28.0,78.0],[44.0,-16.0,66.0],[42.0,26.0,-22.0],[42.0,-16.0,68.0],[-40.0,18.0,58.0],[-36.0,-14.0,-44.0],[-62.0,18.0,16.0],[-70.0,-26.0,32.0],[-6.0,34.0,-30.0],[26.0,-90.0,-34.0],[8.0,-102.0,-8.0],[62.0,14.0,14.0],[-6.0,-12.0,-28.0],[-46.0,-86.0,18.0],[-32.0,-78.0,50.0],[-48.0,52.0,-6.0],[-42.0,54.0,-16.0],[14.0,-92.0,-36.0],[-66.0,-50.0,34.0],[56.0,-68.0,34.0],[52.0,-68.0,-30.0],[-40.0,24.0,-26.0],[-48.0,-76.0,40.0],[-30.0,-72.0,60.0],[-52.0,-64.0,-22.0],[52.0,44.0,-8.0],[-8.0,-80.0,52.0],[-8.0,68.0,-18.0],[-14.0,50.0,-26.0],[-66.0,-58.0,8.0],[30.0,-38.0,72.0],[42.0,-66.0,-58.0],[-62.0,4.0,-16.0],[-28.0,44.0,-20.0],[-18.0,-106.0,8.0],[42.0,42.0,-22.0],[-12.0,50.0,48.0],[64.0,-12.0,-30.0],[-54.0,18.0,-22.0],[16.0,-22.0,-36.0],[62.0,4.0,-24.0],[36.0,36.0,-22.0],[42.0,-8.0,-50.0],[-46.0,-16.0,64.0],[4.0,-88.0,-28.0],[58.0,-26.0,-32.0],[62.0,0.0,36.0],[54.0,-74.0,-8.0],[42.0,-42.0,-46.0],[-16.0,32.0,-28.0],[-50.0,-70.0,44.0],[24.0,-26.0,76.0],[-50.0,-80.0,28.0],[-8.0,-96.0,30.0],[-2.0,70.0,2.0],[30.0,-4.0,70.0],[-44.0,-78.0,-24.0],[20.0,-92.0,38.0],[-70.0,-30.0,2.0],[-26.0,-84.0,-50.0],[14.0,58.0,36.0],[54.0,-38.0,-30.0],[-20.0,30.0,-26.0],[30.0,-46.0,-58.0],[24.0,-94.0,28.0],[-54.0,36.0,-12.0],[20.0,68.0,18.0],[32.0,8.0,-50.0],[-30.0,10.0,64.0],[-14.0,-78.0,60.0],[32.0,26.0,56.0],[-12.0,72.0,6.0],[64.0,-56.0,32.0],[-62.0,-22.0,-34.0],[58.0,-2.0,-38.0],[-4.0,-34.0,-62.0],[-22.0,-48.0,-62.0],[-4.0,62.0,-26.0],[-56.0,-10.0,52.0],[18.0,36.0,58.0],[10.0,-88.0,-44.0],[-40.0,-32.0,-30.0],[-52.0,-26.0,-32.0],[24.0,-38.0,76.0],[-22.0,48.0,-22.0],[68.0,-40.0,-18.0],[46.0,-88.0,0.0],[24.0,-80.0,-54.0],[40.0,46.0,-20.0],[-12.0,-92.0,-36.0],[-70.0,-24.0,10.0],[52.0,-70.0,-38.0],[28.0,24.0,58.0],[-64.0,0.0,8.0],[-30.0,58.0,-18.0],[26.0,66.0,-14.0],[-50.0,22.0,-28.0],[-6.0,-14.0,-26.0],[-26.0,-64.0,-62.0],[4.0,60.0,-28.0],[-34.0,-22.0,72.0],[-62.0,-10.0,42.0],[-66.0,4.0,18.0],[40.0,-18.0,-40.0],[44.0,-90.0,0.0],[46.0,56.0,-4.0],[-62.0,-62.0,16.0],[-64.0,-62.0,-6.0],[-56.0,-60.0,48.0],[-66.0,-56.0,4.0],[-4.0,-102.0,10.0],[-20.0,6.0,-42.0],[42.0,20.0,54.0],[-2.0,24.0,64.0],[-30.0,66.0,-2.0],[-40.0,62.0,0.0],[36.0,60.0,16.0],[-36.0,14.0,-48.0],[-2.0,44.0,52.0],[66.0,-4.0,20.0],[-4.0,8.0,-20.0],[44.0,20.0,52.0],[54.0,-52.0,-42.0],[-54.0,-78.0,6.0],[50.0,-68.0,-24.0],[4.0,-32.0,78.0],[28.0,-36.0,-42.0],[38.0,-4.0,64.0],[-2.0,-62.0,-60.0],[60.0,-68.0,-4.0],[-22.0,-92.0,-24.0],[0.0,-64.0,-56.0],[14.0,-106.0,2.0],[66.0,0.0,12.0],[-14.0,56.0,42.0],[-46.0,-48.0,62.0],[2.0,62.0,-24.0],[-26.0,66.0,-10.0],[66.0,-56.0,0.0],[-38.0,-94.0,-8.0],[-28.0,-92.0,30.0],[12.0,-42.0,-56.0],[16.0,56.0,-24.0],[8.0,-40.0,-60.0],[16.0,-6.0,-32.0],[2.0,32.0,60.0],[24.0,-94.0,30.0],[8.0,-10.0,76.0],[6.0,-104.0,4.0],[-24.0,-18.0,76.0],[68.0,-16.0,-24.0],[-60.0,18.0,10.0],[-42.0,-22.0,-34.0],[-52.0,-72.0,-18.0],[-8.0,40.0,-30.0],[-8.0,72.0,12.0],[-16.0,72.0,6.0],[-32.0,54.0,30.0],[-68.0,-12.0,10.0],[54.0,-36.0,58.0],[-28.0,-84.0,-48.0],[10.0,-36.0,-56.0],[8.0,-16.0,-40.0],[58.0,-56.0,46.0],[-44.0,56.0,-12.0],[44.0,-84.0,30.0],[-16.0,-52.0,78.0],[-52.0,-18.0,60.0],[-16.0,-6.0,-32.0],[60.0,20.0,8.0],[14.0,24.0,66.0],[-18.0,44.0,50.0],[12.0,-100.0,26.0],[36.0,-92.0,20.0],[-14.0,16.0,-26.0],[12.0,-52.0,78.0],[-30.0,-52.0,-62.0],[-60.0,10.0,34.0],[-34.0,-38.0,-44.0],[58.0,-60.0,-22.0],[-54.0,-52.0,-38.0],[62.0,-66.0,10.0],[-56.0,-6.0,-44.0],[66.0,-6.0,-8.0],[-8.0,54.0,46.0],[54.0,-70.0,-16.0],[-16.0,-102.0,-16.0],[22.0,-22.0,76.0],[-2.0,-90.0,34.0],[-8.0,-106.0,6.0],[68.0,-10.0,-18.0],[-52.0,32.0,-14.0],[56.0,22.0,30.0],[-12.0,26.0,64.0],[16.0,36.0,-28.0],[-38.0,60.0,-16.0],[24.0,-94.0,-20.0],[2.0,-80.0,46.0],[6.0,68.0,22.0],[-14.0,-104.0,14.0],[-30.0,-90.0,-24.0],[2.0,-24.0,76.0],[58.0,-66.0,34.0],[-38.0,-74.0,52.0],[-52.0,-82.0,0.0],[-10.0,-106.0,4.0],[6.0,-12.0,-20.0],[48.0,4.0,56.0],[14.0,70.0,-12.0],[-38.0,24.0,-38.0],[36.0,-90.0,26.0],[2.0,2.0,72.0],[-10.0,56.0,44.0],[8.0,64.0,32.0],[62.0,4.0,-26.0],[-20.0,-62.0,-62.0],[-48.0,-24.0,66.0],[34.0,-90.0,30.0],[-60.0,6.0,38.0],[-22.0,70.0,-8.0],[-50.0,32.0,34.0],[-16.0,2.0,-24.0],[24.0,48.0,44.0],[-10.0,64.0,32.0],[50.0,-40.0,-30.0],[-42.0,-88.0,22.0],[-66.0,-54.0,14.0],[-70.0,-42.0,-2.0],[12.0,-4.0,-20.0],[-62.0,-66.0,6.0],[68.0,-34.0,34.0],[-2.0,-64.0,-58.0],[12.0,-70.0,66.0],[30.0,12.0,-48.0],[62.0,6.0,-2.0],[0.0,-74.0,-46.0],[24.0,64.0,-18.0],[-58.0,-60.0,-22.0],[68.0,-46.0,16.0],[-70.0,-22.0,8.0],[-46.0,-78.0,-20.0],[-66.0,-2.0,-22.0],[28.0,8.0,-50.0],[40.0,-42.0,-50.0],[-52.0,16.0,44.0],[68.0,-6.0,14.0],[46.0,-74.0,-24.0],[-60.0,-56.0,-24.0],[14.0,0.0,-26.0],[4.0,-96.0,22.0],[70.0,-30.0,-12.0],[2.0,-20.0,-46.0],[-4.0,70.0,4.0],[24.0,-96.0,26.0],[-56.0,34.0,-4.0],[-56.0,-66.0,40.0],[-46.0,36.0,36.0],[-10.0,38.0,58.0],[-68.0,-4.0,18.0],[-10.0,-92.0,-38.0],[44.0,-58.0,58.0],[40.0,60.0,8.0],[24.0,-90.0,40.0],[44.0,56.0,-14.0],[34.0,-40.0,-50.0],[-56.0,12.0,-34.0],[56.0,-62.0,-34.0],[62.0,-66.0,0.0],[38.0,-12.0,-48.0],[20.0,-54.0,-64.0],[-64.0,-58.0,14.0],[-38.0,-92.0,16.0],[46.0,-76.0,-26.0],[-32.0,-74.0,-58.0],[-40.0,-2.0,-50.0],[60.0,10.0,0.0],[38.0,2.0,-50.0],[62.0,14.0,18.0],[12.0,-106.0,-4.0],[42.0,-92.0,0.0],[-66.0,-4.0,-12.0],[-52.0,26.0,-10.0],[-70.0,-40.0,6.0],[68.0,-8.0,-18.0],[-68.0,-12.0,32.0],[54.0,-64.0,-42.0],[18.0,-20.0,-32.0],[-32.0,-54.0,70.0],[68.0,-8.0,-2.0],[-70.0,-24.0,12.0],[68.0,-34.0,40.0],[40.0,-82.0,-24.0],[34.0,46.0,-20.0],[70.0,-46.0,4.0],[-54.0,40.0,-8.0],[-10.0,6.0,74.0],[-40.0,34.0,-22.0],[-38.0,-84.0,-24.0],[-68.0,-30.0,18.0],[48.0,-58.0,-54.0],[52.0,-16.0,-42.0],[22.0,-92.0,-36.0],[-60.0,2.0,40.0],[14.0,-72.0,-58.0],[18.0,-94.0,34.0],[-54.0,-4.0,-44.0],[20.0,-84.0,-50.0],[-68.0,-46.0,16.0],[66.0,-36.0,-24.0],[20.0,-82.0,52.0],[-58.0,12.0,36.0],[-66.0,-52.0,28.0],[44.0,-40.0,-32.0],[66.0,-4.0,4.0],[-32.0,-100.0,-2.0],[22.0,-38.0,76.0],[50.0,-42.0,-30.0],[-66.0,-48.0,34.0],[66.0,-46.0,-18.0],[-18.0,-46.0,-62.0],[-56.0,-74.0,-4.0],[4.0,-102.0,4.0],[36.0,-66.0,-60.0],[30.0,-90.0,-26.0],[54.0,32.0,-10.0],[70.0,-28.0,10.0],[-30.0,-54.0,70.0],[-70.0,-28.0,24.0],[-12.0,72.0,-10.0],[70.0,-30.0,-2.0],[-8.0,-100.0,-12.0],[62.0,-50.0,44.0],[-32.0,52.0,32.0],[-12.0,-86.0,-48.0],[42.0,4.0,60.0],[28.0,-98.0,20.0],[-10.0,42.0,54.0],[-60.0,24.0,10.0],[-70.0,-28.0,30.0],[4.0,-102.0,12.0],[22.0,0.0,74.0],[-68.0,-20.0,30.0],[8.0,72.0,-10.0],[-6.0,-44.0,78.0],[-56.0,20.0,34.0],[-56.0,26.0,-6.0],[16.0,-52.0,-66.0],[50.0,-36.0,-30.0],[46.0,-14.0,62.0],[-34.0,-92.0,26.0],[-56.0,-2.0,52.0],[-14.0,22.0,-28.0],[60.0,-62.0,32.0],[68.0,-42.0,32.0],[26.0,38.0,50.0],[-70.0,-42.0,18.0],[64.0,0.0,26.0],[18.0,-42.0,-58.0],[-20.0,-16.0,76.0],[-54.0,24.0,-8.0],[-6.0,-18.0,-44.0],[12.0,14.0,70.0],[36.0,-54.0,-62.0],[-22.0,-22.0,-30.0],[58.0,-70.0,24.0],[60.0,-68.0,18.0],[4.0,4.0,-16.0],[-48.0,-82.0,-16.0],[28.0,16.0,64.0],[-54.0,-74.0,26.0],[-20.0,66.0,24.0],[30.0,-78.0,50.0],[-12.0,24.0,66.0],[4.0,40.0,56.0],[58.0,-66.0,24.0],[-60.0,-48.0,50.0],[-52.0,-62.0,-26.0],[60.0,26.0,14.0],[-52.0,40.0,14.0],[-28.0,-84.0,46.0],[-28.0,-62.0,-64.0],[2.0,-74.0,56.0],[-22.0,22.0,-26.0],[38.0,-18.0,-40.0],[-34.0,-90.0,30.0],[16.0,-72.0,64.0],[34.0,-90.0,-20.0],[42.0,-80.0,42.0],[52.0,40.0,-16.0],[68.0,-52.0,10.0],[-26.0,16.0,-46.0],[28.0,38.0,-22.0],[20.0,22.0,-26.0],[-44.0,-34.0,-30.0],[68.0,-48.0,-14.0],[56.0,-58.0,-24.0],[-14.0,-42.0,80.0],[70.0,-12.0,18.0],[18.0,66.0,22.0],[-4.0,-86.0,40.0],[-60.0,-22.0,50.0],[28.0,-88.0,40.0],[-56.0,-12.0,-44.0],[36.0,56.0,24.0],[-56.0,14.0,-22.0],[46.0,-48.0,-52.0],[56.0,36.0,-8.0],[-54.0,20.0,-6.0],[10.0,64.0,30.0],[-40.0,-18.0,70.0],[-4.0,-32.0,-56.0],[0.0,-66.0,60.0],[38.0,60.0,10.0],[56.0,-60.0,-38.0],[34.0,-62.0,66.0],[28.0,18.0,-44.0],[0.0,4.0,-16.0],[22.0,-52.0,-62.0],[-8.0,26.0,-30.0],[-6.0,-44.0,-70.0],[8.0,-102.0,18.0],[-70.0,-34.0,4.0],[6.0,-14.0,-24.0],[-54.0,-64.0,-42.0],[70.0,-28.0,-4.0],[-50.0,-4.0,56.0],[14.0,-100.0,24.0],[0.0,-18.0,74.0],[-60.0,24.0,6.0],[-66.0,-6.0,-6.0],[10.0,-68.0,68.0],[28.0,-60.0,-64.0],[-38.0,54.0,24.0],[-60.0,6.0,-32.0],[60.0,-64.0,18.0],[58.0,-70.0,-4.0],[38.0,22.0,-42.0],[66.0,-4.0,-26.0],[36.0,30.0,-24.0],[-10.0,-52.0,76.0],[10.0,-12.0,78.0],[-16.0,6.0,72.0],[40.0,-84.0,38.0],[-50.0,20.0,46.0],[62.0,-64.0,2.0],[62.0,-62.0,30.0],[-54.0,14.0,38.0],[28.0,-30.0,76.0],[58.0,-16.0,-40.0],[0.0,30.0,60.0],[-60.0,-60.0,-20.0],[8.0,18.0,-28.0],[68.0,-12.0,-22.0],[14.0,-10.0,78.0],[-60.0,24.0,12.0],[16.0,-6.0,-30.0],[14.0,-106.0,10.0],[60.0,10.0,-14.0],[-54.0,-52.0,-32.0],[56.0,-48.0,-28.0],[48.0,16.0,50.0],[-2.0,-52.0,-68.0],[24.0,-18.0,-34.0],[10.0,60.0,38.0],[-44.0,-88.0,14.0],[-68.0,-12.0,0.0],[30.0,-54.0,70.0],[-48.0,-72.0,-24.0],[-32.0,-20.0,74.0],[-62.0,-52.0,-24.0],[16.0,-46.0,80.0],[34.0,14.0,-46.0],[2.0,-22.0,-48.0],[4.0,60.0,36.0],[40.0,-14.0,-44.0],[-44.0,-88.0,16.0],[18.0,30.0,60.0],[-4.0,-46.0,74.0],[46.0,48.0,20.0],[62.0,-42.0,-26.0],[2.0,18.0,-26.0],[-8.0,-32.0,78.0],[-26.0,-38.0,-48.0],[36.0,-98.0,-4.0],[-6.0,56.0,42.0],[48.0,-56.0,-54.0],[56.0,-60.0,-24.0],[20.0,70.0,-10.0],[60.0,0.0,44.0],[38.0,22.0,56.0],[-30.0,-86.0,-44.0],[-40.0,-4.0,64.0],[22.0,70.0,-6.0],[-48.0,12.0,-44.0],[-20.0,52.0,40.0],[68.0,-46.0,10.0],[-26.0,-46.0,74.0],[30.0,-4.0,68.0],[-20.0,-104.0,12.0],[-2.0,-14.0,-28.0],[-20.0,-92.0,-34.0],[-24.0,-92.0,-26.0],[-40.0,-44.0,66.0],[12.0,-34.0,80.0],[-14.0,-26.0,-44.0],[-50.0,-32.0,-30.0],[-6.0,16.0,-26.0],[-12.0,10.0,72.0],[-54.0,32.0,22.0],[-64.0,-18.0,44.0],[-36.0,64.0,-12.0],[-38.0,22.0,-42.0],[16.0,70.0,-12.0],[24.0,-102.0,10.0],[-18.0,-70.0,-60.0],[38.0,-86.0,-20.0],[-8.0,16.0,70.0],[44.0,56.0,-12.0],[48.0,14.0,-42.0],[64.0,-62.0,-4.0],[0.0,-68.0,-50.0],[-26.0,-96.0,26.0],[2.0,52.0,-28.0],[44.0,-44.0,-48.0],[-54.0,-8.0,-46.0],[70.0,-44.0,16.0],[36.0,36.0,46.0],[14.0,-54.0,76.0],[18.0,-88.0,-46.0],[16.0,-90.0,-42.0],[36.0,46.0,36.0],[8.0,40.0,-30.0],[68.0,-20.0,-26.0],[-28.0,66.0,-10.0],[64.0,8.0,28.0],[-40.0,62.0,-2.0],[54.0,0.0,52.0],[40.0,-26.0,68.0],[46.0,24.0,-30.0],[46.0,-70.0,50.0],[-58.0,-50.0,52.0],[24.0,-50.0,-62.0],[56.0,38.0,4.0],[-16.0,4.0,-24.0],[-66.0,-4.0,32.0],[-58.0,24.0,24.0],[46.0,-88.0,-6.0],[-60.0,18.0,26.0],[-58.0,-10.0,-42.0],[54.0,-74.0,-6.0],[2.0,-100.0,6.0],[58.0,-70.0,20.0],[-20.0,4.0,-44.0],[-70.0,-36.0,16.0],[-66.0,-8.0,32.0],[-32.0,-84.0,-48.0],[-14.0,-18.0,78.0],[60.0,16.0,24.0],[8.0,-66.0,-58.0],[18.0,-70.0,-60.0],[-38.0,24.0,-28.0],[-40.0,-88.0,26.0],[-40.0,28.0,52.0],[52.0,38.0,24.0],[-48.0,2.0,56.0],[-4.0,50.0,-30.0],[-66.0,-48.0,32.0],[2.0,68.0,4.0],[48.0,-44.0,-36.0],[38.0,64.0,0.0],[52.0,-82.0,-4.0],[30.0,26.0,56.0],[-2.0,10.0,70.0],[66.0,-30.0,46.0],[-28.0,38.0,48.0],[44.0,24.0,-24.0],[-18.0,70.0,14.0],[40.0,38.0,40.0],[22.0,52.0,-20.0],[0.0,-16.0,-40.0],[10.0,24.0,66.0],[-12.0,-22.0,-42.0],[-66.0,0.0,24.0],[44.0,58.0,-12.0],[-48.0,-78.0,34.0],[-46.0,-6.0,-50.0],[-64.0,-60.0,2.0],[26.0,56.0,-20.0],[-68.0,-50.0,-8.0],[4.0,-74.0,58.0],[-56.0,-18.0,-40.0],[-8.0,-54.0,-66.0],[-52.0,26.0,38.0],[8.0,42.0,56.0],[72.0,-40.0,-6.0],[-52.0,40.0,22.0],[-50.0,-12.0,-46.0],[12.0,-70.0,-58.0],[56.0,36.0,-4.0],[56.0,6.0,-38.0],[-52.0,-72.0,-36.0],[58.0,-68.0,-12.0],[-28.0,-64.0,68.0],[-28.0,58.0,30.0],[44.0,-8.0,-50.0],[-46.0,-42.0,-34.0],[-52.0,-60.0,52.0],[-22.0,10.0,-32.0],[12.0,-106.0,0.0],[-6.0,22.0,68.0],[-64.0,4.0,32.0],[52.0,-4.0,54.0],[-58.0,18.0,0.0],[62.0,8.0,-6.0],[70.0,-46.0,0.0],[46.0,36.0,-22.0],[32.0,6.0,66.0],[68.0,-44.0,24.0],[-40.0,38.0,42.0],[-34.0,-74.0,54.0],[-38.0,14.0,62.0],[2.0,16.0,68.0],[-8.0,-70.0,66.0],[-34.0,12.0,-48.0],[50.0,20.0,-32.0],[64.0,-58.0,-12.0],[20.0,-96.0,30.0],[-56.0,-42.0,-28.0],[-12.0,-56.0,-66.0],[58.0,-12.0,-40.0],[-20.0,14.0,70.0],[-56.0,16.0,-16.0],[-14.0,-44.0,80.0],[-32.0,46.0,40.0],[12.0,16.0,68.0],[34.0,-74.0,-58.0],[50.0,22.0,42.0],[58.0,34.0,8.0],[12.0,66.0,-20.0],[36.0,-86.0,-36.0],[2.0,22.0,64.0],[-24.0,-102.0,-10.0],[-40.0,-16.0,70.0],[-8.0,70.0,16.0],[40.0,-8.0,-50.0],[-38.0,56.0,24.0],[46.0,-86.0,16.0],[-32.0,22.0,60.0],[-56.0,-74.0,18.0],[20.0,60.0,-20.0],[-70.0,-16.0,-12.0],[48.0,-44.0,-38.0],[38.0,14.0,-48.0],[16.0,68.0,22.0],[-6.0,-76.0,58.0],[-12.0,48.0,50.0],[42.0,-80.0,-22.0],[32.0,-84.0,-46.0],[60.0,-66.0,-14.0],[-48.0,14.0,52.0],[12.0,-76.0,-56.0],[-50.0,6.0,-46.0],[64.0,-10.0,38.0],[-70.0,-36.0,-12.0],[-14.0,68.0,-18.0],[34.0,-98.0,-10.0],[-54.0,42.0,-12.0],[30.0,-90.0,-32.0],[-58.0,24.0,22.0],[48.0,-86.0,0.0],[16.0,72.0,-8.0],[-52.0,-30.0,62.0],[6.0,-34.0,78.0],[12.0,-54.0,76.0],[-68.0,-42.0,24.0],[-2.0,-22.0,76.0],[58.0,-6.0,50.0],[64.0,-58.0,28.0],[-32.0,10.0,-48.0],[2.0,-92.0,-16.0],[62.0,8.0,4.0],[-28.0,10.0,-48.0],[20.0,66.0,22.0],[0.0,-82.0,-24.0],[-4.0,30.0,-30.0],[-54.0,-24.0,-34.0],[-30.0,22.0,58.0],[66.0,-54.0,-12.0],[-16.0,-34.0,-46.0],[-62.0,18.0,18.0],[58.0,20.0,26.0],[8.0,-60.0,72.0],[-54.0,-78.0,-4.0],[-10.0,-106.0,0.0],[-54.0,-40.0,-30.0],[44.0,58.0,0.0],[32.0,-48.0,-60.0],[-60.0,-50.0,46.0],[28.0,10.0,-48.0],[-68.0,-42.0,32.0],[42.0,-52.0,-58.0],[50.0,22.0,-16.0],[-44.0,-88.0,18.0],[-14.0,52.0,44.0],[10.0,-60.0,-64.0],[36.0,-36.0,-38.0],[26.0,-90.0,36.0],[58.0,26.0,0.0],[0.0,-94.0,24.0],[-30.0,-36.0,74.0],[-56.0,34.0,12.0],[64.0,8.0,18.0],[24.0,-104.0,-6.0],[-70.0,-16.0,-4.0],[-54.0,-26.0,-32.0],[-32.0,-88.0,-24.0],[-40.0,-44.0,-52.0],[-48.0,-72.0,44.0],[-70.0,-24.0,2.0],[60.0,-20.0,-36.0],[-52.0,-68.0,44.0],[-10.0,-104.0,14.0],[-2.0,20.0,-28.0],[-2.0,-4.0,-18.0],[66.0,-52.0,-14.0],[-26.0,-88.0,-44.0],[38.0,-48.0,68.0],[68.0,-14.0,14.0],[-28.0,-32.0,76.0],[-32.0,-70.0,-60.0],[-46.0,40.0,-22.0],[-66.0,-36.0,-26.0],[52.0,-18.0,-40.0],[30.0,-98.0,16.0],[12.0,12.0,-26.0],[-20.0,-30.0,78.0],[-48.0,-6.0,58.0],[34.0,-94.0,18.0],[-52.0,34.0,26.0],[54.0,-2.0,-44.0],[46.0,-16.0,-42.0],[-64.0,10.0,22.0],[-56.0,38.0,2.0],[-68.0,-18.0,-24.0],[-38.0,-66.0,-60.0],[62.0,-18.0,48.0],[60.0,10.0,-8.0],[-70.0,-40.0,8.0],[-36.0,60.0,14.0],[-18.0,-68.0,-60.0],[34.0,-88.0,-36.0],[32.0,-50.0,72.0],[-58.0,-72.0,0.0],[54.0,-58.0,-32.0],[-20.0,50.0,46.0],[-14.0,-38.0,82.0],[22.0,-104.0,8.0],[-24.0,-64.0,-62.0],[38.0,-92.0,-18.0],[-68.0,-48.0,6.0],[-28.0,60.0,26.0],[70.0,-38.0,14.0],[2.0,-88.0,-16.0],[-56.0,4.0,-40.0],[54.0,18.0,-16.0],[-42.0,58.0,12.0],[54.0,2.0,-42.0],[48.0,18.0,-36.0],[34.0,-58.0,68.0],[-60.0,14.0,6.0],[54.0,12.0,42.0],[-52.0,20.0,40.0],[68.0,-22.0,32.0],[66.0,-52.0,16.0],[-10.0,-78.0,60.0],[-30.0,18.0,62.0],[-66.0,-34.0,-26.0],[4.0,-84.0,-44.0],[-50.0,0.0,56.0],[-48.0,22.0,-32.0],[60.0,14.0,6.0],[68.0,-22.0,-26.0],[-36.0,-30.0,72.0],[56.0,6.0,-40.0],[0.0,60.0,32.0],[16.0,-40.0,-54.0],[-30.0,-90.0,-34.0],[18.0,-60.0,72.0],[64.0,-60.0,0.0],[-44.0,-44.0,64.0],[-26.0,-102.0,-10.0],[64.0,2.0,32.0],[42.0,60.0,0.0],[-6.0,-104.0,4.0],[46.0,2.0,-48.0],[-28.0,-16.0,-36.0],[-20.0,20.0,-26.0],[6.0,-90.0,40.0],[72.0,-36.0,-4.0],[-52.0,-78.0,-8.0],[-68.0,-8.0,10.0],[-40.0,62.0,6.0],[-40.0,-20.0,-38.0],[66.0,-6.0,-6.0],[58.0,-30.0,-30.0],[14.0,70.0,-10.0],[-56.0,-74.0,4.0],[-26.0,-62.0,-64.0],[36.0,64.0,-4.0],[62.0,-64.0,0.0],[30.0,44.0,44.0],[32.0,-96.0,18.0],[22.0,-104.0,4.0],[-38.0,-6.0,-50.0],[-32.0,-38.0,-46.0],[-56.0,22.0,28.0],[70.0,-38.0,2.0],[22.0,-20.0,-32.0],[-56.0,-72.0,10.0],[-28.0,66.0,14.0],[6.0,18.0,-26.0],[-30.0,66.0,14.0],[-52.0,-82.0,10.0],[4.0,68.0,22.0],[56.0,-72.0,8.0],[-70.0,-30.0,-10.0],[46.0,-28.0,-30.0],[-20.0,-54.0,76.0],[-68.0,-50.0,20.0],[-32.0,20.0,60.0],[-10.0,-2.0,76.0],[50.0,-72.0,-28.0],[2.0,-38.0,-66.0],[6.0,-94.0,32.0],[-24.0,-92.0,-34.0],[64.0,-42.0,44.0],[-34.0,-46.0,72.0],[44.0,-86.0,24.0],[-4.0,-102.0,8.0],[4.0,68.0,18.0],[8.0,72.0,-2.0],[-50.0,-46.0,-36.0],[62.0,-62.0,18.0],[-10.0,44.0,-30.0],[-2.0,-78.0,52.0],[22.0,64.0,24.0],[-4.0,68.0,18.0],[-32.0,-98.0,14.0],[-60.0,-60.0,40.0],[-64.0,2.0,32.0],[40.0,-80.0,-48.0],[-6.0,-6.0,-16.0],[-4.0,4.0,-16.0],[-12.0,-90.0,-24.0],[64.0,0.0,28.0],[-52.0,28.0,34.0],[-68.0,-46.0,-14.0],[-30.0,-24.0,-32.0],[12.0,-48.0,78.0],[14.0,68.0,-14.0],[-22.0,-78.0,56.0],[-8.0,-78.0,-52.0],[10.0,16.0,-26.0],[70.0,-24.0,6.0],[60.0,-44.0,-26.0],[-30.0,56.0,30.0],[-48.0,-84.0,12.0],[42.0,-86.0,28.0],[12.0,-92.0,38.0],[-48.0,-44.0,-40.0],[-58.0,14.0,30.0],[24.0,-34.0,76.0],[-52.0,-52.0,-46.0],[22.0,-70.0,64.0],[-24.0,-102.0,10.0],[-46.0,-54.0,58.0],[-2.0,-14.0,-34.0],[-48.0,18.0,-36.0],[-66.0,-52.0,20.0],[40.0,6.0,-48.0],[-12.0,-104.0,-8.0],[36.0,-48.0,-58.0],[-60.0,-36.0,-28.0],[18.0,-92.0,-38.0],[20.0,4.0,-40.0],[-58.0,-70.0,16.0],[10.0,72.0,-10.0],[-52.0,-80.0,10.0],[18.0,-104.0,10.0],[-28.0,-12.0,-42.0],[-10.0,-80.0,56.0],[72.0,-22.0,-12.0],[70.0,-28.0,28.0],[-2.0,-24.0,-50.0],[36.0,-26.0,-32.0],[-70.0,-12.0,20.0],[50.0,44.0,-16.0],[-6.0,-42.0,78.0],[-48.0,-18.0,62.0],[6.0,-48.0,74.0],[10.0,4.0,74.0],[44.0,-42.0,-34.0],[-28.0,-46.0,-58.0],[30.0,22.0,-38.0],[-44.0,-32.0,68.0],[28.0,-36.0,74.0],[-8.0,68.0,20.0],[-54.0,-56.0,-32.0],[56.0,24.0,32.0],[-8.0,-60.0,-64.0],[-58.0,-58.0,44.0],[-62.0,14.0,16.0],[-34.0,50.0,-20.0],[32.0,58.0,-18.0],[-8.0,-28.0,80.0],[40.0,58.0,14.0],[30.0,-40.0,72.0],[-34.0,-98.0,0.0],[40.0,-86.0,34.0],[-34.0,-82.0,-50.0],[66.0,-6.0,34.0],[38.0,-96.0,0.0],[-34.0,-42.0,-56.0],[-6.0,-100.0,18.0],[28.0,-88.0,38.0],[-2.0,22.0,-28.0],[58.0,-46.0,52.0],[-20.0,6.0,-36.0],[66.0,-48.0,-18.0],[-24.0,32.0,58.0],[-56.0,22.0,-4.0],[-22.0,-104.0,8.0],[-60.0,6.0,-28.0],[66.0,-54.0,10.0],[-20.0,-48.0,78.0],[14.0,28.0,62.0],[18.0,-44.0,-62.0],[26.0,-100.0,-14.0],[-28.0,-94.0,-20.0],[-38.0,-58.0,64.0],[-18.0,6.0,-26.0],[-50.0,36.0,-20.0],[-8.0,-62.0,70.0],[-2.0,40.0,54.0],[26.0,70.0,6.0],[-2.0,66.0,16.0],[-52.0,38.0,24.0],[62.0,-2.0,-32.0],[0.0,-80.0,46.0],[56.0,26.0,-4.0],[-50.0,-28.0,64.0],[30.0,-16.0,-40.0],[-6.0,-40.0,-64.0],[28.0,-100.0,10.0],[30.0,64.0,-14.0],[38.0,20.0,-44.0],[-60.0,14.0,22.0],[-58.0,34.0,4.0],[-68.0,-46.0,-12.0],[-24.0,-26.0,76.0],[-50.0,44.0,14.0],[-26.0,-10.0,-42.0],[46.0,-88.0,4.0],[-12.0,-54.0,76.0],[-14.0,-20.0,-36.0],[-14.0,24.0,66.0],[22.0,28.0,60.0],[70.0,-32.0,2.0],[40.0,22.0,-40.0],[0.0,-14.0,-26.0],[70.0,-20.0,-20.0],[-54.0,-60.0,-30.0],[22.0,8.0,-32.0],[-10.0,-14.0,-34.0],[-30.0,-12.0,-46.0],[60.0,-62.0,36.0],[-32.0,6.0,66.0],[52.0,-80.0,12.0],[-64.0,-32.0,-28.0],[46.0,12.0,56.0],[-40.0,62.0,2.0],[-68.0,-12.0,30.0],[50.0,48.0,-14.0],[70.0,-38.0,20.0],[-14.0,20.0,66.0],[-32.0,-68.0,-62.0],[-42.0,-28.0,-30.0],[68.0,-16.0,32.0],[-10.0,28.0,62.0],[-22.0,-30.0,-34.0],[-68.0,-20.0,16.0],[14.0,-10.0,-28.0],[-28.0,-54.0,-62.0],[42.0,12.0,-48.0],[8.0,-36.0,80.0],[-60.0,18.0,6.0],[8.0,-104.0,16.0],[70.0,-22.0,-6.0],[18.0,54.0,40.0],[10.0,-14.0,-32.0],[38.0,-54.0,66.0],[-62.0,16.0,18.0],[8.0,62.0,-26.0],[52.0,-76.0,-16.0],[-4.0,-86.0,-42.0],[22.0,-88.0,-44.0],[24.0,-92.0,36.0],[-10.0,72.0,2.0],[-56.0,4.0,48.0],[-38.0,58.0,18.0],[-52.0,-78.0,22.0],[-68.0,-8.0,22.0],[10.0,-92.0,40.0],[0.0,14.0,68.0],[-6.0,-60.0,70.0],[8.0,-78.0,56.0],[40.0,4.0,62.0],[-32.0,-50.0,-60.0],[28.0,48.0,-20.0],[-4.0,-82.0,44.0],[22.0,66.0,22.0],[40.0,2.0,-50.0],[42.0,-84.0,32.0],[42.0,56.0,16.0],[-70.0,-34.0,-14.0],[44.0,-10.0,64.0],[-44.0,-44.0,-48.0],[70.0,-18.0,-8.0],[-52.0,-78.0,26.0],[20.0,-100.0,24.0],[26.0,-78.0,52.0],[-38.0,-28.0,-32.0],[-30.0,-78.0,-56.0],[56.0,34.0,18.0],[-16.0,-72.0,-58.0],[50.0,-60.0,-52.0],[44.0,-4.0,62.0],[-10.0,24.0,-28.0],[48.0,12.0,54.0],[38.0,18.0,60.0],[-26.0,-104.0,-4.0],[-58.0,-38.0,56.0],[28.0,-10.0,-46.0],[18.0,2.0,-36.0],[48.0,22.0,-30.0],[-50.0,-22.0,-34.0],[-10.0,60.0,-26.0],[64.0,-56.0,-14.0],[24.0,-48.0,74.0],[8.0,70.0,-14.0],[-40.0,-22.0,70.0],[-24.0,-60.0,-62.0],[-4.0,-14.0,-28.0],[26.0,-2.0,72.0],[-54.0,-18.0,-40.0],[-6.0,14.0,-26.0],[-46.0,-10.0,62.0],[42.0,58.0,12.0],[-4.0,-88.0,40.0],[-62.0,6.0,-4.0],[-18.0,-100.0,-18.0],[58.0,4.0,42.0],[-24.0,-104.0,-2.0],[-12.0,-106.0,-6.0],[68.0,-48.0,8.0],[-20.0,44.0,-22.0],[34.0,66.0,-8.0],[60.0,20.0,22.0],[26.0,-44.0,74.0],[34.0,56.0,26.0],[-50.0,-80.0,26.0],[6.0,24.0,66.0],[-66.0,-38.0,40.0],[0.0,-76.0,52.0],[-6.0,72.0,0.0],[-20.0,8.0,-30.0],[-44.0,-90.0,-8.0],[38.0,-82.0,42.0],[40.0,12.0,-48.0],[26.0,-102.0,6.0],[56.0,20.0,34.0],[-8.0,-18.0,78.0],[68.0,-38.0,34.0],[-62.0,-62.0,-12.0],[-20.0,-102.0,18.0],[28.0,20.0,-34.0],[38.0,-90.0,22.0],[-50.0,40.0,-20.0],[18.0,56.0,38.0],[-32.0,-38.0,-48.0],[48.0,-20.0,64.0],[52.0,6.0,50.0],[-64.0,2.0,8.0],[56.0,-18.0,-40.0],[8.0,-56.0,-66.0],[-60.0,26.0,12.0],[-40.0,-6.0,-50.0],[-8.0,64.0,30.0],[-8.0,-42.0,-62.0],[6.0,20.0,-28.0],[48.0,-72.0,-46.0],[-14.0,-34.0,80.0],[20.0,14.0,-28.0],[42.0,-92.0,-10.0],[62.0,-40.0,-28.0],[-46.0,-84.0,-16.0],[-18.0,-90.0,-42.0],[0.0,-20.0,-46.0],[-8.0,66.0,26.0],[50.0,-46.0,58.0],[-54.0,-38.0,-30.0],[2.0,-28.0,-50.0],[42.0,-42.0,-50.0],[32.0,-98.0,10.0],[38.0,-40.0,68.0],[34.0,-34.0,72.0],[68.0,-14.0,-24.0],[4.0,-40.0,-68.0],[-58.0,-66.0,-16.0],[-44.0,-4.0,-50.0],[28.0,-6.0,-50.0],[-60.0,0.0,-34.0],[52.0,20.0,-14.0],[-10.0,22.0,68.0],[-8.0,-92.0,-32.0],[22.0,-18.0,-32.0],[40.0,-28.0,-30.0],[-60.0,14.0,24.0]],"contours":{"sagittal_yz":[[[-43.0,-72.0],[-40.0,-71.0],[-38.0,-69.0],[-37.0,-66.0],[-35.0,-64.0],[-33.0,-62.0],[-32.0,-59.0],[-31.0,-56.0],[-29.0,-54.0],[-28.0,-51.0],[-24.0,-51.0],[-22.0,-49.0],[-20.0,-47.0],[-18.0,-45.0],[-16.0,-43.0],[-15.0,-46.0],[-13.0,-48.0],[-11.0,-50.0],[-8.0,-51.0],[-5.0,-52.0],[-2.0,-53.0],[2.0,-53.0],[5.0,-52.0],[8.0,-51.0],[10.0,-49.0],[14.0,-49.0],[16.0,-47.0],[20.0,-47.0],[22.0,-45.0],[23.0,-42.0],[25.0,-40.0],[26.0,-37.0],[27.0,-34.0],[28.0,-31.0],[31.0,-32.0],[34.0,-33.0],[38.0,-33.0],[42.0,-33.0],[44.0,-31.0],[48.0,-31.0],[52.0,-31.0],[54.0,-29.0],[58.0,-29.0],[61.0,-28.0],[63.0,-26.0],[65.0,-24.0],[67.0,-22.0],[68.0,-19.0],[69.0,-16.0],[71.0,-14.0],[72.0,-11.0],[73.0,-8.0],[73.0,-4.0],[73.0,0.0],[73.0,4.0],[73.0,8.0],[73.0,12.0],[72.0,15.0],[71.0,18.0],[69.0,20.0],[69.0,24.0],[67.0,26.0],[66.0,29.0],[65.0,32.0],[63.0,34.0],[61.0,36.0],[60.0,39.0],[59.0,42.0],[57.0,44.0],[55.0,46.0],[53.0,48.0],[51.0,50.0],[49.0,52.0],[46.0,53.0],[44.0,55.0],[42.0,57.0],[40.0,59.0],[37.0,60.0],[35.0,62.0],[32.0,63.0],[29.0,64.0],[27.0,66.0],[24.0,67.0],[22.0,69.0],[18.0,69.0],[16.0,71.0],[13.0,72.0],[10.0,73.0],[8.0,75.0],[4.0,75.0],[2.0,77.0],[-2.0,77.0],[-6.0,77.0],[-8.0,79.0],[-12.0,79.0],[-16.0,79.0],[-18.0,81.0],[-22.0,81.0],[-26.0,81.0],[-30.0,81.0],[-34.0,81.0],[-36.0,83.0],[-40.0,83.0],[-42.0,81.0],[-46.0,81.0],[-49.0,80.0],[-52.0,79.0],[-54.0,77.0],[-57.0,76.0],[-59.0,74.0],[-61.0,72.0],[-64.0,71.0],[-67.0,70.0],[-69.0,68.0],[-72.0,67.0],[-74.0,65.0],[-76.0,63.0],[-78.0,61.0],[-79.0,58.0],[-81.0,56.0],[-82.0,53.0],[-84.0,51.0],[-86.0,49.0],[-87.0,46.0],[-89.0,44.0],[-91.0,42.0],[-93.0,40.0],[-94.0,37.0],[-95.0,34.0],[-96.0,31.0],[-98.0,29.0],[-100.0,27.0],[-101.0,24.0],[-103.0,22.0],[-104.0,19.0],[-105.0,16.0],[-106.0,13.0],[-107.0,10.0],[-107.0,6.0],[-107.0,2.0],[-107.0,-2.0],[-107.0,-6.0],[-105.0,-8.0],[-105.0,-12.0],[-103.0,-14.0],[-102.0,-17.0],[-100.0,-19.0],[-98.0,-21.0],[-94.0,-21.0],[-93.0,-24.0],[-93.0,-28.0],[-94.0,-31.0],[-95.0,-34.0],[-93.0,-36.0],[-92.0,-39.0],[-91.0,-42.0],[-89.0,-44.0],[-88.0,-47.0],[-86.0,-49.0],[-84.0,-51.0],[-82.0,-53.0],[-80.0,-55.0],[-78.0,-57.0],[-76.0,-59.0],[-73.0,-60.0],[-71.0,-62.0],[-68.0,-63.0],[-64.0,-63.0],[-62.0,-65.0],[-59.0,-66.0],[-56.0,-67.0],[-53.0,-68.0],[-51.0,-70.0],[-49.0,-72.0]]],"coronal_xz":[[[3.0,-72.0],[6.0,-71.0],[7.0,-68.0],[10.0,-67.0],[14.0,-67.0],[17.0,-66.0],[20.0,-65.0],[22.0,-63.0],[24.0,-65.0],[28.0,-65.0],[31.0,-64.0],[34.0,-63.0],[38.0,-63.0],[40.0,-61.0],[43.0,-60.0],[46.0,-59.0],[48.0,-57.0],[49.0,-54.0],[51.0,-52.0],[52.0,-49.0],[54.0,-47.0],[56.0,-45.0],[58.0,-43.0],[59.0,-40.0],[61.0,-38.0],[63.0,-36.0],[65.0,-34.0],[66.0,-31.0],[67.0,-28.0],[69.0,-26.0],[70.0,-23.0],[71.0,-20.0],[71.0,-16.0],[73.0,-14.0],[73.0,-10.0],[73.0,-6.0],[73.0,-2.0],[72.0,1.0],[72.0,3.0],[73.0,6.0],[72.0,9.0],[71.0,12.0],[71.0,16.0],[71.0,20.0],[71.0,24.0],[71.0,28.0],[71.0,32.0],[69.0,34.0],[69.0,38.0],[68.0,41.0],[67.0,44.0],[66.0,47.0],[64.0,49.0],[63.0,52.0],[61.0,54.0],[59.0,56.0],[56.0,57.0],[55.0,60.0],[53.0,62.0],[51.0,64.0],[49.0,66.0],[46.0,67.0],[44.0,69.0],[42.0,71.0],[39.0,72.0],[36.0,73.0],[34.0,75.0],[31.0,76.0],[28.0,77.0],[24.0,77.0],[22.0,79.0],[20.0,81.0],[16.0,81.0],[14.0,83.0],[10.0,83.0],[8.0,81.0],[5.0,80.0],[3.0,78.0],[0.0,77.0],[-3.0,78.0],[-5.0,80.0],[-8.0,81.0],[-10.0,83.0],[-14.0,83.0],[-16.0,81.0],[-20.0,81.0],[-22.0,79.0],[-24.0,77.0],[-28.0,77.0],[-31.0,76.0],[-34.0,75.0],[-36.0,73.0],[-39.0,72.0],[-42.0,71.0],[-44.0,69.0],[-46.0,67.0],[-49.0,66.0],[-51.0,64.0],[-53.0,62.0],[-55.0,60.0],[-56.0,57.0],[-59.0,56.0],[-61.0,54.0],[-63.0,52.0],[-64.0,49.0],[-66.0,47.0],[-67.0,44.0],[-68.0,41.0],[-69.0,38.0],[-69.0,34.0],[-71.0,32.0],[-71.0,28.0],[-71.0,24.0],[-71.0,20.0],[-71.0,16.0],[-71.0,12.0],[-72.0,9.0],[-73.0,6.0],[-72.0,3.0],[-72.0,1.0],[-73.0,-2.0],[-73.0,-6.0],[-73.0,-10.0],[-73.0,-14.0],[-71.0,-16.0],[-71.0,-20.0],[-70.0,-23.0],[-69.0,-26.0],[-67.0,-28.0],[-66.0,-31.0],[-65.0,-34.0],[-63.0,-36.0],[-61.0,-38.0],[-59.0,-40.0],[-58.0,-43.0],[-56.0,-45.0],[-54.0,-47.0],[-52.0,-49.0],[-51.0,-52.0],[-49.0,-54.0],[-48.0,-57.0],[-46.0,-59.0],[-43.0,-60.0],[-40.0,-61.0],[-38.0,-63.0],[-34.0,-63.0],[-31.0,-64.0],[-28.0,-65.0],[-24.0,-65.0],[-22.0,-63.0],[-20.0,-65.0],[-17.0,-66.0],[-14.0,-67.0],[-10.0,-67.0],[-7.0,-68.0],[-6.0,-71.0],[-3.0,-72.0]]],"axial_xy":[[[-20.0,-107.0],[-16.0,-107.0],[-12.0,-107.0],[-8.0,-107.0],[-6.0,-105.0],[-4.0,-103.0],[-2.0,-101.0],[0.0,-99.0],[2.0,-101.0],[4.0,-103.0],[6.0,-105.0],[8.0,-107.0],[12.0,-107.0],[16.0,-107.0],[20.0,-107.0],[22.0,-105.0],[26.0,-105.0],[28.0,-103.0],[31.0,-102.0],[33.0,-100.0],[36.0,-99.0],[38.0,-97.0],[40.0,-95.0],[42.0,-93.0],[44.0,-91.0],[46.0,-89.0],[48.0,-87.0],[50.0,-85.0],[52.0,-83.0],[54.0,-81.0],[55.0,-78.0],[57.0,-76.0],[58.0,-73.0],[59.0,-70.0],[61.0,-68.0],[63.0,-66.0],[64.0,-63.0],[65.0,-60.0],[67.0,-58.0],[68.0,-55.0],[69.0,-52.0],[71.0,-50.0],[71.0,-46.0],[71.0,-42.0],[73.0,-40.0],[73.0,-36.0],[73.0,-32.0],[73.0,-28.0],[73.0,-24.0],[73.0,-20.0],[71.0,-18.0],[71.0,-14.0],[70.0,-11.0],[69.0,-8.0],[69.0,-4.0],[67.0,-2.0],[67.0,2.0],[67.0,6.0],[65.0,8.0],[64.0,11.0],[63.0,14.0],[63.0,18.0],[61.0,20.0],[61.0,24.0],[61.0,28.0],[59.0,30.0],[59.0,34.0],[57.0,36.0],[57.0,40.0],[55.0,42.0],[54.0,45.0],[52.0,47.0],[51.0,50.0],[49.0,52.0],[48.0,55.0],[46.0,57.0],[44.0,59.0],[42.0,61.0],[40.0,63.0],[38.0,65.0],[35.0,66.0],[32.0,67.0],[29.0,68.0],[27.0,70.0],[24.0,71.0],[21.0,72.0],[18.0,73.0],[14.0,73.0],[10.0,73.0],[6.0,73.0],[4.0,71.0],[1.0,70.0],[-1.0,70.0],[-4.0,71.0],[-6.0,73.0],[-10.0,73.0],[-14.0,73.0],[-18.0,73.0],[-21.0,72.0],[-24.0,71.0],[-27.0,70.0],[-29.0,68.0],[-32.0,67.0],[-35.0,66.0],[-38.0,65.0],[-40.0,63.0],[-42.0,61.0],[-44.0,59.0],[-46.0,57.0],[-48.0,55.0],[-49.0,52.0],[-51.0,50.0],[-52.0,47.0],[-54.0,45.0],[-55.0,42.0],[-57.0,40.0],[-57.0,36.0],[-59.0,34.0],[-59.0,30.0],[-61.0,28.0],[-61.0,24.0],[-61.0,20.0],[-63.0,18.0],[-63.0,14.0],[-64.0,11.0],[-65.0,8.0],[-67.0,6.0],[-67.0,2.0],[-67.0,-2.0],[-69.0,-4.0],[-69.0,-8.0],[-70.0,-11.0],[-71.0,-14.0],[-71.0,-18.0],[-73.0,-20.0],[-73.0,-24.0],[-73.0,-28.0],[-73.0,-32.0],[-73.0,-36.0],[-73.0,-40.0],[-71.0,-42.0],[-71.0,-46.0],[-71.0,-50.0],[-69.0,-52.0],[-68.0,-55.0],[-67.0,-58.0],[-65.0,-60.0],[-64.0,-63.0],[-63.0,-66.0],[-61.0,-68.0],[-59.0,-70.0],[-58.0,-73.0],[-57.0,-76.0],[-55.0,-78.0],[-54.0,-81.0],[-52.0,-83.0],[-50.0,-85.0],[-48.0,-87.0],[-46.0,-89.0],[-44.0,-91.0],[-42.0,-93.0],[-40.0,-95.0],[-38.0,-97.0],[-36.0,-99.0],[-33.0,-100.0],[-31.0,-102.0],[-28.0,-103.0],[-26.0,-105.0],[-22.0,-105.0],[-20.0,-107.0]]]},"subcortical_hubs":{"Прилежащее ядро (NAc / VTA)":{"short":"Прилежащее ядро (NAc/VTA)","mni":[-10,12,-8],"cluster":1,"plane":"lateral","hormone":"Дофамин (DA)"},"Гиппокамп + круг Папеца":{"short":"Гиппокамп + круг Папеца","mni":[-26,-22,-16],"cluster":2,"plane":"lateral","hormone":"Вазопрессин / Кортизол"},"Гипоталамус (POA/VMH/PVN/СХЯ)":{"short":"Гипоталамус (POA/PVN)","mni":[0,-4,-12],"cluster":3,"plane":"medial","hormone":"Эстрадиол / Окситоцин"},"Таламус (MD / Pulvinar / ILN)":{"short":"Таламус (MD/Pulvinar)","mni":[-10,-18,8],"cluster":2,"plane":"medial","hormone":"Ацетилхолин (ACh)"},"Ретикулярная формация (ARAS/LC)":{"short":"Ствол: ARAS / Голубое пятно","mni":[2,-34,-26],"cluster":4,"plane":"medial","hormone":"Норадреналин / Тестостерон"},"Мозжечок (тайминг/прогноз)":{"short":"Мозжечок (тайминг)","mni":[20,-62,-30],"cluster":2,"plane":"medial","hormone":"Мелатонин / Тайминг"},"STN + Хабенула (система СТОП)":{"short":"STN + Хабенула (СТОП)","mni":[12,-14,-6],"cluster":4,"plane":"lateral","hormone":"Вазопрессин / Норадреналин"},"Перегородка (Septum) + BNST":{"short":"Перегородка (Septum/BNST)","mni":[0,6,4],"cluster":5,"plane":"medial","hormone":"Окситоцин / Эндорфины"},"Мозолистое тело (комиссуры)":{"short":"Мозолистое тело","mni":[0,-6,24],"cluster":5,"plane":"medial","hormone":"Окситоцин / Серотонин"},"Миндалина (Amygdala BLA/CeA)":{"short":"Миндалина (Amygdala)","mni":[24,-4,-18],"cluster":4,"plane":"lateral","hormone":"Дофамин / Норадреналин"},"Ограда (Claustrum)":{"short":"Ограда (Claustrum)","mni":[-34,2,2],"cluster":5,"plane":"lateral","hormone":"Серотонин (5-HT)"}},"cortical_loops":{"Премоторная + Брока (BA 6, 8, 44, 45)":{"short":"Премоторная + Брока (BA 6,8,44,45)","mni":[-46,14,30],"plane":"lateral"},"dlPFC (BA 9, 46)":{"short":"dlPFC — контроль (BA 9,46)","mni":[-40,34,28],"plane":"lateral"},"OFC / vmPFC (BA 11, 12, 25, 47)":{"short":"OFC / vmPFC (BA 11,25,47)","mni":[8,42,-14],"plane":"medial"},"Передняя поясная (ACC BA 24/32)":{"short":"Передняя поясная ACC (BA 24,32)","mni":[4,26,24],"plane":"medial"},"Фронтополярная BA 10 + DMN (23/31)":{"short":"Полюс BA 10 + DMN (23,31)","mni":[0,54,12],"plane":"medial"},"Островок (Insula BA 13/14/16)":{"short":"Островок Insula (BA 13,14,16)","mni":[38,6,2],"plane":"lateral"},"Зона ТРО (BA 39, 40, 37, 7, 19, 22)":{"short":"Зона ТРО (BA 39,40,7,22)","mni":[46,-54,32],"plane":"lateral"}}}};
+const ROLES = DATA.roles;
+const ASPECTS = DATA.aspects;
+const GEOM = DATA.geom;
+const SUB_HUBS = GEOM.subcortical_hubs;
+const CORT_LOOPS = GEOM.cortical_loops;
+
+const CLUSTER_COLORS = {
+  1: "#F59E0B",
+  2: "#38BDF8",
+  3: "#F472B6",
+  4: "#FB7185",
+  5: "#2DD4BF",
+};
+const CLUSTER_LABELS = {
+  0: "Все 22 роли",
+  1: "К1 · Дофамин и новизна",
+  2: "К2 · Гипоталамус / ресурс",
+  3: "К3 · Таламус / анализ",
+  4: "К4 · Ствол / сила и вызов",
+  5: "К5 · Островок / покой",
+};
+
+// Состояние
+let mode = "atlas"; // 'atlas' | 'personal'
+let selectedRoleId = 1;
+let clusterFilter = 0;
+let showAspectPartner = false;
+let personalState = null;
+
+// 3D-камера
+let rotY = -0.35;
+let rotX = 0.20;
+let zoom = 1.0;
+let autoSpin = true;
+let isDragging = false;
+let lastMouse = { x: 0, y: 0 };
+let animPhase = 0;
+let hitTargets3D = [];
+
+// Подсчёт ролей на каждом хабе
+const hubToRoles = {};
+for (let i = 1; i <= 22; i++) {
+  const r = ROLES[String(i)];
+  const sn = r.brain.subcortical_primary.name;
+  (hubToRoles[sn] = hubToRoles[sn] || []).push(r);
+}
+
+// ----------------- МАТЕМАТИКА ИДП (ТОЧНО КАК В БОТЕ) -----------------
+function reduce22(n) {
+  while (n > 22) n -= 22;
+  return n === 22 ? 0 : n;
+}
+function roleKey(n) { return n === 0 ? "22" : String(n); }
+function calculateIDP(dateStr, name, gender) {
+  const parts = dateStr.trim().replace(/[\/-]/g, ".").split(".").map(x => parseInt(x, 10));
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  const [day, month, year] = parts;
+  if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > 2100) return null;
+  const g = (gender || "М").toUpperCase().startsWith("Ж") ? "Ж" : "М";
+  const ySum = String(year).split("").reduce((a, c) => a + parseInt(c, 10), 0);
+
+  const n1 = reduce22(day);
+  const n2 = month;
+  const n3 = reduce22(ySum);
+  const n4 = reduce22(n1 + n2 + n3);
+  const n6 = reduce22(n1 + n2);
+  const n5 = reduce22(22 - n6);
+  const n7 = reduce22(n2 + n3);
+  const n8 = reduce22(22 - n7);
+  const n9 = reduce22(n6 + n7);
+  const n10 = reduce22(Math.abs(n6 - n7) + n9);
+  const n11 = reduce22(n9 + n10);
+  const n12 = reduce22(n4 + (g === "М" ? n8 : n5) + n11);
+  const n13 = reduce22(n1 + n3 + n10);
+  const n14 = reduce22(n12 + n13);
+  const xStress = reduce22(n4 + n11 + (g === "Ж" ? n6 : n7));
+  const yBalance = reduce22(xStress + n13);
+
+  const nums = [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14];
+  const weights = [1.0, 1.5, 0.8, 1.3, 1.0, 1.1, 1.1, 1.0, 2.2, 1.9, 1.4, 1.6, 1.6, 1.2];
+
+  const hubScores = {};
+  const hubRolesMap = {};
+  const hormoneScores = {};
+  let antagCount = 0;
+
+  nums.forEach((num, idx) => {
+    const r = ROLES[roleKey(num)];
+    const sn = r.brain.subcortical_primary.name;
+    hubScores[sn] = (hubScores[sn] || 0) + weights[idx];
+    (hubRolesMap[sn] = hubRolesMap[sn] || new Set()).add(`${r.role_id}. ${r.role_name}`);
+    if (r.category === "Антагонист") antagCount++;
+    const h1 = r.hormones.primary_activator;
+    hormoneScores[h1.name] = (hormoneScores[h1.name] || 0) + weights[idx] * (h1.pearson_r || 0.5);
+  });
+
+  // Luria core (positions 4, 9, 10, 13 -> indices 3, 8, 9, 12)
+  const coreIdx = [3, 8, 9, 12];
+  let b1 = 0, b2 = 0, b3 = 0;
+  coreIdx.forEach(i => {
+    const lb = ROLES[roleKey(nums[i])].brain.luria_blocks;
+    b1 += lb.block_1_energy_pct;
+    b2 += lb.block_2_info_pct;
+    b3 += lb.block_3_control_pct;
+  });
+  b1 = +(b1 / 4).toFixed(1);
+  b2 = +(b2 / 4).toFixed(1);
+  b3 = +(b3 / 4).toFixed(1);
+
+  const stressRole = ROLES[roleKey(xStress)];
+  const balanceRole = ROLES[roleKey(yBalance)];
+  const motiveRole = ROLES[roleKey(n9)];
+  const actionRole = ROLES[roleKey(n10)];
+  const fearRole = ROLES[roleKey(n12)];
+  const exitRole = ROLES[roleKey(n13)];
+
+  const topHormones = Object.entries(hormoneScores).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+
+  return {
+    name: name || "Клиент",
+    birthDate: dateStr,
+    gender: g,
+    nums, xStress, yBalance,
+    hubScores, hubRolesMap,
+    maxHubScore: Math.max(...Object.values(hubScores), 1),
+    luria: { b1, b2, b3, bodyFirst: b1 > 60 },
+    antagCount, hpaOverload: antagCount >= 5,
+    topHormones,
+    stressRole, balanceRole, motiveRole, actionRole, fearRole, exitRole,
+    stressHub: stressRole.brain.subcortical_primary.name,
+    balanceHub: balanceRole.brain.subcortical_primary.name,
+  };
+}
+
+// ----------------- 3D-ПРОЕКЦИЯ И ОТРИСОВКА -----------------
+function project3D(mni, w, h) {
+  // MNI (x=R, y=Ant, z=Sup) -> 3D screen space (y идет вперед, z вверх)
+  const x0 = mni[0], y0 = mni[1], z0 = mni[2];
+  // Rotate around Z (yaw = rotY) so sagittal view has anterior to right
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+
+  // Base sagittal alignment: screenX ~ y (ant), depth ~ x (R/L), screenY ~ -z (sup)
+  const rx = y0 * cy - x0 * sy;
+  const rz_tmp = y0 * sy + x0 * cy;
+  const ry = z0 * cx - rz_tmp * sx;
+  const depth = z0 * sx + rz_tmp * cx;
+
+  const scale = (Math.min(w, h) / 215) * zoom;
+  const persp = 460 / (460 - depth);
+  return {
+    sx: w / 2 + rx * scale * persp,
+    sy: h / 2 - ry * scale * persp,
+    depth,
+    scale: scale * persp,
+  };
+}
+
+function getActiveHubAndLoop() {
+  if (mode === "personal" && personalState) {
+    return {
+      activeHub: personalState.motiveRole.brain.subcortical_primary.name,
+      activeLoop: personalState.motiveRole.brain.cortical_brodmann_loop.name,
+      partnerHub: null,
+    };
+  }
+  const r = ROLES[String(selectedRoleId)];
+  const pId = r.aspect_counterbalance.partner_role_id;
+  const pr = ROLES[String(pId)];
+  return {
+    activeHub: r.brain.subcortical_primary.name,
+    activeLoop: r.brain.cortical_brodmann_loop.name,
+    partnerHub: showAspectPartner && pr ? pr.brain.subcortical_primary.name : null,
+    partnerLoop: showAspectPartner && pr ? pr.brain.cortical_brodmann_loop.name : null,
+  };
+}
+
+function draw3DBrain() {
+  const canvas = document.getElementById("brain3d");
+  const wrap = document.getElementById("canvasWrap");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // 1. 3D-облако реальной поверхности MNI152
+  const pts = GEOM.shell_3d_points;
+  for (let i = 0; i < pts.length; i++) {
+    const p = project3D(pts[i], w, h);
+    const alpha = Math.max(0.06, Math.min(0.42, (p.depth + 95) / 240));
+    const rad = Math.max(1.0, 1.55 * (p.scale / 2.0));
+    ctx.fillStyle = `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const { activeHub, activeLoop, partnerHub, partnerLoop } = getActiveHubAndLoop();
+
+  // 2. Подкорково-корковые петли связи (линии + анимированный импульс)
+  const drawn = new Set();
+  for (let rid = 1; rid <= 22; rid++) {
+    const r = ROLES[String(rid)];
+    if (mode === "atlas" && clusterFilter !== 0 && r.brain.cluster_id !== clusterFilter) continue;
+    const sn = r.brain.subcortical_primary.name;
+    const cn = r.brain.cortical_brodmann_loop.name;
+    if (!SUB_HUBS[sn] || !CORT_LOOPS[cn]) continue;
+    const key = sn + "|" + cn;
+    if (drawn.has(key)) continue;
+    drawn.add(key);
+
+    const isHighlighted = (mode === "atlas" && sn === activeHub && cn === activeLoop) ||
+                          (mode === "atlas" && partnerHub && sn === partnerHub && cn === partnerLoop) ||
+                          (mode === "personal" && personalState && personalState.hubScores[sn]);
+    const p1 = project3D(SUB_HUBS[sn].mni, w, h);
+    const p2 = project3D(CORT_LOOPS[cn].mni, w, h);
+    const col = CLUSTER_COLORS[r.brain.cluster_id];
+
+    ctx.strokeStyle = isHighlighted ? col : "rgba(148,163,184,0.16)";
+    ctx.lineWidth = isHighlighted ? 2.2 : 0.9;
+    ctx.beginPath();
+    ctx.moveTo(p1.sx, p1.sy);
+    ctx.lineTo(p2.sx, p2.sy);
+    ctx.stroke();
+
+    if (isHighlighted) {
+      const t = (animPhase + rid * 0.17) % 1.0;
+      const ix = p1.sx + (p2.sx - p1.sx) * t;
+      const iy = p1.sy + (p2.sy - p1.sy) * t;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ix, iy, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 3. Собираем все узлы (7 корковых + 11 подкорковых) и сортируем по глубине (Z-order)
+  const items = [];
+  Object.entries(CORT_LOOPS).forEach(([cname, cinfo]) => {
+    const p = project3D(cinfo.mni, w, h);
+    const isSel = (mode === "atlas" && (cname === activeLoop || cname === partnerLoop));
+    items.push({ kind: "cortex", name: cname, info: cinfo, p, isSel });
+  });
+  Object.entries(SUB_HUBS).forEach(([sname, sinfo]) => {
+    const p = project3D(sinfo.mni, w, h);
+    const rolesHere = hubToRoles[sname] || [];
+    const matchesFilter = (clusterFilter === 0) || rolesHere.some(r => r.brain.cluster_id === clusterFilter);
+    items.push({ kind: "sub", name: sname, info: sinfo, p, rolesHere, matchesFilter });
+  });
+  items.sort((a, b) => a.p.depth - b.p.depth);
+
+  hitTargets3D = [];
+
+  for (const it of items) {
+    const { sx, sy } = it.p;
+    if (it.kind === "cortex") {
+      const sz = it.isSel ? 7.5 : 4.8;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = it.isSel ? "#5eead4" : "#1e293b";
+      ctx.strokeStyle = it.isSel ? "#ffffff" : "#93c5fd";
+      ctx.lineWidth = it.isSel ? 2 : 1.1;
+      ctx.fillRect(-sz, -sz, sz * 2, sz * 2);
+      ctx.strokeRect(-sz, -sz, sz * 2, sz * 2);
+      ctx.restore();
+      if (it.isSel) {
+        ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.fillStyle = "#5eead4";
+        ctx.fillText(it.info.short, sx + 10, sy - 6);
+      }
+    } else {
+      let col = CLUSTER_COLORS[it.info.cluster];
+      let rad = 7.5;
+      let alpha = 1.0;
+      let tag = "";
+
+      if (mode === "atlas") {
+        const isSel = it.name === activeHub;
+        const isPartner = it.name === partnerHub;
+        if (!it.matchesFilter && !isSel && !isPartner) alpha = 0.22;
+        if (isSel) rad = 11.5 + Math.sin(animPhase * Math.PI * 2) * 1.8;
+        if (isPartner) { rad = 10.5; tag = " ⇄ Аспект"; }
+      } else if (personalState) {
+        const sc = personalState.hubScores[it.name] || 0;
+        const isSt = it.name === personalState.stressHub;
+        const isBa = it.name === personalState.balanceHub;
+        if (sc === 0 && !isSt && !isBa) {
+          alpha = 0.16; rad = 5.0;
+        } else {
+          const norm = sc / personalState.maxHubScore;
+          rad = 7 + norm * 8.5;
+          if (isSt) { col = "#ef4444"; rad = 12 + Math.sin(animPhase * Math.PI * 2) * 2.2; tag = " ⚡СТРЕСС"; }
+          else if (isBa) { col = "#10b981"; rad = 11.5; tag = " 🌱РЕСУРС"; }
+        }
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Glow
+      const grad = ctx.createRadialGradient(sx, sy, 1, sx, sy, rad * 2.6);
+      grad.addColorStop(0, col);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core
+      ctx.fillStyle = col;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = rad > 10 ? 2.2 : 1.3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Label
+      const ids = it.rolesHere.map(r => r.role_id).join(",");
+      if (alpha > 0.45) {
+        ctx.font = (rad > 10 ? "bold 11.5px" : "600 10px") + " Segoe UI, sans-serif";
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`[${ids}] ${it.info.short.split(" (")[0]}${tag}`, sx + rad + 5, sy + 4);
+      }
+      ctx.restore();
+
+      hitTargets3D.push({ sx, sy, rad: Math.max(rad + 6, 14), name: it.name, roles: it.rolesHere });
+    }
+  }
+}
+
+// ----------------- 3 ОРТОГОНАЛЬНЫХ СРЕЗА MNI152 -----------------
+function drawSlice(canvasId, contourList, iu, iv, uRange, vRange) {
+  const canvas = document.getElementById(canvasId);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = 14;
+  const spanU = uRange[1] - uRange[0];
+  const spanV = vRange[1] - vRange[0];
+  const scale = Math.min((w - pad * 2) / spanU, (h - pad * 2) / spanV);
+  const mapU = u => w / 2 + (u - (uRange[0] + uRange[1]) / 2) * scale;
+  const mapV = v => h / 2 - (v - (vRange[0] + vRange[1]) / 2) * scale;
+
+  // Контур реального мозга MNI152
+  ctx.fillStyle = "rgba(96, 165, 250, 0.08)";
+  ctx.strokeStyle = "rgba(96, 165, 250, 0.7)";
+  ctx.lineWidth = 1.4;
+  for (const poly of contourList) {
+    ctx.beginPath();
+    poly.forEach((pt, idx) => {
+      const px = mapU(pt[0]), py = mapV(pt[1]);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  const { activeHub, activeLoop } = getActiveHubAndLoop();
+
+  // Перекрестье активной зоны
+  if (SUB_HUBS[activeHub]) {
+    const cm = SUB_HUBS[activeHub].mni;
+    const cx = mapU(cm[iu]), cy = mapV(cm[iv]);
+    ctx.strokeStyle = "rgba(255, 208, 123, 0.45)";
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, 4); ctx.lineTo(cx, h - 4);
+    ctx.moveTo(4, cy); ctx.lineTo(w - 4, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Точки подкорковых хабов
+  Object.entries(SUB_HUBS).forEach(([sname, sinfo]) => {
+    const px = mapU(sinfo.mni[iu]), py = mapV(sinfo.mni[iv]);
+    let col = CLUSTER_COLORS[sinfo.cluster];
+    let rad = 4.2;
+    let alpha = 0.85;
+
+    if (mode === "atlas") {
+      if (sname === activeHub) { rad = 6.8; alpha = 1.0; }
+      else if (clusterFilter !== 0 && sinfo.cluster !== clusterFilter) { alpha = 0.2; }
+    } else if (personalState) {
+      const sc = personalState.hubScores[sname] || 0;
+      if (sname === personalState.stressHub) { col = "#ef4444"; rad = 7.2; alpha = 1.0; }
+      else if (sname === personalState.balanceHub) { col = "#10b981"; rad = 6.8; alpha = 1.0; }
+      else if (sc > 0) { rad = 4.5 + (sc / personalState.maxHubScore) * 3.5; alpha = 0.95; }
+      else { alpha = 0.15; rad = 3.0; }
+    }
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = rad > 6 ? 1.5 : 0.8;
+    ctx.beginPath();
+    ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Корковая цель
+  if (CORT_LOOPS[activeLoop] && mode === "atlas") {
+    const cm = CORT_LOOPS[activeLoop].mni;
+    const px = mapU(cm[iu]), py = mapV(cm[iv]);
+    ctx.fillStyle = "#5eead4";
+    ctx.beginPath();
+    ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawAllSlices() {
+  const c = GEOM.contours;
+  drawSlice("sliceSag", c.sagittal_yz, 1, 2, [-110, 88], [-74, 86]);
+  drawSlice("sliceCor", c.coronal_xz, 0, 2, [-88, 88], [-74, 86]);
+  drawSlice("sliceAxi", c.axial_xy, 0, 1, [-88, 88], [-110, 88]);
+}
+
+// ----------------- UI РЕНДЕРИНГ -----------------
+function renderClusterFilters() {
+  const el = document.getElementById("clusterFilters");
+  el.innerHTML = "";
+  for (let ci = 0; ci <= 5; ci++) {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (clusterFilter === ci ? " active" : "");
+    btn.textContent = CLUSTER_LABELS[ci];
+    if (ci > 0) btn.style.borderColor = clusterFilter === ci ? CLUSTER_COLORS[ci] : "";
+    btn.onclick = () => {
+      clusterFilter = ci;
+      renderClusterFilters();
+      renderRolesGrid();
+      drawAllSlices();
+    };
+    el.appendChild(btn);
+  }
+}
+
+function renderRolesGrid() {
+  const grid = document.getElementById("rolesGrid");
+  grid.innerHTML = "";
+  for (let i = 1; i <= 22; i++) {
+    const r = ROLES[String(i)];
+    if (clusterFilter !== 0 && r.brain.cluster_id !== clusterFilter) continue;
+    const col = CLUSTER_COLORS[r.brain.cluster_id];
+    const btn = document.createElement("button");
+    btn.className = "role-btn" + (selectedRoleId === i ? " selected" : "");
+    btn.style.borderColor = selectedRoleId === i ? col : "";
+    const ridStr = i === 22 ? "22 (0)" : String(i).padStart(2, "0");
+    btn.innerHTML = `<span class="rid" style="color:${col}">${ridStr}. ${r.role_name}</span>
+      <span class="rsub">${r.hormones.primary_activator.name.split(" (")[0]}</span>`;
+    btn.onclick = () => selectRole(i);
+    grid.appendChild(btn);
+  }
+}
+
+function selectRole(rid) {
+  selectedRoleId = rid;
+  mode = "atlas";
+  updateModeTabs();
+  renderRolesGrid();
+  renderRightPanel();
+  drawAllSlices();
+  const r = ROLES[String(rid)];
+  const m = SUB_HUBS[r.brain.subcortical_primary.name]?.mni || [0, 0, 0];
+  document.getElementById("coordPill").textContent =
+    `Роль ${rid}. ${r.role_name} · ${r.brain.subcortical_primary.name} · MNI (${m[0]}, ${m[1]}, ${m[2]} мм)`;
+}
+
+function renderRightPanel() {
+  const panel = document.getElementById("rightPanel");
+  if (mode === "personal") {
+    renderPersonalPanel(panel);
+    return;
+  }
+  const r = ROLES[String(selectedRoleId)];
+  const br = r.brain;
+  const hm = r.hormones;
+  const lb = br.luria_blocks;
+  const asp = r.aspect_counterbalance;
+  const ins = r.interpreter_insights;
+  const mni = SUB_HUBS[br.subcortical_primary.name]?.mni || [0, 0, 0];
+  const col = CLUSTER_COLORS[br.cluster_id];
+
+  const actHtml = r.practices.activate_when_low.map(p => `
+    <div class="pr-card">
+      <div class="pr-name">▲ ${p.name}</div>
+      <div class="pr-meta">⏱ ${p.duration} · 🎯 ${p.target_hormone}</div>
+      <div>${p.how}</div>
+    </div>`).join("");
+  const calmHtml = r.practices.calm_when_overloaded.map(p => `
+    <div class="pr-card calm">
+      <div class="pr-name">▼ ${p.name}</div>
+      <div class="pr-meta">⏱ ${p.duration} · 🎯 ${p.target_hormone}</div>
+      <div>${p.how}</div>
+    </div>`).join("");
+
+  panel.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+      <div>
+        <div style="font-size:11px; color:${col}; font-weight:800; text-transform:uppercase;">
+          Кластер ${br.cluster_id} · ${r.category} · ${r.age_stage}
+        </div>
+        <h2 style="margin:4px 0 2px; font-size:20px; color:#fff;">
+          Роль ${r.role_id === 22 ? "22 (0)" : r.role_id}. ${r.role_name} <span style="color:var(--muted); font-size:15px;">(${r.zone_name})</span>
+        </h2>
+        <div style="font-size:12.5px; color:var(--gold);">Задача: ${r.functional_task}</div>
+      </div>
+    </div>
+
+    <div class="sec-title">🧠 Подкорково-корковый контур (MNI152)</div>
+    <div class="kv-box">
+      <div><b>Главный подкорковый хаб:</b> ${br.subcortical_primary.name} <span style="color:var(--cyan);">(r = ${br.subcortical_primary.r})</span></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:5px;">Координаты MNI152: x = ${mni[0]} мм, y = ${mni[1]} мм, z = ${mni[2]} мм</div>
+      <div><b>Вторичная подкорка:</b> ${br.subcortical_secondary.name} (r = ${br.subcortical_secondary.r})</div>
+      <div style="margin-top:4px;"><b>Корковая петля Бродмана:</b> ${br.cortical_brodmann_loop.name}</div>
+      <div style="font-size:11.5px; color:#93c5fd;">Поля: ${br.cortical_brodmann_loop.brodmann_areas.join(", ")}</div>
+    </div>
+
+    <div class="sec-title">📊 Баланс 3 блоков А.Р. Лурии</div>
+    <div class="kv-box">
+      <div class="bar-row"><span class="bar-lbl">I Энергетический</span><div class="bar-track"><div class="bar-fill" style="width:${lb.block_1_energy_pct}%; background:#F59E0B;"></div></div><span class="bar-val">${lb.block_1_energy_pct}%</span></div>
+      <div class="bar-row"><span class="bar-lbl">II Информационный</span><div class="bar-track"><div class="bar-fill" style="width:${lb.block_2_info_pct}%; background:#38BDF8;"></div></div><span class="bar-val">${lb.block_2_info_pct}%</span></div>
+      <div class="bar-row"><span class="bar-lbl">III Регуляторный</span><div class="bar-track"><div class="bar-fill" style="width:${lb.block_3_control_pct}%; background:#A78BFA;"></div></div><span class="bar-val">${lb.block_3_control_pct}%</span></div>
+    </div>
+
+    <div class="sec-title">🧪 Гормональный профиль роли</div>
+    <div class="kv-box">
+      <div><b style="color:#4ade80;">+ Главный активатор:</b> ${hm.primary_activator.name} (r = ${hm.primary_activator.pearson_r})</div>
+      <div><b>+ Поддержка:</b> ${hm.secondary_activator.name} (r = ${hm.secondary_activator.pearson_r}), ${hm.tertiary_activator.name}</div>
+      <div style="margin-top:4px;"><b style="color:#fb7185;">− Биохимический антагонист:</b> ${hm.biochemical_antagonist.name} (r = ${hm.biochemical_antagonist.pearson_r})</div>
+    </div>
+
+    <div class="sec-title">⚖️ Аспект-противовес и ресурс / стресс</div>
+    <div class="kv-box">
+      <div><b>Ресурс:</b> ${ins.resource_state}</div>
+      <div style="margin-top:5px;"><b>Механизм стресса:</b> ${ins.stress_mechanism}</div>
+      <div style="margin-top:5px; color:var(--gold);"><b>Ключ балансировки:</b> ${ins.balancing_key}</div>
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn sm ${showAspectPartner ? "active" : ""}" onclick="toggleAspectPartner()">
+          ⇄ ${showAspectPartner ? "Скрыть" : "Показать на мозге"} аспект ${asp.pair} (${asp.partner_role_id}. ${asp.partner_role_name})
+        </button>
+        <button class="btn sm" onclick="selectRole(${asp.partner_role_id})">Перейти к роли ${asp.partner_role_id}</button>
+      </div>
+    </div>
+
+    <div class="sec-title">🌿 Практики саморегуляции (активация и торможение)</div>
+    ${actHtml}
+    ${calmHtml}
+  `;
+}
+
+function renderPersonalPanel(panel) {
+  const defDate = personalState ? personalState.birthDate : "29.03.1988";
+  const defName = personalState ? personalState.name : "Олег";
+  const defGender = personalState ? personalState.gender : "М";
+
+  let resultHtml = "";
+  if (personalState) {
+    const p = personalState;
+    const stCalm = p.stressRole.practices.calm_when_overloaded.map(x => `
+      <div class="pr-card calm"><div class="pr-name">▼ ${x.name} (${x.duration})</div><div class="pr-meta">🎯 ${x.target_hormone}</div><div>${x.how}</div></div>`).join("");
+    const baAct = p.balanceRole.practices.activate_when_low.map(x => `
+      <div class="pr-card"><div class="pr-name">▲ ${x.name} (${x.duration})</div><div class="pr-meta">🎯 ${x.target_hormone}</div><div>${x.how}</div></div>`).join("");
+
+    resultHtml = `
+      <div class="sec-title">🧬 Профиль мозга: ${p.name} (${p.birthDate}, ${p.gender})</div>
+      <div class="kv-box">
+        <div><b>Ведущие гормоны матрицы:</b> <span style="color:var(--gold);">${p.topHormones.slice(0,3).join(", ")}</span></div>
+        <div class="pos-chip-list">
+          <span class="pos-chip" onclick="selectRole(${p.motiveRole.role_id})">🎯 Мотив: <b>${p.motiveRole.role_id}. ${p.motiveRole.role_name}</b></span>
+          <span class="pos-chip" onclick="selectRole(${p.actionRole.role_id})">🛠 Действие: <b>${p.actionRole.role_id}. ${p.actionRole.role_name}</b></span>
+          <span class="pos-chip stress" onclick="selectRole(${p.stressRole.role_id})">⚡ Стресс X: <b>${p.stressRole.role_id}. ${p.stressRole.role_name}</b></span>
+          <span class="pos-chip resource" onclick="selectRole(${p.balanceRole.role_id})">🌱 Антистресс Y: <b>${p.balanceRole.role_id}. ${p.balanceRole.role_name}</b></span>
+          <span class="pos-chip" onclick="selectRole(${p.fearRole.role_id})">💭 Страхи (12): <b>${p.fearRole.role_id}. ${p.fearRole.role_name}</b></span>
+          <span class="pos-chip" onclick="selectRole(${p.exitRole.role_id})">🚪 Выход (13): <b>${p.exitRole.role_id}. ${p.exitRole.role_name}</b></span>
+        </div>
+      </div>
+
+      <div class="sec-title">📊 Баланс 3 блоков А.Р. Лурии (поз. 4, 9, 10, 13)</div>
+      <div class="kv-box">
+        <div class="bar-row"><span class="bar-lbl">I Энергетический</span><div class="bar-track"><div class="bar-fill" style="width:${p.luria.b1}%; background:#F59E0B;"></div></div><span class="bar-val">${p.luria.b1}%</span></div>
+        <div class="bar-row"><span class="bar-lbl">II Информационный</span><div class="bar-track"><div class="bar-fill" style="width:${p.luria.b2}%; background:#38BDF8;"></div></div><span class="bar-val">${p.luria.b2}%</span></div>
+        <div class="bar-row"><span class="bar-lbl">III Регуляторный</span><div class="bar-track"><div class="bar-fill" style="width:${p.luria.b3}%; background:#A78BFA;"></div></div><span class="bar-val">${p.luria.b3}%</span></div>
+        ${p.luria.bodyFirst ? `<div class="flag-box">⚠️ <b>Флаг I ФБМ (&gt;60%, А.В. Семенович):</b> начинайте гармонизацию с тела, дыхания и режима сна.</div>` : ""}
+        ${p.hpaOverload
+          ? `<div class="flag-box">⚠️ <b>Флаг стресс-нагрузки (${p.antagCount} антагонистов ≥ 5):</b> обязательна ежедневная вечерняя разгрузка Кластера 5 (ГАМК, мелатонин, окситоцин).</div>`
+          : `<div class="flag-box ok">✅ Антагонистов в матрице: ${p.antagCount} — перегруза симпато-адреналовой оси по числу антагонистов нет.</div>`}
+      </div>
+
+      <div class="sec-title">🧘 Персональные практики (Стресс X → Ресурс Y)</div>
+      ${stCalm}
+      ${baAct}
+    `;
+  }
+
+  panel.innerHTML = `
+    <h2 style="margin:0 0 6px; font-size:18px; color:var(--gold);">✨ Персональная 3D-нейрокарта матрицы</h2>
+    <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted);">
+      Введите дату рождения, чтобы увидеть тепловую карту активности зон мозга (красный пульс — зона стресса X, изумрудный — антистресс Y).
+    </p>
+    <div class="matrix-form">
+      <input id="inpDate" class="inp" value="${defDate}" placeholder="ДД.ММ.ГГГГ" />
+      <input id="inpName" class="inp" value="${defName}" placeholder="Имя" />
+      <select id="inpGender" class="inp">
+        <option value="М" ${defGender === "М" ? "selected" : ""}>М</option>
+        <option value="Ж" ${defGender === "Ж" ? "selected" : ""}>Ж</option>
+      </select>
+      <button class="btn active" onclick="runPersonalCalc()">Построить</button>
+    </div>
+    ${resultHtml}
+  `;
+}
+
+function runPersonalCalc() {
+  const d = document.getElementById("inpDate").value;
+  const n = document.getElementById("inpName").value;
+  const g = document.getElementById("inpGender").value;
+  const res = calculateIDP(d, n, g);
+  if (!res) {
+    alert("Введите корректную дату в формате ДД.ММ.ГГГГ (например: 29.03.1988)");
+    return;
+  }
+  personalState = res;
+  mode = "personal";
+  updateModeTabs();
+  renderRightPanel();
+  drawAllSlices();
+  document.getElementById("coordPill").textContent =
+    `Персональная карта: ${res.name} (${res.birthDate}, ${res.gender}) · Стресс X: ${res.stressRole.role_name} · Ресурс Y: ${res.balanceRole.role_name}`;
+}
+
+function toggleAspectPartner() {
+  showAspectPartner = !showAspectPartner;
+  renderRightPanel();
+  drawAllSlices();
+}
+
+function updateModeTabs() {
+  document.getElementById("tabAtlas").classList.toggle("active", mode === "atlas");
+  document.getElementById("tabPersonal").classList.toggle("active", mode === "personal");
+  document.getElementById("atlasControls").style.display = mode === "atlas" ? "block" : "none";
+  document.getElementById("legendModePill").textContent =
+    mode === "atlas" ? "5 нейроэндокринных кластеров" : "Тепловая карта · Красный: Стресс X · Зелёный: Ресурс Y";
+}
+
+function setMode(m) {
+  mode = m;
+  if (m === "personal" && !personalState) {
+    personalState = calculateIDP("29.03.1988", "Олег", "М");
+  }
+  updateModeTabs();
+  renderRightPanel();
+  drawAllSlices();
+}
+
+function setCam(y, x) {
+  autoSpin = false;
+  rotY = y; rotX = x;
+  document.getElementById("spinBtn").classList.remove("active");
+}
+function toggleSpin() {
+  autoSpin = !autoSpin;
+  document.getElementById("spinBtn").classList.toggle("active", autoSpin);
+}
+
+// Интерактив мыши / тача на 3D-холсте
+const wrap = document.getElementById("canvasWrap");
+wrap.addEventListener("pointerdown", e => {
+  isDragging = true;
+  autoSpin = false;
+  document.getElementById("spinBtn").classList.remove("active");
+  lastMouse = { x: e.clientX, y: e.clientY };
+  wrap.dataset.downX = e.clientX;
+  wrap.dataset.downY = e.clientY;
+});
+window.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastMouse.x;
+  const dy = e.clientY - lastMouse.y;
+  rotY += dx * 0.008;
+  rotX = Math.max(-1.45, Math.min(1.45, rotX + dy * 0.008));
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener("pointerup", e => {
+  if (!isDragging) return;
+  isDragging = false;
+  const dist = Math.hypot(e.clientX - Number(wrap.dataset.downX || 0), e.clientY - Number(wrap.dataset.downY || 0));
+  if (dist < 6) {
+    // Клик по ядру в 3D
+    const rect = wrap.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    let best = null, bestD = 999;
+    for (const t of hitTargets3D) {
+      const d = Math.hypot(cx - t.sx, cy - t.sy);
+      if (d <= t.rad && d < bestD) { best = t; bestD = d; }
+    }
+    if (best && best.roles && best.roles.length > 0) {
+      // Переключаем по кругу роли внутри кликнутого хаба
+      const idx = best.roles.findIndex(r => r.role_id === selectedRoleId);
+      const next = best.roles[(idx + 1) % best.roles.length];
+      selectRole(next.role_id);
+    }
+  }
+});
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom = Math.max(0.65, Math.min(1.85, zoom - e.deltaY * 0.0008));
+}, { passive: false });
+
+function animate() {
+  animPhase = (animPhase + 0.009) % 1.0;
+  if (autoSpin) rotY += 0.0035;
+  draw3DBrain();
+  requestAnimationFrame(animate);
+}
+
+// Старт + поддержка URL-параметров (?date=29.03.1988&name=Олег&gender=М)
+(function init() {
+  document.getElementById("spinBtn").classList.add("active");
+  renderClusterFilters();
+  renderRolesGrid();
+  const qp = new URLSearchParams(window.location.search);
+  const qDate = qp.get("date");
+  if (qDate) {
+    const res = calculateIDP(qDate, qp.get("name") || "Клиент", qp.get("gender") || "М");
+    if (res) {
+      personalState = res;
+      mode = "personal";
+      updateModeTabs();
+      renderRightPanel();
+      drawAllSlices();
+      document.getElementById("coordPill").textContent =
+        `Персональная карта: ${res.name} (${res.birthDate}, ${res.gender}) · Стресс X: ${res.stressRole.role_name} · Ресурс Y: ${res.balanceRole.role_name}`;
+    } else {
+      selectRole(1);
+    }
+  } else {
+    selectRole(1);
+  }
+  window.addEventListener("resize", drawAllSlices);
+  animate();
+})();
+</script>
+</body>
+</html>
