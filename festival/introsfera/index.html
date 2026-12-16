@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Интросфера · Интерактивная 3D-карта чакр и контуров — Территория Себя</title>
+<style>
+  :root {
+    --bg: #060b1a;
+    --panel: #0d1630;
+    --panel2: #121f42;
+    --border: rgba(148, 163, 184, 0.22);
+    --gold: #ffd07b;
+    --cyan: #5eead4;
+    --purple: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --ok: #10b981;
+    /* Официальная палитра чакр из Брендбука Интросферы */
+    --c-sahasrara: #8D61F5;
+    --c-ajna: #366BF0;
+    --c-vishuddha: #91B8E4;
+    --c-anahata: #9BE491;
+    --c-manipura: #F4E350;
+    --c-svadhisthana: #F7BF33;
+    --c-muladhara: #F04141;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #121e46 0%, #060b1a 58%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 20px;
+    background: rgba(13, 22, 48, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand h1 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: 0.3px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn.active { background: linear-gradient(135deg, #4f46e5, #0e7490); border-color: transparent; color: #fff; }
+  .btn.gold { background: rgba(255, 208, 123, 0.14); border-color: rgba(255, 208, 123, 0.5); color: var(--gold); }
+  .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+  .btn.danger.active { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: transparent; color: #fff; }
+  .btn.ok { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+  .btn.ok.active { background: linear-gradient(135deg, #059669, #0e7490); border-color: transparent; color: #fff; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 14px;
+    padding: 14px 18px 24px;
+    max-width: 1580px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(13, 22, 48, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 490px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 48%, #152552 0%, #070d1f 74%);
+    border: 1px solid rgba(141, 97, 245, 0.28);
+    cursor: grab;
+    touch-action: none;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  #field3d { width: 100%; height: 100%; display: block; }
+
+  .overlay-top, .overlay-bottom {
+    position: absolute; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
+  }
+  .overlay-top { top: 10px; }
+  .overlay-bottom { bottom: 10px; }
+  .overlay-top > *, .overlay-bottom > * { pointer-events: auto; }
+
+  .pill {
+    background: rgba(6, 11, 26, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    color: var(--cyan);
+    backdrop-filter: blur(6px);
+  }
+
+  .state-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; padding: 10px 12px;
+    background: #081024; border: 1px solid var(--border); border-radius: 12px;
+  }
+  .state-bar-label { font-size: 11.5px; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .state-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .slices-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 760px) {
+    .slices-grid { grid-template-columns: 1fr; }
+    .canvas-wrap { height: 390px; }
+  }
+  .slice-box {
+    background: #081024;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px;
+    text-align: center;
+  }
+  .slice-title { font-size: 11px; color: var(--cyan); font-weight: 700; margin-bottom: 5px; letter-spacing: 0.3px; }
+  .slice-canvas { width: 100%; height: 155px; display: block; cursor: pointer; }
+
+  .slider-wrap { padding: 8px 6px 2px; text-align: left; }
+  .slider-wrap input[type="range"] { width: 100%; accent-color: #9BE491; cursor: pointer; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .filters-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    font-size: 11.5px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: #0a1228; color: var(--muted);
+    transition: all .15s;
+  }
+  .chip.active { color: #fff; border-color: var(--gold); background: rgba(255, 208, 123, 0.16); }
+
+  .chakras-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .chakra-btn {
+    text-align: left; padding: 8px 9px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0a1228; color: var(--text);
+    cursor: pointer; font-size: 11.5px; line-height: 1.3; transition: all .15s;
+    position: relative; overflow: hidden;
+  }
+  .chakra-btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .chakra-btn.selected { background: #172752; border-width: 1.5px; box-shadow: 0 0 14px rgba(141, 97, 245, 0.28); }
+  .chakra-btn .cid { font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .chakra-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .chakra-btn .csub { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .detail-scroll { max-height: 820px; overflow-y: auto; padding-right: 4px; }
+  .detail-scroll::-webkit-scrollbar { width: 6px; }
+  .detail-scroll::-webkit-scrollbar-thumb { background: #2d4375; border-radius: 6px; }
+
+  .sec-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); margin: 14px 0 6px; font-weight: 800; }
+  .kv-box {
+    background: #091126; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.8px; line-height: 1.5;
+  }
+  .pair-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(141, 97, 245, 0.11); border: 1px solid rgba(141, 97, 245, 0.35);
+    border-radius: 10px; padding: 9px 12px; margin-top: 8px; font-size: 12.5px;
+  }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .bar-lbl { width: 140px; color: var(--muted); flex-shrink: 0; }
+  .bar-track { flex: 1; height: 9px; background: #162244; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-val { width: 46px; text-align: right; font-weight: 700; font-size: 11.5px; }
+
+  .pr-card {
+    background: #091229; border-left: 3px solid var(--ok); border-radius: 8px;
+    padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.45;
+  }
+  .pr-card.warn { border-left-color: #f59e0b; }
+  .pr-card.danger { border-left-color: #ef4444; }
+  .pr-card.info { border-left-color: var(--purple); }
+  .pr-card .pr-name { font-weight: 700; color: #fff; }
+  .pr-card .pr-meta { font-size: 11px; color: var(--cyan); margin: 2px 0 4px; }
+
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .cmp-table th, .cmp-table td {
+    border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top; line-height: 1.38;
+  }
+  .cmp-table th { background: #101d3f; color: var(--gold); font-weight: 700; }
+  .cmp-table td.hl { background: rgba(155, 228, 145, 0.08); color: #e2fbe0; font-weight: 500; }
+
+  /* Breathing Pacer Widget */
+  .breath-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: radial-gradient(circle at 50% 40%, #152552 0%, #081024 80%);
+    border: 1px solid rgba(94, 234, 212, 0.25);
+    border-radius: 14px; padding: 16px; margin-top: 8px; text-align: center;
+  }
+  .breath-orb {
+    width: 118px; height: 118px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(155, 228, 145, 0.45), rgba(54, 107, 240, 0.2));
+    border: 2px solid var(--c-anahata);
+    box-shadow: 0 0 28px rgba(155, 228, 145, 0.35);
+    transition: transform 0.25s linear, box-shadow 0.3s ease;
+  }
+  .breath-phase { font-size: 14px; font-weight: 800; color: #fff; }
+  .breath-sec { font-size: 11.5px; color: var(--gold); margin-top: 2px; }
+
+  footer {
+    text-align: center; padding: 10px 18px 24px; font-size: 11.5px; color: var(--muted);
+    max-width: 1200px; margin: 0 auto; line-height: 1.5;
+  }
+
+  /* AUTH GATE OVERLAY */
+  #authGate {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at 25% 15%, #162454 0%, #050a18 65%);
+  }
+  .auth-card {
+    width: 100%; max-width: 450px;
+    background: rgba(13, 22, 48, 0.96);
+    border: 1px solid rgba(141, 97, 245, 0.35);
+    border-radius: 20px; padding: 28px 24px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    text-align: center;
+  }
+  .auth-icon { font-size: 40px; margin-bottom: 10px; }
+  .auth-card h2 { margin: 0 0 8px; font-size: 20px; color: var(--gold); }
+  .auth-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .auth-form input {
+    width: 100%; background: #070f26; color: #f8fafc;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; font-size: 14px; outline: none;
+  }
+  .auth-form input:focus { border-color: var(--cyan); }
+  .auth-err {
+    display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fecaca; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; margin-bottom: 10px;
+  }
+  .auth-user-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(141, 97, 245, 0.16); border: 1px solid rgba(141, 97, 245, 0.4);
+    color: #ddd6fe; border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+  }
+  .access-marker-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255, 208, 123, 0.1); border: 1px solid rgba(255, 208, 123, 0.35);
+    color: var(--gold); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+  }
+  .spinner {
+    width: 36px; height: 36px; margin: 12px auto 14px;
+    border: 3px solid rgba(141, 97, 245, 0.25); border-top-color: var(--cyan);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="/js/activity_tracker.js" defer></script>
+</head>
+<body>
+
+<!-- AUTH GATE (territory.website/introsfera/ — сейчас только авторизованные администраторы) -->
+<div id="authGate" style="display:flex;">
+  <div class="auth-card">
+    <div id="authChecking">
+      <div class="spinner"></div>
+      <h2>Проверка уровня доступа</h2>
+      <p>Проверяем авторизацию на платформе «Территория Себя» и права администратора для раздела <b>«Интросфера»</b>...</p>
+    </div>
+
+    <div id="authLogin" style="display:none;">
+      <div class="auth-icon">🌀</div>
+      <h2>Закрытый раздел · Интросфера</h2>
+      <p>Интерактивная визуализация контурно-чакровой модели «Интросфера» сейчас открыта <b>только для авторизованных администраторов</b> (маркер доступа: <code>hasIntrosferaAccess</code> · уровень <code>admin_only</code>).</p>
+      <div id="authErrBox" class="auth-err"></div>
+      <form class="auth-form" onsubmit="handleEmailLogin(event)">
+        <input type="email" id="authEmail" placeholder="Email администратора" required autocomplete="email" />
+        <input type="password" id="authPass" placeholder="Пароль" required autocomplete="current-password" />
+        <button type="submit" class="btn active" id="authSubmitBtn" style="width:100%; padding:11px;">Войти по Email и паролю</button>
+      </form>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+        <button class="btn" onclick="handleGoogleLogin()" style="width:100%; padding:10px;">Войти через Google</button>
+        <a class="btn gold" href="/" style="text-decoration:none; display:block; padding:10px;">Войти через Telegram на платформе →</a>
+      </div>
+    </div>
+
+    <div id="authDenied" style="display:none;">
+      <div class="auth-icon">⛔</div>
+      <h2>Доступ ограничен</h2>
+      <p id="authDeniedText">Раздел «Интросфера» находится в закрытом режиме и сейчас доступен только авторизованным администраторам.</p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="handleSignOut()" style="width:100%; padding:10px;">Сменить аккаунт</button>
+        <a class="btn gold" href="/" style="text-decoration:none; display:block; padding:10px;">← Вернуться на territory.website</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION SHELL -->
+<div id="appShell" style="display:none;">
+<header>
+  <div class="brand">
+    <h1>🌀 Интросфера · 3D-Модель чакр и энергоинформационных контуров (N–0–Ni)</h1>
+    <p>Интерактивная карта 7 чакр, 3 контуров вокруг сердца (0), принципа 50/50 и 5 навыков внутреннего менеджмента · Система А. П. Спирина</p>
+  </div>
+  <div class="mode-tabs">
+    <span id="userAccessBadge" class="auth-user-badge" style="display:none;"></span>
+    <span id="accessLevelBadge" class="access-marker-pill" title="Текущая политика доступа к разделу">🔒 admin_only</span>
+    <button id="tabChakras" class="btn active" onclick="setMode('chakras')">🌀 Контуры и чакры</button>
+    <button id="tabFlows" class="btn" onclick="setMode('flows')">⚖️ Принцип 50/50</button>
+    <button id="tabSkills" class="btn" onclick="setMode('skills')">🌬 5 навыков</button>
+    <button id="tabCompare" class="btn" onclick="setMode('compare')">🔍 Отличия</button>
+    <a class="btn gold" href="/" style="text-decoration:none;">← На платформу</a>
+    <button id="signOutHeaderBtn" class="btn sm" style="display:none;" onclick="handleSignOut()">Выйти</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ЛЕВАЯ КОЛОНКА: 3D-ПОЛЕ ИНТРОСФЕРЫ + СИМУЛЯТОР СОСТОЯНИЙ + 3 МИНИ-ПАНЕЛИ + СЕТКА 7 ЧАКР -->
+  <section class="card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="field3d"></canvas>
+      <div class="overlay-top">
+        <span class="pill" id="coordPill">Вращайте 3D-поле мышкой или пальцем · кликните на чакру или контур</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn sm" onclick="setCam(-0.35, 0.16)">3D</button>
+          <button class="btn sm" onclick="setCam(0.0, 0.0)">Спереди</button>
+          <button class="btn sm" onclick="setCam(1.57, 0.0)">Сбоку</button>
+          <button class="btn sm" onclick="setCam(0.0, 1.38)">Сверху</button>
+          <button class="btn sm" id="spinBtn" onclick="toggleSpin()">⟳ Авто</button>
+        </div>
+      </div>
+      <div class="overlay-bottom">
+        <span class="pill" style="color:#ffd07b;">▲ Восходящий (Энергия · Я)   ▼ Нисходящий (Информация · Мы)   ● Центр 0 (Сердце)</span>
+        <span class="pill" id="statePill" style="color:#9BE491;">Режим: Резонанс 50/50</span>
+      </div>
+    </div>
+
+    <!-- СИМУЛЯТОР РЕЖИМА СИСТЕМЫ -->
+    <div class="state-bar">
+      <span class="state-bar-label">Режим системы в реальном времени:</span>
+      <div class="state-btns">
+        <button id="stBalance" class="btn sm ok active" onclick="setSystemState('balance')">⚡ Резонанс 50/50</button>
+        <button id="stStress" class="btn sm danger" onclick="setSystemState('stress')">🧠 Дисфункция неокортекса</button>
+        <button id="stInward" class="btn sm" onclick="setSystemState('inward')">🧘 Только «коврик» (вовнутрь)</button>
+      </div>
+    </div>
+
+    <!-- 3 СИНХРОНИЗИРОВАННЫХ МИНИ-ДИАГРАММЫ -->
+    <div class="slices-grid">
+      <div class="slice-box">
+        <div class="slice-title">КОНТУРНАЯ СХЕМА N–0–Ni</div>
+        <canvas id="diagContours" class="slice-canvas"></canvas>
+      </div>
+      <div class="slice-box">
+        <div class="slice-title">КОГЕРЕНТНОСТЬ СЕРДЦА (ВСР)</div>
+        <canvas id="diagHRV" class="slice-canvas"></canvas>
+      </div>
+      <div class="slice-box">
+        <div class="slice-title">БАЛАНС ВНИМАНИЯ (50/50)</div>
+        <canvas id="diagBalance" class="slice-canvas" style="height:112px;"></canvas>
+        <div class="slider-wrap">
+          <input type="range" id="attentionSlider" min="0" max="100" value="50" oninput="onAttentionSlide(this.value)" />
+          <div class="slider-labels">
+            <span>Внутрь: <b id="lblIn">50%</b></span>
+            <span>Вовне: <b id="lblOut">50%</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ФИЛЬТРЫ КОНТУРОВ И СЕТКА 7 ЧАКР -->
+    <div id="chakraControls" style="margin-top:12px;">
+      <div class="filters-row" id="contourFilters"></div>
+      <div class="chakras-grid" id="chakrasGrid"></div>
+    </div>
+  </section>
+
+  <!-- ПРАВАЯ КОЛОНКА: ПОДРОБНЫЙ РАЗБОР ВЫБРАННОГО РЕЖИМА / ЧАКРЫ -->
+  <aside class="card detail-scroll" id="rightPanel"></aside>
+</main>
+
+<footer>
+  Концепция «Интросфера» (А. П. Спирин, студия «Сфера» · монография С. М. Неаполитанского «СИЛА», 2025 · Теоретическая основа 2.0, 2026).
+  Модель объединяет йогическую карту 7 чакр с нейрофизиологией, эндокринологией и телесной саморегуляцией. Практики носят немедикаментозный характер и не заменяют консультацию врача.
+</footer>
+</div>
+
+<script>
+// ============================================================================
+// 1. КОНФИГУРАЦИЯ УРОВНЕЙ ДОСТУПА И МАРКЕРОВ (ACCESS CONTROL)
+// ============================================================================
+// Сейчас включён режим "admin_only" — доступ только авторизованным администраторам.
+// Маркеры уже прописаны в структуре проверки: когда потребуется открыть доступ
+// отдельным специалистам/участникам, достаточно сменить mode на "marker_or_admin"
+// или "tier_or_admin" (и выставлять hasIntrosferaAccess: true в Firestore users/{uid}).
+const ACCESS_POLICY = {
+  mode: "admin_only",                     // "admin_only" | "marker_or_admin" | "tier_or_admin" | "public"
+  requiredMarkerField: "hasIntrosferaAccess",
+  requiredAccessTag: "introsfera",
+  minPgmdLevel: 50,
+  adminPgmdThreshold: 100,
+  requireAuth: true
+};
+
+// ============================================================================
+// 2. БАЗА ЗНАНИЙ «ИНТРОСФЕРА» (7 ЧАКР · 3 КОНТУРА N–0–Ni · 5 НАВЫКОВ · СРАВНЕНИЕ)
+// ============================================================================
+const CONTOURS = {
+  0: {
+    id: 0,
+    formula: "0",
+    name: "Нулевой центр · Сердце",
+    shortName: "0 · Сердце",
+    color: "#9BE491",
+    intellect: "Центр метарегуляции (Наблюдатель)",
+    phase: "Перинатальная фаза (рождение, 18–21 день эмбриогенеза)",
+    marker: "Центрированность, сердечная когерентность (ВСР), тихое присутствие",
+    summary: "Организующий и несущий центр всей биологической системы. Все импульсы нижних центров (1–2–3) и управляющие сигналы верхних (1i–2i–3i) согласуются через нулевую точку сердца."
+  },
+  1: {
+    id: 1,
+    formula: "1–0–1i",
+    name: "1-й контур · Жизненная сила",
+    shortName: "1–0–1i · Жизненная сила",
+    color: "#F04141",
+    pairColor: "#8D61F5",
+    intellect: "Экзистенциальный интеллект",
+    phase: "Фаза 1: до 7 лет (формирование витального фундамента)",
+    marker: "Безусловная радость существования — тихое устойчивое «да» жизни без внешних причин",
+    summary: "Витально-гомеостатический фундамент. Питание всех остальных контуров идёт через первый: если 1-й контур истощён, 2-й и 3-й работают на стрессе и перегреве."
+  },
+  2: {
+    id: 2,
+    formula: "2–0–2i",
+    name: "2-й контур · Связь и эмпатия",
+    shortName: "2–0–2i · Связь и эмпатия",
+    color: "#F7BF33",
+    pairColor: "#366BF0",
+    intellect: "Эмоциональный интеллект",
+    phase: "Фаза 2: до 14 лет (неформальные отношения и привязанность)",
+    marker: "Эмпатия, доверие, способность к близости без слияния и потери границ",
+    summary: "Контур неформальных отношений, чувственности, творчества и интуитивного считывания другого человека. Полноценно раскрывается при наполненном 1-м контуре."
+  },
+  3: {
+    id: 3,
+    formula: "3–0–3i",
+    name: "3-й контур · Реализация и социум",
+    shortName: "3–0–3i · Реализация",
+    color: "#F4E350",
+    pairColor: "#91B8E4",
+    intellect: "Социальный и рациональный интеллект",
+    phase: "Фаза 3: до 28 лет (формальные роли, статус, карьера)",
+    marker: "Удовольствие от действия, групповая синергия («мы-возможности»), лидерство через состояние",
+    summary: "Контур формальных ролей, бизнеса, воли, речи и социальной реализации. Без подпитки от 1-го и 2-го контуров превращается в выгорание и ролевую ригидность."
+  }
+};
+
+const CHAKRAS = [
+  {
+    id: "sahasrara",
+    code: "1i",
+    contourId: 1,
+    pairId: "muladhara",
+    pole: "Информационно-управляющий полюс (Нисходящий поток)",
+    name: "Сахасрара",
+    subtitle: "Целостность, адаптивность, биохимия смысла",
+    color: "#8D61F5",
+    y3d: 1.38,
+    element: "Пространство / Чистое сознание",
+    instinct: "Смысл и целостность биоструктуры",
+    glands: "Эпифиз, кора, тимус (ось смысла и иммунитета)",
+    hormones: [
+      { name: "Эндорфины (биохимия смысла)", level: 92, color: "#8D61F5" },
+      { name: "Серотонин / Мелатонин (ритм)", level: 76, color: "#a78bfa" },
+      { name: "ГАМК (торможение шума DMN)", level: 70, color: "#5eead4" }
+    ],
+    physiology: "Выработка эндорфинов в состоянии внутренней открытости и глубинного «да»; стимуляция вилочковой железы (тимуса) и иммунного ответа через состояние признательности.",
+    balance: "Ощущение целостности и «включённости в поток жизни», тихая безусловная радость, ясность без навязчивого обдумывания.",
+    imbalance: "Жизнь исключительно из «надо» (эндорфины молчат), потеря смысла, отрыв от телесной опоры, «духовный блуд» без реальных изменений в жизни.",
+    mixing: "Попытка уйти в абстрактные смыслы и «высокие материи» при нерешённом базовом стрессе в теле (1 — Муладхара).",
+    practices: [
+      { name: "Наблюдение спонтанного дыхания (30 сек)", meta: "Активация 1i + снижение DMN", text: "Не управляйте дыханием — просто отметьте его естественный ритм и позвольте телу быть таким, какое оно есть прямо сейчас." },
+      { name: "Проверка «Надо» vs «Глубинное Да»", meta: "Биохимия смысла · эндорфины", text: "Заметьте, как раскрывается грудная клетка при истинном согласии и сжимается при действии из долга — дыхание работает как компас." }
+    ]
+  },
+  {
+    id: "ajna",
+    code: "2i",
+    contourId: 2,
+    pairId: "svadhisthana",
+    pole: "Информационно-управляющий полюс (Нисходящий поток)",
+    name: "Аджна",
+    subtitle: "Интуиция, «знание без объяснений», эмпатия",
+    color: "#366BF0",
+    y3d: 0.96,
+    element: "Свет / Интуитивное восприятие",
+    instinct: "Сонастройка и распознавание в близких связях",
+    glands: "Гипофиз (дирижёр эндокринной системы), зеркальные нейроны, инсула",
+    hormones: [
+      { name: "Окситоцин (доверие и связь)", level: 94, color: "#366BF0" },
+      { name: "Вазопрессин (привязанность)", level: 74, color: "#60a5fa" },
+      { name: "Эндоканнабиноиды (чувствительность)", level: 68, color: "#5eead4" }
+    ],
+    physiology: "Гипофиз регулирует выработку большинства гормонов тела. Зеркальные нейроны и островковая доля (инсула) обеспечивают мгновенное считывание мимики, голоса и состояния собеседника.",
+    balance: "Чистая телесная интуиция (соматические маркеры Дамасио), глубокая эмпатия, живой зрительный контакт и доверие без наивности.",
+    imbalance: "Гиперанализ вместо чувствования, недоверие, проекции и додумывание за других, эмоциональная глухота (алекситимия).",
+    mixing: "Подмена живой интуиции тревожными сценариями неокортекса или попытка логикой просчитать эмоциональную близость.",
+    practices: [
+      { name: "Мягкий зрительный контакт + 3 медленных выдоха", meta: "Выброс окситоцина · 2–0–2i", text: "В разговоре удерживайте 50% внимания на своём дыхании и теле, а 50% — на живом присутствии собеседника без внутренней оценки." },
+      { name: "Феноменологическое слушание", meta: "Снятие проекций неокортекса", text: "Слушайте интонацию, паузы и телесный отклик раньше, чем сформулируете ответ; заметьте зазор между стимулом и реакцией." }
+    ]
+  },
+  {
+    id: "vishuddha",
+    code: "3i",
+    contourId: 3,
+    pairId: "manipura",
+    pole: "Информационно-управляющий полюс (Нисходящий поток)",
+    name: "Вишудха",
+    subtitle: "Самовыражение, голос лидерства, синергия",
+    color: "#91B8E4",
+    y3d: 0.52,
+    element: "Эфир / Звук и смысловая структура",
+    instinct: "Когнитивная регуляция роли и командного поля",
+    glands: "Щитовидная железа, горло, голосовые связки, префронтальная кора",
+    hormones: [
+      { name: "Серотонин (настроение, голос, статус)", level: 90, color: "#91B8E4" },
+      { name: "Тиреоидные гормоны (темп системы)", level: 82, color: "#38bdf8" },
+      { name: "Ацетилхолин (ясность и фокус речи)", level: 74, color: "#ffd07b" }
+    ],
+    physiology: "Щитовидная железа задаёт метаболический темп всей системы. Серотонин напрямую отражается в тембре голоса, уверенности речи и качестве сна.",
+    balance: "Голос звучит из спокойствия, а не из обязанности; лёгкость в переговорах, групповая синергия («мы-возможности»), ясная речь без нажима.",
+    imbalance: "Зажимы в горле и челюсти (мышечный панцирь по Райху), суетливая или защитная речь, ролевая ригидность, эмоциональное отчуждение.",
+    mixing: "Разговор с близкими (2-й контур) из жёсткой формальной роли руководителя или контролёра (3-й контур).",
+    practices: [
+      { name: "Расслабление челюсти и «голос на выдохе»", meta: "Снятие зажима 3i · парасимпатика", text: "Перед важной репликой разожмите зубы, опустите плечи и начните говорить на мягком, свободном выдохе — уверенность слышна мгновенно." },
+      { name: "Ритуальный выход из роли", meta: "Деконфигурация 3 → 2 контур", text: "После работы сделайте 3 длинных выдоха, осознанно снимите рабочую роль («я больше не директор, я живой человек») и смягчите голос." }
+    ]
+  },
+  {
+    id: "anahata",
+    code: "0",
+    contourId: 0,
+    pairId: null,
+    pole: "Нулевой центр (Точка баланса и согласования)",
+    name: "Анахата",
+    subtitle: "Сердце · Архитектор системы и нулевая точка",
+    color: "#9BE491",
+    y3d: 0.0,
+    element: "Воздух / Центр равновесия",
+    instinct: "Согласование всех 3 контуров и ритм жизни",
+    glands: "Сердце (~40 000 нейронов), блуждающий нерв (nervus vagus), тимус",
+    hormones: [
+      { name: "Когерентность ВСР (баланс ВНС)", level: 98, color: "#9BE491" },
+      { name: "Окситоцин + Серотонин (гармония)", level: 88, color: "#5eead4" },
+      { name: "Снижение кортизола (защита)", level: 92, color: "#ffd07b" }
+    ],
+    physiology: "Начинает биться на 18–21 день после зачатия раньше мозга. Электромагнитное поле сердца в ~60–100 раз сильнее поля мозга; 80% волокон блуждающего нерва несут сигналы от сердца к мозгу.",
+    balance: "«Нулевая точка» субъекта: тело расслаблено, дыхание ровное, голова ясная, решения приходят целиком через интуицию. Поле лидера стабилизирует окружающих по закону резонанса.",
+    imbalance: "Потеря контакта с центром из-за перехвата внимания неокортексом: усталость к вечеру, тревога о том, чего нет, реактивные действия мимо точки согласования.",
+    mixing: "Когда импульс минует нулевой модуль (0), реакция становится автоматической, импульсивной или подавленной.",
+    practices: [
+      { name: "Сердечная когерентность (5.5 сек вдох / 5.5 сек выдох)", meta: "HeartMath + Интросфера", text: "Переведите часть внимания в область груди, дышите плавно ~5–6 циклов в минуту с чувством тихой благодарности или тепла." },
+      { name: "Принцип 50/50 в моменте", meta: "Динамическая центрированность", text: "Не уходите из задачи — просто верните половину внимания в грудную клетку и вес тела прямо посреди диалога." }
+    ]
+  },
+  {
+    id: "manipura",
+    code: "3",
+    contourId: 3,
+    pairId: "vishuddha",
+    pole: "Энергетический полюс (Восходящий поток)",
+    name: "Манипура",
+    subtitle: "Воля, личная сила, социальная реализация",
+    color: "#F4E350",
+    y3d: -0.52,
+    element: "Огонь / Трансформация и действие",
+    instinct: "Инстинкт самосохранения (ресурсы, границы, статус)",
+    glands: "Поджелудочная железа, печень, ЖКТ, солнечное сплетение",
+    hormones: [
+      { name: "Инсулин (энергия и сахар)", level: 86, color: "#F4E350" },
+      { name: "Дофамин (целеполагание)", level: 84, color: "#f59e0b" },
+      { name: "Кортизол (нагрузка / перегрев)", level: 78, color: "#ef4444" }
+    ],
+    physiology: "Область ЖКТ, печени и поджелудочной. При хроническом стрессе возникают скачки сахара и резкие спады энергии; печень перегружается переработкой гормонов стресса.",
+    balance: "Здоровая личная сила, инициатива, масштабные действия без насилия над собой и без необходимости доказывать свою ценность.",
+    imbalance: "Перегрев от целей без подпитки 1-го контура: гиперконтроль, трудоголизм, выгорание, «гребля против течения», проблемы с ЖКТ.",
+    mixing: "Попытка закрыть потребность в близости (2-й контур) через контроль, деньги и достижения (3-й контур).",
+    practices: [
+      { name: "Дыхание «5 вдох — 8 выдох»", meta: "Сброс перегрева 3-го контура", text: "2–3 цикла удлинённого выдоха мгновенно переводят вегетатику из боевой симпатики в управляемый ресурсный режим." },
+      { name: "Отпускание хватки за результат (образ лучника)", meta: "Нейтральность действия", text: "Сфокусируйтесь на качестве своего состояния в процессе, а не на судорожном контроле итога — точность вырастает." }
+    ]
+  },
+  {
+    id: "svadhisthana",
+    code: "2",
+    contourId: 2,
+    pairId: "ajna",
+    pole: "Энергетический полюс (Восходящий поток)",
+    name: "Свадхистана",
+    subtitle: "Чувственность, эмоции, творчество и воля",
+    color: "#F7BF33",
+    y3d: -0.96,
+    element: "Вода / Текучесть и адаптация",
+    instinct: "Инстинкт продолжения рода (влечение, близость, творчество)",
+    glands: "Половые железы (яичники / яички), область таза",
+    hormones: [
+      { name: "Тестостерон (воля и здоровый эгоизм)", level: 88, color: "#F7BF33" },
+      { name: "Прогестерон / Эстрадиол (цикличность)", level: 84, color: "#fb923c" },
+      { name: "Дофамин (удовольствие от жизни)", level: 76, color: "#ffd07b" }
+    ],
+    physiology: "Дисбаланс половых гормонов чаще всего вызван не локальной поломкой, а хроническим стрессом 1-го контура: высокий кортизол напрямую подавляет синтез тестостерона и половых гормонов.",
+    balance: "Живая чувственность, творческий импульс, вкус к жизни, гибкость в отношениях, здоровый баланс «я-желаний» и заботы о другом.",
+    imbalance: "Подавление эмоций и телесного удовольствия, зависимые сценарии в отношениях, апатия или импульсивные эмоциональные качели.",
+    mixing: "Ожидание безусловной любви и принятия (2-й контур) в жёстких деловых и формальных контекстах (3-й контур).",
+    practices: [
+      { name: "Мягкое движение и раскрепощение таза", meta: "Снятие телесного зажима 2-го контура", text: "Телесная мягкость, плавное дыхание животом и разрешение себе чувствовать без немедленной оценки «хорошо/плохо»." },
+      { name: "Возврат вкуса к простым ощущениям", meta: "Питание через 1-й контур", text: "Замечайте температуру воздуха на вдохе, текстуру еды, тепло тела — чувственность возвращается через присутствие." }
+    ]
+  },
+  {
+    id: "muladhara",
+    code: "1",
+    contourId: 1,
+    pairId: "sahasrara",
+    pole: "Энергетический полюс (Восходящий поток)",
+    name: "Муладхара",
+    subtitle: "Базовая жизненная сила, опора и безопасность",
+    color: "#F04141",
+    y3d: -1.38,
+    element: "Земля / Укоренённость и вес тела",
+    instinct: "Инстинкт выживания (дыхание, вода, еда, опора)",
+    glands: "Надпочечники (ось HPA), ствол мозга, органы таза и кишечник",
+    hormones: [
+      { name: "Кортизол (мобилизация / защита)", level: 92, color: "#F04141" },
+      { name: "Адреналин / Норадреналин", level: 82, color: "#fb7185" },
+      { name: "ГАМК (базовое успокоение)", level: 72, color: "#10b981" }
+    ],
+    physiology: "Ось «гипоталамус — гипофиз — надпочечники». При хроническом стрессе избыток кортизола переводит клетки из режима роста в режим самообороны (Брюс Липтон), угнетает иммунитет и ЖКТ.",
+    balance: "Глубокое чувство «я есть» и телесной безопасности, устойчивый тонус, высокий запас энергии: работаете на полную и не истощаетесь, а заряжаетесь.",
+    imbalance: "Хроническая тревога выживания, истощение, поверхностное дыхание, мышечный панцирь, психосоматика, потеря связи с телом.",
+    mixing: "Попытка лечить истощение 1-го контура новыми бизнес-целями (3-й контур) или стимуляторами вместо сна, дыхания и расслабления.",
+    practices: [
+      { name: "Калибровка 6 направлений стоя", meta: "Упражнение Игоря Красильчука", text: "Стопы на ширине бёдер, мягкие колени. Найдите золотую середину: вперёд–назад, влево–вправо, вверх–вниз. Почувствуйте опору в стопах." },
+      { name: "Прогрессивная релаксация (Джекобсон)", meta: "Сброс паттернов стресса", text: "Осознанно напрягите на 5 сек и полностью отпустите на выдохе кулаки, плечи, челюсть — заметьте телесный контраст и тепло." }
+    ]
+  }
+];
+
+const SKILLS = [
+  {
+    num: 1,
+    name: "Наблюдение за дыханием (метапозиция)",
+    tag: "30 сек · Якорь настоящего",
+    color: "#9BE491",
+    mechanism: "Активация островковой доли (интероцепция) + снижение активности DMN. Вдох = набор энергии (прана), выдох = упорядочивание и расслабление (апана).",
+    practice: "Не форсируйте дыхание — просто отметьте движение воздуха в ноздрях, его температуру и позвольте дыханию стать спонтанным и наполненным."
+  },
+  {
+    num: 2,
+    name: "Разотождествление",
+    tag: "Зазор между стимулом и реакцией",
+    color: "#366BF0",
+    mechanism: "Переход от слияния («Я злюсь») к наблюдению («Я замечаю злость»). Перестраивает реакцию миндалины и возвращает свободу выбора (Франкл, Ассаджиоли, ACT).",
+    practice: "В напряжённом разговоре сделайте секундную паузу перед ответом: заметьте мысль или эмоцию как событие в поле внимания, но не становитесь ею."
+  },
+  {
+    num: 3,
+    name: "Установка на спокойствие",
+    tag: "Осознанный выбор, а не подавление",
+    color: "#91B8E4",
+    mechanism: "Намерение задаёт биохимический профиль через нейропептиды («молекулы эмоций» Кэндис Перт). Контактность с законами реальности («Это тоже пройдёт»).",
+    practice: "Сформулируйте внутреннее намерение «я выбираю спокойствие и ясность» до начала сложных переговоров, как настройку камертона."
+  },
+  {
+    num: 4,
+    name: "Глубокое расслабление и считывание потока",
+    tag: "Ненасилие над собой (Ахимса)",
+    color: "#F7BF33",
+    mechanism: "Переключение из симпатики (защита) в парасимпатику (рост и регенерация). Зажатое тело, как зажатая труба, не пропускает интуитивные сигналы.",
+    practice: "На каждом мягком выдохе отпускайте микрозажимы в челюсти, плечах и животе — сохраняя при этом ясность и собранность."
+  },
+  {
+    num: 5,
+    name: "Положительные модерации",
+    tag: "Радость · Эмпатия · Удовольствие",
+    color: "#8D61F5",
+    mechanism: "Качество энергии (в отличие от количества, которое даёт 50/50). Теория расширения и построения Барбары Фредриксон: позитивный фон расширяет мышление и адаптивность.",
+    practice: "Культивируйте тихую благодарность и безусловное «да» жизни — это биологический маркер того, что все 3 контура согласованы."
+  }
+];
+
+// ============================================================================
+// 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+// ============================================================================
+let mode = "chakras";          // chakras | flows | skills | compare
+let selectedChakraId = "anahata";
+let filterContour = "all";     // all | 0 | 1 | 2 | 3
+let systemState = "balance";   // balance | stress | inward
+let attentionOutPct = 50;      // 0 (всё внутрь) ... 50 (баланс) ... 100 (всё вовне)
+
+let rotY = -0.35, rotX = 0.16, zoom = 1.0, autoSpin = true;
+let isDragging = false, lastMouse = { x: 0, y: 0 };
+let animPhase = 0;
+let hitTargets3D = [];
+
+// Дыхательный тренажёр
+let breathTimer = null;
+let breathPreset = "coherence"; // coherence (5.5 / 5.5) | calm58 (5 / 8)
+let breathTick = 0;
+
+// ============================================================================
+// 4. 3D-ВИЗУАЛИЗАЦИЯ ПОЛЯ ИНТРОСФЕРЫ И ЧАКР НА CANVAS
+// ============================================================================
+function proj3D(x, y, z, w, h) {
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const y2 = y * cx - z1 * sx;
+  const z2 = y * sx + z1 * cx;
+  const fov = Math.min(w, h) * 0.42 * zoom;
+  const dist = 4.4;
+  const scale = fov / (dist - z2);
+  return { sx: w / 2 + x1 * scale, sy: h / 2 - y2 * scale, z: z2, scale };
+}
+
+function draw3DField() {
+  const canvas = document.getElementById("field3d");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  const w = rect.width, h = rect.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Параметры искажения от режима системы и ползунка 50/50
+  const stressFactor = systemState === "stress" ? 1.0 : Math.max(0, (attentionOutPct - 62) / 38);
+  const inwardFactor = systemState === "inward" ? 1.0 : Math.max(0, (38 - attentionOutPct) / 38);
+  const balanceFactor = Math.max(0.15, 1 - stressFactor * 0.75 - inwardFactor * 0.45);
+
+  const selChakra = CHAKRAS.find(c => c.id === selectedChakraId) || CHAKRAS[3];
+  const activeContour = filterContour === "all" ? selChakra.contourId : Number(filterContour);
+
+  // 1. Полупрозрачный силуэт/ось Сушумна (вертикаль позвоночника)
+  const topAxis = proj3D(0, 1.56, 0, w, h);
+  const botAxis = proj3D(0, -1.56, 0, w, h);
+  const axisGrad = ctx.createLinearGradient(topAxis.sx, topAxis.sy, botAxis.sx, botAxis.sy);
+  axisGrad.addColorStop(0, "rgba(141, 97, 245, 0.55)");
+  axisGrad.addColorStop(0.5, "rgba(155, 228, 145, 0.85)");
+  axisGrad.addColorStop(1, "rgba(240, 65, 65, 0.55)");
+  ctx.save();
+  ctx.strokeStyle = axisGrad;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(topAxis.sx, topAxis.sy);
+  ctx.lineTo(botAxis.sx, botAxis.sy);
+  ctx.stroke();
+
+  // Лёгкий контур «сферы человека» (биополе)
+  const c0 = proj3D(0, 0, 0, w, h);
+  const fieldR = (132 * zoom) * (0.72 + balanceFactor * 0.34);
+  const auraGrad = ctx.createRadialGradient(c0.sx, c0.sy, 8, c0.sx, c0.sy, fieldR * 1.45);
+  if (stressFactor > 0.5) {
+    auraGrad.addColorStop(0, "rgba(239, 68, 68, 0.14)");
+    auraGrad.addColorStop(0.6, "rgba(245, 158, 11, 0.06)");
+    auraGrad.addColorStop(1, "rgba(6, 11, 26, 0)");
+  } else {
+    auraGrad.addColorStop(0, "rgba(155, 228, 145, 0.18)");
+    auraGrad.addColorStop(0.55, "rgba(141, 97, 245, 0.08)");
+    auraGrad.addColorStop(1, "rgba(6, 11, 26, 0)");
+  }
+  ctx.fillStyle = auraGrad;
+  ctx.beginPath();
+  ctx.arc(c0.sx, c0.sy, fieldR * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Ореол «Мнимого центра (Неокортекс)» при стрессе / перекосе вовне
+  if (stressFactor > 0.15) {
+    const neoP = proj3D(0, 1.48, 0, w, h);
+    const jitter = Math.sin(animPhase * 42) * 3 * stressFactor;
+    const neoR = (28 + stressFactor * 36) * zoom;
+    ctx.strokeStyle = `rgba(239, 68, 68, ${0.25 + stressFactor * 0.55})`;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(neoP.sx + jitter, neoP.sy, neoR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = `rgba(254, 202, 202, ${0.45 + stressFactor * 0.5})`;
+    ctx.font = "600 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("⚠ Мнимый центр (Неокортекс / DMN)", neoP.sx, neoP.sy - neoR - 7);
+  }
+
+  // 3. Три тороидальных энергоинформационных контура (1-0-1i, 2-0-2i, 3-0-3i)
+  const contourDefs = [
+    { id: 1, yMax: 1.38, rx: 1.32 * (1 - stressFactor * 0.28), colorLow: "#F04141", colorHigh: "#8D61F5", meridians: 6 },
+    { id: 2, yMax: 0.96, rx: 0.94 * (1 - stressFactor * 0.15), colorLow: "#F7BF33", colorHigh: "#366BF0", meridians: 5 },
+    { id: 3, yMax: 0.52, rx: 0.58 * (1 + stressFactor * 0.25 - inwardFactor * 0.3), colorLow: "#F4E350", colorHigh: "#91B8E4", meridians: 4 }
+  ];
+
+  for (const cd of contourDefs) {
+    const isHighlighted = (activeContour === cd.id || activeContour === 0);
+    const alphaBase = isHighlighted ? 0.58 : 0.14;
+    for (let m = 0; m < cd.meridians; m++) {
+      const ang = (m / cd.meridians) * Math.PI * 2;
+      ctx.beginPath();
+      const steps = 40;
+      for (let s = 0; s <= steps; s++) {
+        const t = (s / steps) * Math.PI * 2; // 0..2pi вокруг тороидального контура через 0
+        // Восьмёркообразная/эллиптическая дуга: проходит через +yMax, через бок rx, через -yMax и стягивается к центру
+        const rRad = Math.sin(t) * cd.rx;
+        const yPos = Math.cos(t) * cd.yMax;
+        const x3 = Math.cos(ang) * rRad;
+        const z3 = Math.sin(ang) * rRad;
+        const p = proj3D(x3, yPos, z3, w, h);
+        if (s === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.strokeStyle = isHighlighted
+        ? (m % 2 === 0 ? hexToRgba(cd.colorHigh, alphaBase) : hexToRgba(cd.colorLow, alphaBase))
+        : hexToRgba(cd.colorHigh, alphaBase);
+      ctx.lineWidth = isHighlighted ? 1.5 : 0.85;
+      ctx.stroke();
+
+      // Анимированные частицы потоков вдоль дуг (Восходящий = золотой, Нисходящий = циан/фиолет)
+      if (isHighlighted && m < 3) {
+        const speed = stressFactor > 0.5 ? 2.2 : (inwardFactor > 0.5 ? 0.55 : 1.0);
+        // Восходящий поток (снизу вверх: t от PI к 0)
+        const tUp = Math.PI - ((animPhase * speed + m * 0.33) % 1.0) * Math.PI;
+        const pUp = proj3D(Math.cos(ang) * Math.sin(tUp) * cd.rx, Math.cos(tUp) * cd.yMax, Math.sin(ang) * Math.sin(tUp) * cd.rx, w, h);
+        ctx.fillStyle = "#ffd07b";
+        ctx.beginPath();
+        ctx.arc(pUp.sx, pUp.sy, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Нисходящий поток (сверху вниз: t от 0 к PI с противоположной стороны)
+        const tDown = ((animPhase * speed + m * 0.33 + 0.5) % 1.0) * Math.PI;
+        const pDn = proj3D(-Math.cos(ang) * Math.sin(tDown) * cd.rx, Math.cos(tDown) * cd.yMax, -Math.sin(ang) * Math.sin(tDown) * cd.rx, w, h);
+        ctx.fillStyle = "#5eead4";
+        ctx.beginPath();
+        ctx.arc(pDn.sx, pDn.sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 4. Пульсирующие кольца когерентности от Сердца (0 — Анахата)
+  const heartPulse = stressFactor > 0.5
+    ? (0.5 + 0.5 * Math.sin(animPhase * 45) * Math.cos(animPhase * 19))
+    : (0.5 + 0.5 * Math.sin(animPhase * Math.PI * 4));
+  for (let r = 0; r < 2; r++) {
+    const phaseR = ((animPhase * (stressFactor > 0.5 ? 1.8 : 0.7) + r * 0.5) % 1.0);
+    const rad = (16 + phaseR * 72 * balanceFactor) * zoom;
+    ctx.strokeStyle = stressFactor > 0.5
+      ? `rgba(239, 68, 68, ${(1 - phaseR) * 0.45})`
+      : `rgba(155, 228, 145, ${(1 - phaseR) * 0.55})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(c0.sx, c0.sy, rad, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 5. 7 Чакр (сортировка по глубине Z + кликабельные зоны)
+  hitTargets3D = [];
+  const items = CHAKRAS.map(ch => {
+    const p = proj3D(0, ch.y3d, 0, w, h);
+    return { ch, p };
+  }).sort((a, b) => a.p.z - b.p.z);
+
+  for (const { ch, p } of items) {
+    const isSel = ch.id === selectedChakraId;
+    const isPair = selChakra.pairId === ch.id;
+    const isZero = ch.id === "anahata";
+    const dimmed = filterContour !== "all" && Number(filterContour) !== ch.contourId && !isZero;
+
+    let baseR = isZero ? 17 : 12;
+    if (isSel) baseR += 4;
+    if (isZero) baseR += heartPulse * 3.5 * balanceFactor;
+    const rad = baseR * Math.min(1.25, Math.max(0.75, zoom));
+
+    // Ореол свечения
+    const glow = ctx.createRadialGradient(p.sx, p.sy, 2, p.sx, p.sy, rad * 2.5);
+    glow.addColorStop(0, hexToRgba(ch.color, dimmed ? 0.25 : (isSel ? 0.95 : 0.72)));
+    glow.addColorStop(0.5, hexToRgba(ch.color, dimmed ? 0.08 : 0.25));
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, rad * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ядро чакры
+    ctx.fillStyle = dimmed ? hexToRgba(ch.color, 0.35) : ch.color;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Обводка выбранной или парной чакры
+    if (isSel || isPair) {
+      ctx.strokeStyle = isSel ? "#ffffff" : "#ffd07b";
+      ctx.lineWidth = isSel ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, rad + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Код внутри чакры (1, 2, 3, 0, 3i, 2i, 1i)
+    ctx.fillStyle = "#060b1a";
+    ctx.font = `800 ${isZero ? 12 : 10.5}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ch.code, p.sx, p.sy + 0.5);
+
+    // Подпись справа от чакры
+    if (!dimmed) {
+      ctx.textAlign = "left";
+      ctx.fillStyle = isSel ? "#ffffff" : (isPair ? "#ffd07b" : "#cbd5e1");
+      ctx.font = `${isSel ? "700 12.5px" : "600 11px"} sans-serif`;
+      ctx.fillText(`${ch.name}${isPair ? " (пара)" : ""}`, p.sx + rad + 9, p.sy);
+    }
+
+    hitTargets3D.push({ id: ch.id, sx: p.sx, sy: p.sy, rad: rad + 10 });
+  }
+  ctx.restore();
+}
+
+function hexToRgba(hex, a) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.substring(0, 2), 16);
+  const g = parseInt(h.substring(2, 4), 16);
+  const b = parseInt(h.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ============================================================================
+// 5. ТРИ СИНХРОНИЗИРОВАННЫЕ МИНИ-ДИАГРАММЫ
+// ============================================================================
+function drawContourScheme() {
+  const c = document.getElementById("diagContours");
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(rect.width * dpr);
+  c.height = Math.round(rect.height * dpr);
+  const ctx = c.getContext("2d");
+  const w = rect.width, h = rect.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h / 2;
+  const sel = CHAKRAS.find(x => x.id === selectedChakraId) || CHAKRAS[3];
+  const rings = [
+    { id: 1, r: Math.min(w, h) * 0.43, label: "1–0–1i", col: "#8D61F5" },
+    { id: 2, r: Math.min(w, h) * 0.30, label: "2–0–2i", col: "#366BF0" },
+    { id: 3, r: Math.min(w, h) * 0.18, label: "3–0–3i", col: "#F4E350" }
+  ];
+
+  for (const rg of rings) {
+    const active = sel.contourId === rg.id || sel.contourId === 0;
+    ctx.strokeStyle = hexToRgba(rg.col, active ? 0.9 : 0.25);
+    ctx.lineWidth = active ? 2.4 : 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = active ? "#f1f5f9" : "#64748b";
+    ctx.font = "700 9.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(rg.label, cx, cy - rg.r - 3);
+  }
+
+  // Центр 0
+  ctx.fillStyle = "#9BE491";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#060b1a";
+  ctx.font = "800 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("0", cx, cy + 0.5);
+}
+
+function drawHRVWave() {
+  const c = document.getElementById("diagHRV");
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(rect.width * dpr);
+  c.height = Math.round(rect.height * dpr);
+  const ctx = c.getContext("2d");
+  const w = rect.width, h = rect.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Сетка
+  ctx.strokeStyle = "rgba(148,163,184,0.12)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  ctx.stroke();
+
+  const isStress = systemState === "stress" || attentionOutPct > 74;
+  ctx.strokeStyle = isStress ? "#ef4444" : "#9BE491";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 2) {
+    const t = (x / w) * Math.PI * 6 + animPhase * Math.PI * 6;
+    let y;
+    if (isStress) {
+      y = h / 2 + (Math.sin(t * 2.7) * 18 + Math.cos(t * 5.3) * 14 + Math.sin(t * 9.1) * 7);
+    } else {
+      y = h / 2 + Math.sin(t) * (h * 0.28);
+    }
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = isStress ? "#fecaca" : "#a7f3d0";
+  ctx.font = "600 10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(isStress ? "Хаотичный ритм (Симпатика / Кортизол)" : "Когерентная волна (Баланс ВНС · 0.1 Гц)", w / 2, h - 10);
+}
+
+function drawBalanceGauge() {
+  const c = document.getElementById("diagBalance");
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(rect.width * dpr);
+  c.height = Math.round(rect.height * dpr);
+  const ctx = c.getContext("2d");
+  const w = rect.width, h = rect.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h * 0.82, r = Math.min(w * 0.38, h * 0.65);
+  // Дуга фона
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#162244";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, 0);
+  ctx.stroke();
+
+  // Зелёная зона 50/50 (40..60%)
+  ctx.strokeStyle = "rgba(155, 228, 145, 0.7)";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI + Math.PI * 0.38, Math.PI + Math.PI * 0.62);
+  ctx.stroke();
+
+  // Стрелка
+  const ang = Math.PI + (attentionOutPct / 100) * Math.PI;
+  ctx.strokeStyle = (attentionOutPct >= 38 && attentionOutPct <= 62) ? "#9BE491" : (attentionOutPct > 62 ? "#ef4444" : "#8D61F5");
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(ang) * (r - 6), cy + Math.sin(ang) * (r - 6));
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffd07b";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  const statusTxt = (attentionOutPct >= 38 && attentionOutPct <= 62)
+    ? "Золотая середина 50/50"
+    : (attentionOutPct > 62 ? "Перекос в Неокортекс" : "Уход только вовнутрь");
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "700 10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(statusTxt, cx, 14);
+}
+
+function drawAllMini() {
+  drawContourScheme();
+  drawHRVWave();
+  drawBalanceGauge();
+}
+
+// ============================================================================
+// 6. РЕНДЕРИНГ ИНТЕРФЕЙСА (ФИЛЬТРЫ, СЕТКА ЧАКР, ПРАВАЯ ПАНЕЛЬ)
+// ============================================================================
+function renderContourFilters() {
+  const el = document.getElementById("contourFilters");
+  const opts = [
+    { id: "all", label: "Все 7 чакр" },
+    { id: "0", label: "● 0 · Сердце" },
+    { id: "1", label: "1–0–1i · Жизненная сила" },
+    { id: "2", label: "2–0–2i · Связь и эмпатия" },
+    { id: "3", label: "3–0–3i · Реализация" }
+  ];
+  el.innerHTML = opts.map(o =>
+    `<button class="chip ${String(filterContour) === o.id ? "active" : ""}" onclick="setFilter('${o.id}')">${o.label}</button>`
+  ).join("");
+}
+
+function renderChakrasGrid() {
+  const el = document.getElementById("chakrasGrid");
+  const list = filterContour === "all"
+    ? CHAKRAS
+    : CHAKRAS.filter(c => c.contourId === Number(filterContour) || c.id === "anahata");
+  el.innerHTML = list.map(c => `
+    <button class="chakra-btn ${c.id === selectedChakraId ? "selected" : ""}" style="border-color:${c.id === selectedChakraId ? c.color : ""}" onclick="selectChakra('${c.id}')">
+      <div class="cid"><span class="chakra-dot" style="background:${c.color};"></span>${c.code} · ${c.name}</div>
+      <span class="csub">${CONTOURS[c.contourId].shortName}</span>
+    </button>
+  `).join("");
+}
+
+function renderRightPanel() {
+  const panel = document.getElementById("rightPanel");
+  if (mode === "chakras") {
+    const ch = CHAKRAS.find(x => x.id === selectedChakraId) || CHAKRAS[3];
+    const ct = CONTOURS[ch.contourId];
+    const pair = ch.pairId ? CHAKRAS.find(x => x.id === ch.pairId) : null;
+
+    panel.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div>
+          <span class="pill" style="color:${ch.color}; border-color:${hexToRgba(ch.color, 0.5)};">${ct.formula} · ${ch.pole}</span>
+          <h2 style="margin:8px 0 2px; font-size:21px; color:${ch.color};">${ch.code} · ${ch.name}</h2>
+          <div style="font-size:12.5px; color:var(--muted);">${ch.subtitle}</div>
+        </div>
+      </div>
+
+      ${pair ? `
+        <div class="pair-banner">
+          <div>
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase;">Парный полюс контура ${ct.formula}</div>
+            <div><b>${pair.code} · ${pair.name}</b> — ${pair.subtitle}</div>
+          </div>
+          <button class="btn sm gold" onclick="selectChakra('${pair.id}')">Перейти к ${pair.name} →</button>
+        </div>
+      ` : `
+        <div class="pair-banner" style="background:rgba(155,228,145,0.12); border-color:rgba(155,228,145,0.4);">
+          <div><b>Нулевой модуль согласования (0)</b> — координирует все 3 контура (1–0–1i, 2–0–2i, 3–0–3i) через ритм сердца и дыхание.</div>
+        </div>
+      `}
+
+      <div class="sec-title">Архитектура контура · ${ct.name}</div>
+      <div class="kv-box">
+        <div><b>Интеллект:</b> ${ct.intellect}</div>
+        <div><b>Возрастная фаза:</b> ${ct.phase}</div>
+        <div><b>Стихия и драйвер:</b> ${ch.element} · ${ch.instinct}</div>
+        <div style="margin-top:6px; color:#cbd5e1;">${ct.summary}</div>
+      </div>
+
+      <div class="sec-title">Нейрофизиология и эндокринология</div>
+      <div class="kv-box">
+        <div style="margin-bottom:8px;"><b>Железы и структуры:</b> ${ch.glands}</div>
+        ${ch.hormones.map(hm => `
+          <div class="bar-row">
+            <div class="bar-lbl">${hm.name}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${hm.level}%; background:${hm.color};"></div></div>
+            <div class="bar-val" style="color:${hm.color};">${hm.level}%</div>
+          </div>
+        `).join("")}
+        <div style="margin-top:8px; font-size:12.3px; color:#cbd5e1;">${ch.physiology}</div>
+      </div>
+
+      <div class="sec-title">Баланс vs Дисбаланс и «Контурное смешение»</div>
+      <div class="pr-card">
+        <div class="pr-name">✅ Маркер баланса</div>
+        <div>${ch.balance}</div>
+      </div>
+      <div class="pr-card danger">
+        <div class="pr-name">⚠️ Признаки дисбаланса</div>
+        <div>${ch.imbalance}</div>
+      </div>
+      <div class="pr-card warn">
+        <div class="pr-name">🔀 Типичное контурное смешение</div>
+        <div>${ch.mixing}</div>
+      </div>
+
+      <div class="sec-title">Прикладные практики настройки</div>
+      ${ch.practices.map(p => `
+        <div class="pr-card info">
+          <div class="pr-name">${p.name}</div>
+          <div class="pr-meta">${p.meta}</div>
+          <div>${p.text}</div>
+        </div>
+      `).join("")}
+    `;
+  } else if (mode === "flows") {
+    panel.innerHTML = `
+      <h2 style="margin:0 0 6px; font-size:19px; color:var(--gold);">⚖️ Принцип 50/50, Трёхуровневая модель и Два потока</h2>
+      <div class="kv-box">
+        <b>Главная идея «Интросферы»:</b> человек не «создаёт» ресурс усилием воли — ресурс уже встроен в биологию. Проблема в том, что эволюционно молодой <b>неокортекс (мнимый центр)</b> перехватил внимание у <b>сердца (несущего центра)</b>.
+      </div>
+
+      <div class="sec-title">Трёхуровневая модель: Тело — Поле — Я</div>
+      <div class="pr-card">
+        <div class="pr-name">1. Тело (Аннамайя-коша)</div>
+        <div>Живая биохимическая лаборатория и самый честный датчик реальности. Тело реагирует на ситуацию раньше, чем ум успевает её сформулировать (соматические маркеры А. Дамасио).</div>
+      </div>
+      <div class="pr-card info">
+        <div class="pr-name">2. Поле (Пранамайя / Маномайя)</div>
+        <div>Энергоинформационное биополе, организуемое сердцем (~40 000 нейронов, электромагнитное поле в 60–100 раз мощнее поля мозга). Определяет интуицию и резонанс с людьми.</div>
+      </div>
+      <div class="pr-card warn">
+        <div class="pr-name">3. Я (Многоликое Я / Роли)</div>
+        <div>Социальные маски, убеждения, страхи и амбиции. Это не враг, а инструмент в оркестре — проблема возникает, только когда «Я» пытается играть вместо всего оркестра.</div>
+      </div>
+
+      <div class="sec-title">Два потока жизненной силы</div>
+      <div class="kv-box">
+        <div style="margin-bottom:8px;"><b style="color:#ffd07b;">▲ Восходящий поток (1 → 2 → 3 · Прана · Экспансия):</b> идёт изнутри наружу, питает «я-желания», выживание, самоутверждение, бизнес и материальную реализацию. Доминирует в первой половине жизни.</div>
+        <div><b style="color:#5eead4;">▼ Нисходящий поток (1i → 2i → 3i · Апана · Интеграция):</b> информационно-упорядочивающий поток, отвечает за целостность, смыслы, «мы-возможности» и групповой разум. Нарастает со зрелостью.</div>
+      </div>
+
+      <div class="sec-title">Закон питания контуров</div>
+      <div class="kv-box">
+        Питание всех трёх контуров идёт через <b>1-й контур (1–0–1i)</b>. Попытка выжать максимальную эффективность из 3-го контура (бизнес, статус) при истощённом 1-м приводит к хроническому кортизолу, подавлению половых гормонов (2-й контур) и выгоранию.
+      </div>
+    `;
+  } else if (mode === "skills") {
+    panel.innerHTML = `
+      <h2 style="margin:0 0 6px; font-size:19px; color:var(--gold);">🌬 5 базовых навыков (внутренних целей)</h2>
+      <div class="kv-box">
+        Все 5 навыков занимают <b>по 30 секунд</b> и не требуют отдельного часа в расписании — они встраиваются прямо в дорогу, переговоры и паузу перед ответом.
+      </div>
+
+      <div class="sec-title">Интерактивный дыхательный тренажёр</div>
+      <div class="breath-box">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn sm ${breathPreset === "coherence" ? "active" : ""}" onclick="setBreathPreset('coherence')">Сердечная когерентность (5.5 / 5.5)</button>
+          <button class="btn sm ${breathPreset === "calm58" ? "active" : ""}" onclick="setBreathPreset('calm58')">Сброс стресса (Вдох 5 / Выдох 8)</button>
+        </div>
+        <div class="breath-orb" id="breathOrb">
+          <div class="breath-phase" id="breathPhase">Готов</div>
+          <div class="breath-sec" id="breathSec">Нажмите старт</div>
+        </div>
+        <button class="btn sm ok" id="breathToggleBtn" onclick="toggleBreathing()">▶ Запустить цикл дыхания</button>
+      </div>
+
+      <div class="sec-title">Карта 5 навыков Интросферы</div>
+      ${SKILLS.map(s => `
+        <div class="pr-card" style="border-left-color:${s.color};">
+          <div class="pr-name">${s.num}. ${s.name}</div>
+          <div class="pr-meta">${s.tag}</div>
+          <div style="margin-bottom:4px;"><b>Механизм:</b> ${s.mechanism}</div>
+          <div style="color:#cbd5e1;"><b>Практика:</b> ${s.practice}</div>
+        </div>
+      `).join("")}
+    `;
+  } else if (mode === "compare") {
+    panel.innerHTML = `
+      <h2 style="margin:0 0 6px; font-size:19px; color:var(--gold);">🔍 Чем «Интросфера» отличается от других подходов</h2>
+      <div class="kv-box">
+        «Интросфера» не заимствует ни одну традицию целиком, а синтезирует <b>Раджа-йогу</b>, <b>нейрофизиологию</b> и <b>прикладную психологию</b> для жизни в действии, а не ухода от неё.
+      </div>
+
+      <div class="sec-title">Сравнительная матрица</div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Критерий</th>
+            <th>Классическая йога</th>
+            <th>Тренинги роста</th>
+            <th>Интросфера</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Точка входа</b></td>
+            <td>Духовный поиск</td>
+            <td>Ментальные цели</td>
+            <td class="hl">Биологический ресурс</td>
+          </tr>
+          <tr>
+            <td><b>Инструмент</b></td>
+            <td>Асана, пранаяма, медитация</td>
+            <td>Убеждения, аффирмации</td>
+            <td class="hl">Дыхание + двойное внимание 50/50</td>
+          </tr>
+          <tr>
+            <td><b>Структура чакр</b></td>
+            <td>Линейная вертикаль 1 → 7</td>
+            <td>Не используется</td>
+            <td class="hl">3 парных контура N–0–Ni вокруг сердца</td>
+          </tr>
+          <tr>
+            <td><b>Применимость</b></td>
+            <td>Коврик и ретрит</td>
+            <td>Учебный класс</td>
+            <td class="hl">Бизнес, переговоры, семья, стресс</td>
+          </tr>
+          <tr>
+            <td><b>Принцип работы</b></td>
+            <td>Традиция и дисциплина</td>
+            <td>Усилие воли</td>
+            <td class="hl">Спонтанность и доверие телу</td>
+          </tr>
+          <tr>
+            <td><b>Критерий успеха</b></td>
+            <td>Духовный прогресс</td>
+            <td>Внешний результат</td>
+            <td class="hl">Безусловная радость и светимость</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-title">Ключевые научные и философские опоры</div>
+      <div class="kv-box" style="font-size:12.2px;">
+        • <b>HeartMath & Дж. Армор</b> — нейрокардиология, ~40 000 нейронов сердца, ВСР-когерентность.<br/>
+        • <b>Стивен Поргес</b> — поливагальная теория (безопасность как физиологическое условие).<br/>
+        • <b>Антонио Дамасио</b> — соматические маркеры («тело принимает решения быстрее ума»).<br/>
+        • <b>Вильгельм Райх / Питер Левин</b> — мышечный панцирь и двойное осознавание.<br/>
+        • <b>Патанджали & Экхарт Толле</b> — прекращение колебаний ума (DMN), но переведённое из статики в динамику жизни.
+      </div>
+    `;
+  }
+}
+
+// ============================================================================
+// 7. ОБРАБОТЧИКИ ВЗАИМОДЕЙСТВИЯ
+// ============================================================================
+function setMode(m) {
+  mode = m;
+  ["Chakras", "Flows", "Skills", "Compare"].forEach(k => {
+    const btn = document.getElementById("tab" + k);
+    if (btn) btn.classList.toggle("active", k.toLowerCase() === m);
+  });
+  if (m !== "skills" && breathTimer) toggleBreathing();
+  renderRightPanel();
+}
+
+function setFilter(f) {
+  filterContour = f;
+  renderContourFilters();
+  renderChakrasGrid();
+  drawAllMini();
+}
+
+function selectChakra(id) {
+  selectedChakraId = id;
+  if (mode !== "chakras") setMode("chakras");
+  renderChakrasGrid();
+  renderRightPanel();
+  drawAllMini();
+  const ch = CHAKRAS.find(x => x.id === id);
+  if (ch) {
+    document.getElementById("coordPill").textContent =
+      `${ch.code} · ${ch.name} (${CONTOURS[ch.contourId].formula}) — ${ch.subtitle}`;
+  }
+}
+
+function setSystemState(st) {
+  systemState = st;
+  document.getElementById("stBalance").classList.toggle("active", st === "balance");
+  document.getElementById("stStress").classList.toggle("active", st === "stress");
+  document.getElementById("stInward").classList.toggle("active", st === "inward");
+
+  const slider = document.getElementById("attentionSlider");
+  const pill = document.getElementById("statePill");
+  if (st === "balance") {
+    attentionOutPct = 50;
+    pill.textContent = "Режим: Резонанс 50/50";
+    pill.style.color = "#9BE491";
+  } else if (st === "stress") {
+    attentionOutPct = 90;
+    pill.textContent = "Режим: Дисфункция неокортекса (перекос вовне)";
+    pill.style.color = "#fecaca";
+  } else {
+    attentionOutPct = 15;
+    pill.textContent = "Режим: Только внутренний центр («коврик»)";
+    pill.style.color = "#c4b5fd";
+  }
+  if (slider) slider.value = attentionOutPct;
+  document.getElementById("lblIn").textContent = (100 - attentionOutPct) + "%";
+  document.getElementById("lblOut").textContent = attentionOutPct + "%";
+  drawAllMini();
+}
+
+function onAttentionSlide(val) {
+  attentionOutPct = Number(val);
+  document.getElementById("lblIn").textContent = (100 - attentionOutPct) + "%";
+  document.getElementById("lblOut").textContent = attentionOutPct + "%";
+  if (attentionOutPct >= 38 && attentionOutPct <= 62) {
+    systemState = "balance";
+  } else if (attentionOutPct > 62) {
+    systemState = "stress";
+  } else {
+    systemState = "inward";
+  }
+  document.getElementById("stBalance").classList.toggle("active", systemState === "balance");
+  document.getElementById("stStress").classList.toggle("active", systemState === "stress");
+  document.getElementById("stInward").classList.toggle("active", systemState === "inward");
+  const pill = document.getElementById("statePill");
+  pill.textContent = systemState === "balance"
+    ? "Режим: Резонанс 50/50"
+    : (systemState === "stress" ? "Режим: Перекос в Неокортекс" : "Режим: Уход вовнутрь");
+  drawAllMini();
+}
+
+function setCam(y, x) {
+  autoSpin = false;
+  rotY = y; rotX = x;
+  document.getElementById("spinBtn").classList.remove("active");
+}
+function toggleSpin() {
+  autoSpin = !autoSpin;
+  document.getElementById("spinBtn").classList.toggle("active", autoSpin);
+}
+
+// Дыхательный тренажёр
+function setBreathPreset(p) {
+  breathPreset = p;
+  breathTick = 0;
+  renderRightPanel();
+}
+function toggleBreathing() {
+  const btn = document.getElementById("breathToggleBtn");
+  const orb = document.getElementById("breathOrb");
+  const ph = document.getElementById("breathPhase");
+  const sec = document.getElementById("breathSec");
+  if (breathTimer) {
+    clearInterval(breathTimer);
+    breathTimer = null;
+    if (btn) btn.textContent = "▶ Запустить цикл дыхания";
+    if (orb) orb.style.transform = "scale(1)";
+    if (ph) ph.textContent = "Пауза";
+    if (sec) sec.textContent = "Нажмите старт";
+    return;
+  }
+  breathTick = 0;
+  if (btn) btn.textContent = "⏹ Остановить";
+  const inDur = breathPreset === "coherence" ? 5.5 : 5.0;
+  const outDur = breathPreset === "coherence" ? 5.5 : 8.0;
+  const total = inDur + outDur;
+
+  breathTimer = setInterval(() => {
+    breathTick += 0.25;
+    const t = breathTick % total;
+    const orbEl = document.getElementById("breathOrb");
+    const phEl = document.getElementById("breathPhase");
+    const secEl = document.getElementById("breathSec");
+    if (!orbEl) { clearInterval(breathTimer); breathTimer = null; return; }
+    if (t < inDur) {
+      const k = t / inDur;
+      orbEl.style.transform = `scale(${(0.86 + k * 0.28).toFixed(3)})`;
+      phEl.textContent = "Вдох (Прана)";
+      secEl.textContent = `${(inDur - t).toFixed(1)} сек`;
+    } else {
+      const k = (t - inDur) / outDur;
+      orbEl.style.transform = `scale(${(1.14 - k * 0.28).toFixed(3)})`;
+      phEl.textContent = "Выдох (Апана)";
+      secEl.textContent = `${(outDur - (t - inDur)).toFixed(1)} сек`;
+    }
+  }, 250);
+}
+
+// Интерактив мыши / тача на 3D-холсте
+const wrap = document.getElementById("canvasWrap");
+wrap.addEventListener("pointerdown", e => {
+  isDragging = true;
+  autoSpin = false;
+  document.getElementById("spinBtn").classList.remove("active");
+  lastMouse = { x: e.clientX, y: e.clientY };
+  wrap.dataset.downX = e.clientX;
+  wrap.dataset.downY = e.clientY;
+});
+window.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastMouse.x;
+  const dy = e.clientY - lastMouse.y;
+  rotY += dx * 0.008;
+  rotX = Math.max(-1.42, Math.min(1.42, rotX + dy * 0.008));
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener("pointerup", e => {
+  if (!isDragging) return;
+  isDragging = false;
+  const dist = Math.hypot(e.clientX - Number(wrap.dataset.downX || 0), e.clientY - Number(wrap.dataset.downY || 0));
+  if (dist < 6) {
+    const rect = wrap.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    let best = null, bestD = 999;
+    for (const t of hitTargets3D) {
+      const d = Math.hypot(cx - t.sx, cy - t.sy);
+      if (d <= t.rad && d < bestD) { best = t; bestD = d; }
+    }
+    if (best) selectChakra(best.id);
+  }
+});
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom = Math.max(0.68, Math.min(1.75, zoom - e.deltaY * 0.0008));
+}, { passive: false });
+
+function animate() {
+  animPhase = (animPhase + 0.0065) % 1.0;
+  if (autoSpin) rotY += 0.004;
+  draw3DField();
+  drawHRVWave();
+  requestAnimationFrame(animate);
+}
+
+// ============================================================================
+// 8. АВТОРИЗАЦИЯ FIREBASE И ПРОВЕРКА УРОВНЯ ДОСТУПА / МАРКЕРОВ
+// ============================================================================
+let appStarted = false;
+let fbAuth = null;
+let fbDb = null;
+
+function evaluateAccess(userDoc) {
+  const role = String(userDoc.role || "user").toLowerCase();
+  const pgmd = Number(userDoc.pgmd || 1);
+  const isAdmin = role === "admin" || pgmd >= ACCESS_POLICY.adminPgmdThreshold;
+
+  // Маркеры уровня доступа (готовы к переключению из admin_only в расширенный доступ)
+  const hasExplicitMarker = userDoc[ACCESS_POLICY.requiredMarkerField] === true;
+  const accessTags = Array.isArray(userDoc.access_markers)
+    ? userDoc.access_markers
+    : (Array.isArray(userDoc.accessLevels) ? userDoc.accessLevels : []);
+  const hasTagMarker = accessTags.includes(ACCESS_POLICY.requiredAccessTag);
+  const hasMarker = hasExplicitMarker || hasTagMarker;
+  const meetsTier = pgmd >= ACCESS_POLICY.minPgmdLevel;
+
+  let allowed = false;
+  let reason = "";
+  if (ACCESS_POLICY.mode === "public") {
+    allowed = true;
+    reason = "public";
+  } else if (ACCESS_POLICY.mode === "admin_only") {
+    allowed = isAdmin;
+    reason = isAdmin ? "admin" : "admin_only_required";
+  } else if (ACCESS_POLICY.mode === "marker_or_admin") {
+    allowed = isAdmin || hasMarker;
+    reason = isAdmin ? "admin" : (hasMarker ? "marker" : "marker_required");
+  } else if (ACCESS_POLICY.mode === "tier_or_admin") {
+    allowed = isAdmin || hasMarker || meetsTier;
+    reason = isAdmin ? "admin" : (hasMarker ? "marker" : (meetsTier ? "tier" : "tier_required"));
+  }
+
+  return { allowed, isAdmin, hasMarker, pgmd, role, reason };
+}
+
+function startIntrosferaApp() {
+  if (appStarted) {
+    drawAllMini();
+    return;
+  }
+  appStarted = true;
+  document.getElementById("spinBtn").classList.add("active");
+  renderContourFilters();
+  renderChakrasGrid();
+  selectChakra("anahata");
+  drawAllMini();
+  window.addEventListener("resize", drawAllMini);
+  animate();
+}
+
+function showGateState(stateName, msg) {
+  const gate = document.getElementById("authGate");
+  const shell = document.getElementById("appShell");
+  if (stateName === "granted") {
+    gate.style.display = "none";
+    shell.style.display = "block";
+    startIntrosferaApp();
+    return;
+  }
+  shell.style.display = "none";
+  gate.style.display = "flex";
+  document.getElementById("authChecking").style.display = stateName === "checking" ? "block" : "none";
+  document.getElementById("authLogin").style.display = stateName === "login" ? "block" : "none";
+  document.getElementById("authDenied").style.display = stateName === "denied" ? "block" : "none";
+  if (stateName === "denied" && msg) {
+    document.getElementById("authDeniedText").innerHTML = msg;
+  }
+}
+
+function showAuthError(text) {
+  const box = document.getElementById("authErrBox");
+  if (!box) return;
+  if (!text) { box.style.display = "none"; return; }
+  box.textContent = text;
+  box.style.display = "block";
+}
+
+async function handleEmailLogin(ev) {
+  ev.preventDefault();
+  showAuthError("");
+  const email = document.getElementById("authEmail").value.trim();
+  const pass = document.getElementById("authPass").value;
+  const btn = document.getElementById("authSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Вход...";
+  try {
+    await fbAuth.signInWithEmailAndPassword(email, pass);
+  } catch (err) {
+    showAuthError("Ошибка входа: " + (err && err.message ? err.message : "неверный email или пароль"));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Войти по Email и паролю";
+  }
+}
+
+async function handleGoogleLogin() {
+  showAuthError("");
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await fbAuth.signInWithPopup(provider);
+  } catch (err) {
+    showAuthError("Не удалось войти через Google: " + (err && err.message ? err.message : "повторите попытку"));
+  }
+}
+
+async function handleSignOut() {
+  if (!fbAuth) return;
+  try { await fbAuth.signOut(); } catch (_) {}
+  showGateState("login");
+}
+
+(function bootstrapAuth() {
+  const levelBadge = document.getElementById("accessLevelBadge");
+  if (levelBadge) {
+    levelBadge.textContent = `🔒 ${ACCESS_POLICY.mode} · ${ACCESS_POLICY.requiredMarkerField}`;
+  }
+
+  if (!ACCESS_POLICY.requireAuth || ACCESS_POLICY.mode === "public") {
+    showGateState("granted");
+    return;
+  }
+  if (typeof firebase === "undefined") {
+    showGateState("denied", "Не удалось загрузить модуль авторизации Firebase. Обновите страницу или проверьте подключение к интернету.");
+    return;
+  }
+  const firebaseConfig = {
+    apiKey: "AIzaSyBFkAON3s4BazPkQoz-sBJs9bIjSagJB80",
+    authDomain: "id-potential.firebaseapp.com",
+    projectId: "id-potential",
+    storageBucket: "id-potential.firebasestorage.app",
+    messagingSenderId: "583337444864",
+    appId: "1:583337444864:web:0d704e03712d3411d2fae5",
+  };
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  fbAuth = firebase.auth();
+  fbDb = firebase.firestore();
+
+  showGateState("checking");
+  fbAuth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      showGateState("login");
+      return;
+    }
+    showGateState("checking");
+    try {
+      const snap = await fbDb.collection("users").doc(user.uid).get();
+      let d = snap.exists ? (snap.data() || {}) : {};
+      const canonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
+        ? String(d.linked_uid).trim()
+        : user.uid;
+      if (canonicalUid !== user.uid) {
+        const lSnap = await fbDb.collection("users").doc(canonicalUid).get();
+        if (lSnap.exists) d = { ...d, ...(lSnap.data() || {}) };
+      }
+
+      const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";
+      if (window.trSetLogUser) window.trSetLogUser(user.uid, displayName);
+
+      const access = evaluateAccess(d);
+      if (access.allowed) {
+        const badge = document.getElementById("userAccessBadge");
+        const signOutBtn = document.getElementById("signOutHeaderBtn");
+        if (badge) {
+          badge.textContent = access.isAdmin
+            ? `👑 Админ: ${displayName}`
+            : `🌀 Доступ (${access.reason}): ${displayName}`;
+          badge.style.display = "inline-flex";
+        }
+        if (signOutBtn) signOutBtn.style.display = "inline-block";
+        showGateState("granted");
+      } else {
+        const safeLabel = String(displayName).replace(/[<>&]/g, "");
+        showGateState(
+          "denied",
+          `Вы вошли как <b>${safeLabel}</b> (роль: <code>${access.role}</code>, уровень: <code>${access.pgmd}</code>).<br/><br/>` +
+          `Сейчас раздел <b>«Интросфера»</b> находится в режиме <code>${ACCESS_POLICY.mode}</code> и открыт только авторизованным администраторам.`
+        );
+      }
+    } catch (err) {
+      showGateState(
+        "denied",
+        "Не удалось проверить права доступа в базе Firestore. Убедитесь, что вы вошли в аккаунт администратора, и обновите страницу."
+      );
+    }
+  });
+})();
+</script>
+</body>
+</html>
