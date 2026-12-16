@@ -732,6 +732,7 @@ function renderItemCard(it) {
       <div class="item-top">
         <div class="badges">
           <span class="tag ${ch.cls}">${esc(ch.label)}</span>
+          ${it.date ? `<span class="tag">📅 ${esc(fmtDateRu(it.date))}</span>` : ""}
           ${it.time ? `<span class="tag">⏰ ${esc(it.time)}</span>` : ""}
           ${isEvent ? `<span class="tag ev">📌 Событие</span>` : ""}
           ${isPub ? `<span class="tag pub">✅ Опубликовано</span>` : `<span class="tag">📝 В плане</span>`}
