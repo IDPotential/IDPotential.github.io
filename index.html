@@ -38,10 +38,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Территория Развития">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=3">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png?v=2" />
+  <link rel="icon" type="image/png" href="favicon.png?v=3" />
 
   <title>Территория Развития — единая экосистема комплексного развития личности и бизнеса</title>
   <link rel="manifest" href="manifest.json">
@@ -126,7 +126,8 @@
 
 <body>
   <div id="app-boot-splash">
-    <div class="boot-ring"></div>
+    <img src="icons/Icon-192.png?v=3" alt="Территория Развития" style="width:88px;height:88px;border-radius:50%;box-shadow:0 0 28px rgba(245,194,92,0.32);" />
+    <div class="boot-ring" style="width:32px;height:32px;"></div>
     <div class="boot-title">ТЕРРИТОРИЯ РАЗВИТИЯ</div>
     <div class="boot-sub">Загрузка экосистемы…</div>
   </div>
@@ -149,7 +150,7 @@
   <script>
     // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
     (function () {
-      var APP_V = '1.61.15';
+      var APP_V = '1.61.16';
       try {
         if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
         localStorage.setItem('tr_sw_clean_v', APP_V);

@@ -38,10 +38,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Территория Развития">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=3">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png?v=2" />
+  <link rel="icon" type="image/png" href="favicon.png?v=3" />
 
   <title>Территория Развития — единая экосистема комплексного развития личности и бизнеса</title>
   <link rel="manifest" href="manifest.json">
@@ -72,21 +72,110 @@
       position: relative;
       overflow: hidden;
     }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070B1E;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #app-boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 25% 20%, rgba(59,130,246,0.22), transparent 48%),
+                  radial-gradient(circle at 80% 80%, rgba(139,92,246,0.20), transparent 50%),
+                  #070B1E;
+      transition: opacity 0.25s ease;
+    }
+    #app-boot-splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .boot-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: #38BDF8;
+      border-right-color: #A78BFA;
+      animation: bootSpin 0.85s linear infinite;
+    }
+    .boot-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #FFFFFF;
+    }
+    .boot-sub {
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+    @keyframes bootSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 
 <body>
-  <!-- React & ReactDOM (Required for Zoom Embedded SDK) -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <div id="app-boot-splash">
+    <img src="icons/Icon-192.png?v=3" alt="Территория Развития" style="width:88px;height:88px;border-radius:50%;box-shadow:0 0 28px rgba(245,194,92,0.32);" />
+    <div class="boot-ring" style="width:32px;height:32px;"></div>
+    <div class="boot-title">ТЕРРИТОРИЯ РАЗВИТИЯ</div>
+    <div class="boot-sub">Загрузка экосистемы…</div>
+  </div>
 
-  <!-- Zoom Meeting SDK -->
-  <script src="https://source.zoom.us/zoom-meeting-embedded-3.10.0.min.js"></script>
-  <!-- CryptoJS for Signature -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-  <script src="zoom_service.js"></script>
+  <!-- Zoom SDK, React & CryptoJS are lazy-loaded on demand inside zoom_service.js ONLY when joining an online game -->
+  <script src="zoom_service.js?v=1.61.8" defer></script>
 
-  <script src="flutter_bootstrap.js?v=1.56.2" async></script>
+  <script>
+    window.hideAppBootSplash = function () {
+      var sp = document.getElementById('app-boot-splash');
+      if (!sp || sp.dataset.hiding) return;
+      sp.dataset.hiding = '1';
+      sp.classList.add('fade-out');
+      setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 280);
+    };
+    // Safety fallback if app initialization takes unusually long
+    setTimeout(window.hideAppBootSplash, 10000);
+  </script>
+
+  <script>
+    // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
+    (function () {
+      var APP_V = '1.61.16';
+      try {
+        if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
+        localStorage.setItem('tr_sw_clean_v', APP_V);
+      } catch (e) {}
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
+            if (u.indexOf('flutter_service_worker') !== -1) {
+              r.unregister();
+            }
+          });
+        }).catch(function () {});
+      }
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) {
+            if (k.indexOf('flutter') !== -1) caches.delete(k);
+          });
+        }).catch(function () {});
+      }
+    })();
+  </script>
+
+  <script src="flutter_bootstrap.js?v=1.61.15" async></script>
 </body>
 
 </html>
