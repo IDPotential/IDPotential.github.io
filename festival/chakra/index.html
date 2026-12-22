@@ -1594,11 +1594,29 @@ async function handleSignOut() {
     try {
       const snap = await fbDb.collection("users").doc(user.uid).get();
       let d = snap.exists ? (snap.data() || {}) : {};
-      const linked = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
-        ? String(d.linked_uid).trim() : null;
-      if (linked) {
-        const lSnap = await fbDb.collection("users").doc(linked).get();
-        if (lSnap.exists) d = { ...d, ...(lSnap.data() || {}) };
+      const mergeChakraDoc = (base, extra) => {
+        if (!extra) return base;
+        const m1 = Array.isArray(base.accessMarkers) ? base.accessMarkers : [];
+        const m2 = Array.isArray(extra.accessMarkers) ? extra.accessMarkers : [];
+        return {
+          ...base,
+          ...extra,
+          role: (String(base.role || "").toLowerCase() === "admin" || String(extra.role || "").toLowerCase() === "admin") ? "admin" : (extra.role || base.role || "user"),
+          pgmd: Math.max(Number(base.pgmd || 1), Number(extra.pgmd || 1)),
+          hasChakraAccess: base.hasChakraAccess === true || extra.hasChakraAccess === true,
+          accessMarkers: Array.from(new Set([...m1, ...m2].map(x => String(x).toLowerCase()))),
+        };
+      };
+      const candidateIds = [d.linked_uid, d.telegram_id]
+        .map(v => (v ? String(v).trim() : ""))
+        .filter(v => v && v !== user.uid);
+      for (const cid of Array.from(new Set(candidateIds))) {
+        try {
+          const lSnap = await fbDb.collection("users").doc(cid).get();
+          if (lSnap.exists) d = mergeChakraDoc(d, lSnap.data() || {});
+        } catch (_) {
+          // Не блокируем доступ пользователю уровня < 100 при отсутствии прав на связанный документ
+        }
       }
 
       const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";

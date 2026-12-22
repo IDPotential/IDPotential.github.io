@@ -346,7 +346,7 @@
         <span class="logo-wordmark violet" style="font-size:23px;">ИНТР<svg class="logo-emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="7"/><path d="M32 4c8 6 8 18 0 21M60 32c-6 8-18 8-21 0M32 60c-8-6-8-18 0-21M4 32c6-8 18-8 21 0M12 12c10 1 16 9 15 15M52 12c-1 10-9 16-15 15M52 52c-10-1-16-9-15-15M12 52c1-10 9-16 15-15"/></svg>СФЕРА</span>
       </div>
       <h2>Закрытый раздел · Интросфера</h2>
-      <p>Интерактивная визуализация контурно-чакровой модели «Интросфера» сейчас открыта <b>только для авторизованных администраторов</b> (маркер доступа: <code>hasIntrosferaAccess</code> · уровень <code>admin_only</code>).</p>
+      <p>Интерактивная визуализация контурно-чакровой модели «Интросфера» открыта <b>авторизованным администраторам</b> и пользователям с отметкой доступа <b>«🌀 Интросфера (introsfera)»</b> (<code>hasIntrosferaAccess</code>) любого уровня.</p>
       <div id="authErrBox" class="auth-err"></div>
       <form class="auth-form" onsubmit="handleEmailLogin(event)">
         <input type="email" id="authEmail" placeholder="Email администратора" required autocomplete="email" />
@@ -459,7 +459,7 @@
 // отдельным специалистам/участникам, достаточно сменить mode на "marker_or_admin"
 // или "tier_or_admin" (и выставлять hasIntrosferaAccess: true в Firestore users/{uid}).
 const ACCESS_POLICY = {
-  mode: "admin_only",                     // "admin_only" | "marker_or_admin" | "tier_or_admin" | "public"
+  mode: "marker_or_admin",                // "admin_only" | "marker_or_admin" | "tier_or_admin" | "public"
   requiredMarkerField: "hasIntrosferaAccess",
   requiredAccessTag: "introsfera",
   minPgmdLevel: 50,
@@ -1513,11 +1513,13 @@ function evaluateAccess(userDoc) {
   const pgmd = Number(userDoc.pgmd || 1);
   const isAdmin = role === "admin" || pgmd >= ACCESS_POLICY.adminPgmdThreshold;
 
-  // Маркеры уровня доступа (готовы к переключению из admin_only в расширенный доступ)
+  // Маркеры уровня доступа (доступ по галочке Интросфера даже при уровне < 100)
   const hasExplicitMarker = userDoc[ACCESS_POLICY.requiredMarkerField] === true;
-  const accessTags = Array.isArray(userDoc.access_markers)
-    ? userDoc.access_markers
-    : (Array.isArray(userDoc.accessLevels) ? userDoc.accessLevels : []);
+  const accessTags = [
+    ...(Array.isArray(userDoc.accessMarkers) ? userDoc.accessMarkers : []),
+    ...(Array.isArray(userDoc.access_markers) ? userDoc.access_markers : []),
+    ...(Array.isArray(userDoc.accessLevels) ? userDoc.accessLevels : []),
+  ].map(x => String(x).toLowerCase());
   const hasTagMarker = accessTags.includes(ACCESS_POLICY.requiredAccessTag);
   const hasMarker = hasExplicitMarker || hasTagMarker;
   const meetsTier = pgmd >= ACCESS_POLICY.minPgmdLevel;
@@ -1619,7 +1621,7 @@ async function handleSignOut() {
 (function bootstrapAuth() {
   const levelBadge = document.getElementById("accessLevelBadge");
   if (levelBadge) {
-    levelBadge.textContent = `🔒 ${ACCESS_POLICY.mode} · ${ACCESS_POLICY.requiredMarkerField}`;
+    levelBadge.textContent = `🔒 admin + ${ACCESS_POLICY.requiredAccessTag}`;
   }
 
   if (!ACCESS_POLICY.requireAuth || ACCESS_POLICY.mode === "public") {
@@ -1654,12 +1656,37 @@ async function handleSignOut() {
     try {
       const snap = await fbDb.collection("users").doc(user.uid).get();
       let d = snap.exists ? (snap.data() || {}) : {};
-      const canonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
-        ? String(d.linked_uid).trim()
-        : user.uid;
-      if (canonicalUid !== user.uid) {
-        const lSnap = await fbDb.collection("users").doc(canonicalUid).get();
-        if (lSnap.exists) d = { ...d, ...(lSnap.data() || {}) };
+      const mergeAccessDoc = (base, extra) => {
+        if (!extra) return base;
+        const m1 = [
+          ...(Array.isArray(base.accessMarkers) ? base.accessMarkers : []),
+          ...(Array.isArray(base.access_markers) ? base.access_markers : []),
+          ...(Array.isArray(base.accessLevels) ? base.accessLevels : []),
+        ];
+        const m2 = [
+          ...(Array.isArray(extra.accessMarkers) ? extra.accessMarkers : []),
+          ...(Array.isArray(extra.access_markers) ? extra.access_markers : []),
+          ...(Array.isArray(extra.accessLevels) ? extra.accessLevels : []),
+        ];
+        return {
+          ...base,
+          ...extra,
+          role: (String(base.role || "").toLowerCase() === "admin" || String(extra.role || "").toLowerCase() === "admin") ? "admin" : (extra.role || base.role || "user"),
+          pgmd: Math.max(Number(base.pgmd || 1), Number(extra.pgmd || 1)),
+          hasIntrosferaAccess: base.hasIntrosferaAccess === true || extra.hasIntrosferaAccess === true,
+          accessMarkers: Array.from(new Set([...m1, ...m2].map(x => String(x).toLowerCase()))),
+        };
+      };
+      const candidateIds = [d.linked_uid, d.telegram_id]
+        .map(v => (v ? String(v).trim() : ""))
+        .filter(v => v && v !== user.uid);
+      for (const cid of Array.from(new Set(candidateIds))) {
+        try {
+          const lSnap = await fbDb.collection("users").doc(cid).get();
+          if (lSnap.exists) d = mergeAccessDoc(d, lSnap.data() || {});
+        } catch (_) {
+          // Не блокируем доступ пользователю уровня < 100, если нет прав на чтение связанного документа
+        }
       }
 
       const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";
@@ -1672,7 +1699,7 @@ async function handleSignOut() {
         if (badge) {
           badge.textContent = access.isAdmin
             ? `👑 Админ: ${displayName}`
-            : `🌀 Доступ (${access.reason}): ${displayName}`;
+            : `🌀 Доступ (introsfera): ${displayName}`;
           badge.style.display = "inline-flex";
         }
         if (signOutBtn) signOutBtn.style.display = "inline-block";
@@ -1682,13 +1709,13 @@ async function handleSignOut() {
         showGateState(
           "denied",
           `Вы вошли как <b>${safeLabel}</b> (роль: <code>${access.role}</code>, уровень: <code>${access.pgmd}</code>).<br/><br/>` +
-          `Сейчас раздел <b>«Интросфера»</b> находится в режиме <code>${ACCESS_POLICY.mode}</code> и открыт только авторизованным администраторам.`
+          `У аккаунта нет прав администратора и не включена отметка <b>«🌀 Интросфера (introsfera)»</b> (<code>hasIntrosferaAccess</code>) в настройках доступа.`
         );
       }
     } catch (err) {
       showGateState(
         "denied",
-        "Не удалось проверить права доступа в базе Firestore. Убедитесь, что вы вошли в аккаунт администратора, и обновите страницу."
+        "Не удалось проверить права доступа в базе Firestore. Убедитесь, что вы вошли в свой аккаунт, и обновите страницу."
       );
     }
   });

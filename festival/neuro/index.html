@@ -1355,17 +1355,38 @@ async function handleSignOut() {
     try {
       const snap = await fbDb.collection("users").doc(user.uid).get();
       let d = snap.exists ? (snap.data() || {}) : {};
+      const mergeNeuroDoc = (base, extra) => {
+        if (!extra) return base;
+        const m1 = Array.isArray(base.accessMarkers) ? base.accessMarkers : [];
+        const m2 = Array.isArray(extra.accessMarkers) ? extra.accessMarkers : [];
+        return {
+          ...base,
+          ...extra,
+          role: (String(base.role || "").toLowerCase() === "admin" || String(extra.role || "").toLowerCase() === "admin") ? "admin" : (extra.role || base.role || "user"),
+          pgmd: Math.max(Number(base.pgmd || 1), Number(extra.pgmd || 1)),
+          hasNeuroAccess: base.hasNeuroAccess === true || extra.hasNeuroAccess === true,
+          accessMarkers: Array.from(new Set([...m1, ...m2].map(x => String(x).toLowerCase()))),
+        };
+      };
       authCanonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
         ? String(d.linked_uid).trim()
         : user.uid;
-      if (authCanonicalUid !== user.uid) {
-        const lSnap = await fbDb.collection("users").doc(authCanonicalUid).get();
-        if (lSnap.exists) d = { ...d, ...(lSnap.data() || {}) };
+      const candidateIds = [d.linked_uid, d.telegram_id]
+        .map(v => (v ? String(v).trim() : ""))
+        .filter(v => v && v !== user.uid);
+      for (const cid of Array.from(new Set(candidateIds))) {
+        try {
+          const lSnap = await fbDb.collection("users").doc(cid).get();
+          if (lSnap.exists) d = mergeNeuroDoc(d, lSnap.data() || {});
+        } catch (_) {
+          // Не блокируем доступ пользователю уровня < 100 при отсутствии прав на связанный документ
+        }
       }
       const role = String(d.role || "user").toLowerCase();
       const pgmd = Number(d.pgmd || 1);
       const isAdmin = role === "admin" || pgmd >= 100;
-      const hasNeuro = d.hasNeuroAccess === true;
+      const markers = Array.isArray(d.accessMarkers) ? d.accessMarkers.map(x => String(x).toLowerCase()) : [];
+      const hasNeuro = d.hasNeuroAccess === true || markers.includes("neuro");
       const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";
 
       const md = d.my_diagnostic || d.game_profile || {};
