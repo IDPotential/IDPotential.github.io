@@ -45,6 +45,7 @@
     color: var(--ink);
     font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -102,8 +103,10 @@
     max-width: 1580px;
     margin: 0 auto;
   }
+  .layout > * { min-width: 0; max-width: 100%; }
   @media (max-width: 1080px) {
-    .layout { grid-template-columns: 1fr; padding: 14px; }
+    .layout { grid-template-columns: 1fr; padding: 12px; }
+    .detail-scroll { max-height: none; overflow-y: visible; padding-right: 0; }
   }
 
   /* ФОНОВЫЕ ПЛАШКИ БРЕНДБУКА: скругление 30px, мягкий #F2EFFE / #FDFDFD, без тяжёлых обводок */
@@ -112,6 +115,8 @@
     border: none;
     border-radius: 30px;
     padding: 18px;
+    min-width: 0;
+    max-width: 100%;
     box-shadow: 0 10px 34px rgba(72, 18, 154, 0.06);
   }
 
@@ -247,12 +252,30 @@
   .pr-card .pr-name { font-weight: 800; color: var(--ink); margin-bottom: 2px; }
   .pr-card .pr-meta { font-size: 11px; color: var(--c-sahasrara); font-weight: 700; margin: 2px 0 4px; }
 
-  .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; margin-top: 8px; border-radius: 20px; overflow: hidden; background: var(--bg); }
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+  .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; border-radius: 20px; overflow: hidden; background: var(--bg); table-layout: fixed; }
   .cmp-table th, .cmp-table td {
     border-bottom: 1px solid var(--surface-gray); padding: 9px 10px; text-align: left; vertical-align: top; line-height: 1.42; color: var(--ink);
+    word-break: break-word; overflow-wrap: anywhere; hyphens: auto;
   }
   .cmp-table th { background: var(--c-sahasrara); color: var(--bg); font-weight: 700; }
   .cmp-table td.hl { background: rgba(155, 228, 145, 0.25); color: #1b5e2b; font-weight: 700; }
+  @media (max-width: 640px) {
+    .card { padding: 13px; border-radius: 22px; }
+    .cmp-table { font-size: 10.5px; }
+    .cmp-table th, .cmp-table td { padding: 7px 6px; line-height: 1.32; }
+    .cmp-table th:nth-child(1), .cmp-table td:nth-child(1) { width: 22%; }
+    .cmp-table th:nth-child(2), .cmp-table td:nth-child(2) { width: 25%; }
+    .cmp-table th:nth-child(3), .cmp-table td:nth-child(3) { width: 23%; }
+    .cmp-table th:nth-child(4), .cmp-table td:nth-child(4) { width: 30%; }
+  }
 
   /* Breathing Pacer Widget */
   .breath-box {
@@ -1318,6 +1341,7 @@ function renderRightPanel() {
       </div>
 
       <div class="sec-title">Сравнительная матрица</div>
+      <div class="table-scroll">
       <table class="cmp-table">
         <thead>
           <tr>
@@ -1366,6 +1390,7 @@ function renderRightPanel() {
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div class="sec-title">Ключевые научные и философские опоры</div>
       <div class="kv-box" style="font-size:12.2px;">
