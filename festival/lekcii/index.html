@@ -334,6 +334,21 @@
     border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* МОБИЛЬНАЯ АДАПТАЦИЯ: шапка скроллится вместе со страницей и не перекрывает контент */
+  @media (max-width: 1100px) {
+    .detail-scroll { max-height: none !important; overflow-y: visible !important; padding-right: 0 !important; }
+  }
+  @media (max-width: 900px) {
+    header { position: static !important; padding: 10px 12px !important; gap: 8px !important; }
+    .brand-row { gap: 8px !important; }
+    .prism-badge { width: 30px !important; height: 30px !important; }
+    header .brand h1 { font-size: 14px !important; line-height: 1.25; }
+    header .brand p { font-size: 10.5px !important; line-height: 1.25; }
+    .mode-tabs { gap: 5px !important; width: 100%; }
+    .mode-tabs .btn { padding: 6px 9px !important; font-size: 11px !important; }
+    .auth-user-badge, .access-marker-pill { font-size: 10px !important; padding: 4px 8px !important; }
+  }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1243,6 +1258,19 @@ function renderRightPanel() {
       `;
     }
 
+    const historyDrawerHtml = historyPickerOpen ? `
+      <div class="kv-box" style="margin-bottom:10px; border-color:var(--cyan);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b style="color:var(--gold);">📜 Поиск матрицы в истории расчётов</b>
+          <button type="button" class="btn sm" onclick="toggleHistoryPicker()">✕</button>
+        </div>
+        <input class="inp" value="${historySearchQuery.replace(/"/g, '&quot;')}" placeholder="🔍 Поиск по имени, дате или папке…" oninput="updateHistorySearch(this.value)" style="width:100%; margin-bottom:8px;" />
+        <div id="lekciiHistoryList" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; background:#060c1d;">
+          ${buildHistoryRowsHtml()}
+        </div>
+      </div>
+    ` : "";
+
     panel.innerHTML = `
       <span class="pill" style="color:var(--gold);">Персональная проекция ИДП → 13 органов</span>
       <h2 style="margin:9px 0 8px; font-size:20px; color:var(--gold);">Моя матрица и органы-мишени</h2>
@@ -1255,6 +1283,11 @@ function renderRightPanel() {
         </select>
         <button type="submit" class="btn active">Рассчитать</button>
       </form>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn sm gold" onclick="toggleHistoryPicker()">📜 Выбрать матрицу из истории</button>
+        ${authUserDiag?.birthDate ? `<button type="button" class="btn sm" onclick="pickHistoryCalc('${authUserDiag.birthDate}', '${String(authUserDiag.name).replace(/'/g, "\\'")}', '${authUserDiag.gender}')">👤 Моя матрица (${authUserDiag.name})</button>` : ""}
+      </div>
+      ${historyDrawerHtml}
       ${bodyHtml}
     `;
   }
@@ -1311,6 +1344,89 @@ function calculatePersonalIDP(dateStr, name, gender) {
     resourceOrgans: [rInfo(num13).primaryOrganId, rInfo(num4).primaryOrganId],
     positions: posList
   };
+}
+
+let authCanonicalUid = null;
+let userCalcHistory = null;
+let historyPickerOpen = false;
+let historySearchQuery = "";
+
+async function toggleHistoryPicker() {
+  historyPickerOpen = !historyPickerOpen;
+  renderRightPanel();
+  if (historyPickerOpen && userCalcHistory === null && fbDb && authCanonicalUid) {
+    try {
+      let snap;
+      try {
+        snap = await fbDb.collection("users").doc(authCanonicalUid).collection("calculations")
+          .orderBy("createdAt", "desc").limit(300).get();
+      } catch (_) {
+        snap = await fbDb.collection("users").doc(authCanonicalUid).collection("calculations").limit(300).get();
+      }
+      userCalcHistory = snap.docs.map(doc => {
+        const d = doc.data() || {};
+        return {
+          id: doc.id,
+          name: d.name || d.clientName || d.title || "Без имени",
+          birthDate: d.birthDate || d.birth_date || d.date || "",
+          gender: d.gender || "Ж",
+          group: d.group || d.folder || ""
+        };
+      }).filter(x => x.birthDate);
+    } catch (_) {
+      userCalcHistory = [];
+    }
+    renderRightPanel();
+  }
+}
+
+function updateHistorySearch(val) {
+  historySearchQuery = val || "";
+  const listEl = document.getElementById("lekciiHistoryList");
+  if (listEl) listEl.innerHTML = buildHistoryRowsHtml();
+}
+
+function buildHistoryRowsHtml() {
+  if (userCalcHistory === null) {
+    return `<div style="padding:10px; font-size:12px; color:var(--muted);">Загрузка истории расчётов из базы…</div>`;
+  }
+  const q = historySearchQuery.trim().toLowerCase();
+  const filtered = userCalcHistory.filter(h => {
+    if (!q) return true;
+    return `${h.name} ${h.birthDate} ${h.group}`.toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    return `<div style="padding:10px; font-size:12px; color:var(--muted);">Ничего не найдено в истории расчётов.</div>`;
+  }
+  return filtered.slice(0, 60).map(h => {
+    const safeName = String(h.name).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    const safeDate = String(h.birthDate).replace(/'/g, "\\'");
+    const safeGender = String(h.gender || "Ж").toUpperCase().startsWith("М") ? "М" : "Ж";
+    const grp = h.group ? ` <span style="color:var(--cyan);">[${h.group}]</span>` : "";
+    return `<div onclick="pickHistoryCalc('${safeDate}', '${safeName}', '${safeGender}')" style="padding:8px 10px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;" onmouseover="this.style.background='#13224a'" onmouseout="this.style.background='transparent'">
+      <span><b>${h.name}</b>${grp}</span>
+      <span style="color:var(--gold);">${h.birthDate} · ${safeGender}</span>
+    </div>`;
+  }).join("");
+}
+
+function pickHistoryCalc(dateStr, name, gender) {
+  historyPickerOpen = false;
+  const resM = calculatePersonalIDP(dateStr, name, gender);
+  if (!resM) { alert("Некорректная дата в записи истории: " + dateStr); return; }
+  personalMatrix = resM;
+  mode = "matrix";
+  selectedOrganId = resM.stressRole.primaryOrganId;
+  ["tabAtlas", "tabGlossary", "tabIdp", "tabMatrix"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active");
+  });
+  const tm = document.getElementById("tabMatrix");
+  if (tm) tm.classList.add("active");
+  renderOrgansGrid();
+  renderRightPanel();
+  drawAllMini();
+  if (window.trLogActivity) window.trLogActivity("calc_idp", `Световой Атлас из истории: ${resM.name} (${resM.birthDate}, ${resM.gender})`);
 }
 
 function handleMatrixSubmit(ev) {
@@ -1599,6 +1715,7 @@ async function handleSignOut() {
       const canonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
         ? String(d.linked_uid).trim()
         : user.uid;
+      authCanonicalUid = canonicalUid;
       if (canonicalUid !== user.uid) {
         const lSnap = await fbDb.collection("users").doc(canonicalUid).get();
         if (lSnap.exists) d = { ...d, ...(lSnap.data() || {}) };

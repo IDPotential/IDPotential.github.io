@@ -231,6 +231,19 @@
     border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* МОБИЛЬНАЯ АДАПТАЦИЯ: шапка скроллится вместе со страницей и не перекрывает контент */
+  @media (max-width: 1100px) {
+    .detail-scroll { max-height: none !important; overflow-y: visible !important; padding-right: 0 !important; }
+  }
+  @media (max-width: 900px) {
+    header { position: static !important; padding: 10px 12px !important; gap: 8px !important; }
+    header .brand h1 { font-size: 14.5px !important; line-height: 1.25; }
+    header .brand p { font-size: 10.5px !important; line-height: 1.25; }
+    .mode-tabs { gap: 5px !important; width: 100%; }
+    .mode-tabs .btn { padding: 6px 9px !important; font-size: 11px !important; }
+    .auth-user-badge, .access-marker-pill { font-size: 10px !important; padding: 4px 8px !important; }
+  }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -429,7 +442,9 @@ function calculateIDP(dateStr, name, gender) {
   const nums = [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14];
   const weights = [1.0, 1.5, 0.8, 1.3, 1.0, 1.1, 1.1, 1.0, 2.2, 1.9, 1.4, 1.6, 1.6, 1.2];
 
-  const hubScores = {};
+  const hubScoresAll = {};
+  const activeLoopsAll = new Set();
+  const activeCortexAll = new Set();
   const hubRolesMap = {};
   const hormoneScores = {};
   let antagCount = 0;
@@ -437,11 +452,47 @@ function calculateIDP(dateStr, name, gender) {
   nums.forEach((num, idx) => {
     const r = ROLES[roleKey(num)];
     const sn = r.brain.subcortical_primary.name;
-    hubScores[sn] = (hubScores[sn] || 0) + weights[idx];
+    const cn = r.brain.cortical_brodmann_loop.name;
+    hubScoresAll[sn] = (hubScoresAll[sn] || 0) + weights[idx];
+    activeLoopsAll.add(sn + "|" + cn);
+    activeCortexAll.add(cn);
     (hubRolesMap[sn] = hubRolesMap[sn] || new Set()).add(`${r.role_id}. ${r.role_name}`);
     if (r.category === "Антагонист") antagCount++;
     const h1 = r.hormones.primary_activator;
     hormoneScores[h1.name] = (hormoneScores[h1.name] || 0) + weights[idx] * (h1.pearson_r || 0.5);
+  });
+
+  // Также учитываем X (стресс) и Y (антистресс) в карте всех позиций
+  [
+    { num: xStress, w: 2.0 },
+    { num: yBalance, w: 1.8 }
+  ].forEach(it => {
+    const r = ROLES[roleKey(it.num)];
+    const sn = r.brain.subcortical_primary.name;
+    const cn = r.brain.cortical_brodmann_loop.name;
+    hubScoresAll[sn] = (hubScoresAll[sn] || 0) + it.w;
+    activeLoopsAll.add(sn + "|" + cn);
+    activeCortexAll.add(cn);
+  });
+
+  // Карта «Избранные» — строго 6 ключевых позиций (Мотив 9, Действие 10, Стресс X, Антистресс Y, Страхи 12, Выход 13)
+  const hubScoresFeatured = {};
+  const activeLoopsFeatured = new Set();
+  const activeCortexFeatured = new Set();
+  [
+    { num: n9, w: 2.2 },
+    { num: n10, w: 1.9 },
+    { num: xStress, w: 2.4 },
+    { num: yBalance, w: 2.1 },
+    { num: n12, w: 1.6 },
+    { num: n13, w: 1.6 }
+  ].forEach(it => {
+    const r = ROLES[roleKey(it.num)];
+    const sn = r.brain.subcortical_primary.name;
+    const cn = r.brain.cortical_brodmann_loop.name;
+    hubScoresFeatured[sn] = (hubScoresFeatured[sn] || 0) + it.w;
+    activeLoopsFeatured.add(sn + "|" + cn);
+    activeCortexFeatured.add(cn);
   });
 
   // Luria core (positions 4, 9, 10, 13 -> indices 3, 8, 9, 12)
@@ -471,14 +522,37 @@ function calculateIDP(dateStr, name, gender) {
     birthDate: dateStr,
     gender: g,
     nums, xStress, yBalance,
-    hubScores, hubRolesMap,
-    maxHubScore: Math.max(...Object.values(hubScores), 1),
+    hubScores: hubScoresAll,
+    hubScoresAll, activeLoopsAll, activeCortexAll,
+    maxHubScoreAll: Math.max(...Object.values(hubScoresAll), 1),
+    hubScoresFeatured, activeLoopsFeatured, activeCortexFeatured,
+    maxHubScoreFeatured: Math.max(...Object.values(hubScoresFeatured), 1),
+    hubRolesMap,
+    maxHubScore: Math.max(...Object.values(hubScoresAll), 1),
     luria: { b1, b2, b3, bodyFirst: b1 > 60 },
     antagCount, hpaOverload: antagCount >= 5,
     topHormones,
     stressRole, balanceRole, motiveRole, actionRole, fearRole, exitRole,
     stressHub: stressRole.brain.subcortical_primary.name,
     balanceHub: balanceRole.brain.subcortical_primary.name,
+  };
+}
+
+function getActivePersonalMap() {
+  if (!personalState) return null;
+  if (personalPosMode === "all14") {
+    return {
+      hubScores: personalState.hubScoresAll,
+      activeLoops: personalState.activeLoopsAll,
+      activeCortex: personalState.activeCortexAll,
+      maxHubScore: personalState.maxHubScoreAll,
+    };
+  }
+  return {
+    hubScores: personalState.hubScoresFeatured,
+    activeLoops: personalState.activeLoopsFeatured,
+    activeCortex: personalState.activeCortexFeatured,
+    maxHubScore: personalState.maxHubScoreFeatured,
   };
 }
 
@@ -551,6 +625,7 @@ function draw3DBrain() {
   }
 
   const { activeHub, activeLoop, partnerHub, partnerLoop } = getActiveHubAndLoop();
+  const pMap = (mode === "personal") ? getActivePersonalMap() : null;
 
   // 2. Подкорково-корковые петли связи (линии + анимированный импульс)
   const drawn = new Set();
@@ -566,7 +641,7 @@ function draw3DBrain() {
 
     const isHighlighted = (mode === "atlas" && sn === activeHub && cn === activeLoop) ||
                           (mode === "atlas" && partnerHub && sn === partnerHub && cn === partnerLoop) ||
-                          (mode === "personal" && personalState && personalState.hubScores[sn]);
+                          (mode === "personal" && pMap && pMap.activeLoops.has(key));
     const p1 = project3D(SUB_HUBS[sn].mni, w, h);
     const p2 = project3D(CORT_LOOPS[cn].mni, w, h);
     const col = CLUSTER_COLORS[r.brain.cluster_id];
@@ -593,7 +668,8 @@ function draw3DBrain() {
   const items = [];
   Object.entries(CORT_LOOPS).forEach(([cname, cinfo]) => {
     const p = project3D(cinfo.mni, w, h);
-    const isSel = (mode === "atlas" && (cname === activeLoop || cname === partnerLoop));
+    const isSel = (mode === "atlas" && (cname === activeLoop || cname === partnerLoop)) ||
+                  (mode === "personal" && pMap && pMap.activeCortex.has(cname));
     items.push({ kind: "cortex", name: cname, info: cinfo, p, isSel });
   });
   Object.entries(SUB_HUBS).forEach(([sname, sinfo]) => {
@@ -636,14 +712,14 @@ function draw3DBrain() {
         if (!it.matchesFilter && !isSel && !isPartner) alpha = 0.22;
         if (isSel) rad = 11.5 + Math.sin(animPhase * Math.PI * 2) * 1.8;
         if (isPartner) { rad = 10.5; tag = " ⇄ Аспект"; }
-      } else if (personalState) {
-        const sc = personalState.hubScores[it.name] || 0;
+      } else if (personalState && pMap) {
+        const sc = pMap.hubScores[it.name] || 0;
         const isSt = it.name === personalState.stressHub;
         const isBa = it.name === personalState.balanceHub;
         if (sc === 0 && !isSt && !isBa) {
-          alpha = 0.16; rad = 5.0;
+          alpha = 0.14; rad = 4.8;
         } else {
-          const norm = sc / personalState.maxHubScore;
+          const norm = sc / pMap.maxHubScore;
           rad = 7 + norm * 8.5;
           if (isSt) { col = "#ef4444"; rad = 12 + Math.sin(animPhase * Math.PI * 2) * 2.2; tag = " ⚡СТРЕСС"; }
           else if (isBa) { col = "#10b981"; rad = 11.5; tag = " 🌱РЕСУРС"; }
@@ -746,11 +822,12 @@ function drawSlice(canvasId, contourList, iu, iv, uRange, vRange) {
       if (sname === activeHub) { rad = 6.8; alpha = 1.0; }
       else if (clusterFilter !== 0 && sinfo.cluster !== clusterFilter) { alpha = 0.2; }
     } else if (personalState) {
-      const sc = personalState.hubScores[sname] || 0;
+      const pMap = getActivePersonalMap();
+      const sc = (pMap && pMap.hubScores[sname]) || 0;
       if (sname === personalState.stressHub) { col = "#ef4444"; rad = 7.2; alpha = 1.0; }
       else if (sname === personalState.balanceHub) { col = "#10b981"; rad = 6.8; alpha = 1.0; }
-      else if (sc > 0) { rad = 4.5 + (sc / personalState.maxHubScore) * 3.5; alpha = 0.95; }
-      else { alpha = 0.15; rad = 3.0; }
+      else if (sc > 0) { rad = 4.5 + (sc / pMap.maxHubScore) * 3.5; alpha = 0.95; }
+      else { alpha = 0.14; rad = 3.0; }
     }
 
     ctx.save();
@@ -943,7 +1020,14 @@ const POS_14_LABELS = [
 
 function setPersonalPosMode(m) {
   personalPosMode = m;
+  const pill = document.getElementById("legendModePill");
+  if (pill && mode === "personal") {
+    pill.textContent = m === "all14"
+      ? "🗺 На карте: все 14 позиций + X/Y"
+      : "⭐ На карте: 6 избранных позиций (9, 10, X, Y, 12, 13)";
+  }
   renderRightPanel();
+  drawAllSlices();
 }
 
 async function toggleHistoryPicker() {
