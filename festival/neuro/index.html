@@ -495,18 +495,23 @@ function calculateIDP(dateStr, name, gender) {
     activeCortexFeatured.add(cn);
   });
 
-  // Luria core (positions 4, 9, 10, 13 -> indices 3, 8, 9, 12)
-  const coreIdx = [3, 8, 9, 12];
-  let b1 = 0, b2 = 0, b3 = 0;
-  coreIdx.forEach(i => {
-    const lb = ROLES[roleKey(nums[i])].brain.luria_blocks;
-    b1 += lb.block_1_energy_pct;
-    b2 += lb.block_2_info_pct;
-    b3 += lb.block_3_control_pct;
-  });
-  b1 = +(b1 / 4).toFixed(1);
-  b2 = +(b2 / 4).toFixed(1);
-  b3 = +(b3 / 4).toFixed(1);
+  // Расчёт баланса 3 блоков А.Р. Лурии по выбранному набору позиций
+  function calcLuriaFor(numList) {
+    let s1 = 0, s2 = 0, s3 = 0;
+    const cnt = numList.length || 1;
+    numList.forEach(num => {
+      const lb = ROLES[roleKey(num)].brain.luria_blocks;
+      s1 += lb.block_1_energy_pct;
+      s2 += lb.block_2_info_pct;
+      s3 += lb.block_3_control_pct;
+    });
+    const b1 = +(s1 / cnt).toFixed(1);
+    const b2 = +(s2 / cnt).toFixed(1);
+    const b3 = +(s3 / cnt).toFixed(1);
+    return { b1, b2, b3, bodyFirst: b1 > 60 };
+  }
+  const luriaFeatured = calcLuriaFor([n9, n10, xStress, yBalance, n12, n13]);
+  const luriaAll14 = calcLuriaFor([...nums, xStress, yBalance]);
 
   const stressRole = ROLES[roleKey(xStress)];
   const balanceRole = ROLES[roleKey(yBalance)];
@@ -529,7 +534,9 @@ function calculateIDP(dateStr, name, gender) {
     maxHubScoreFeatured: Math.max(...Object.values(hubScoresFeatured), 1),
     hubRolesMap,
     maxHubScore: Math.max(...Object.values(hubScoresAll), 1),
-    luria: { b1, b2, b3, bodyFirst: b1 > 60 },
+    luria: luriaFeatured,
+    luriaFeatured,
+    luriaAll14,
     antagCount, hpaOverload: antagCount >= 5,
     topHormones,
     stressRole, balanceRole, motiveRole, actionRole, fearRole, exitRole,
@@ -1129,6 +1136,11 @@ function renderPersonalPanel(panel) {
       <span class="pos-chip resource" onclick="selectRole(${p.balanceRole.role_id})">🌱 Антистресс Y: <b>${p.balanceRole.role_id}. ${p.balanceRole.role_name}</b></span>
     `;
 
+    const curLuria = personalPosMode === "all14" ? p.luriaAll14 : p.luriaFeatured;
+    const luriaScopeLbl = personalPosMode === "all14"
+      ? "🗺 все 14 позиций + X/Y"
+      : "⭐ избранные: 9, 10, X, Y, 12, 13";
+
     resultHtml = `
       <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
         <span>🧬 Профиль мозга: ${p.name} (${p.birthDate}, ${p.gender})</span>
@@ -1144,12 +1156,12 @@ function renderPersonalPanel(panel) {
         </div>
       </div>
 
-      <div class="sec-title">📊 Баланс 3 блоков А.Р. Лурии (поз. 4, 9, 10, 13)</div>
+      <div class="sec-title">📊 Баланс 3 блоков А.Р. Лурии (${luriaScopeLbl})</div>
       <div class="kv-box">
-        <div class="bar-row"><span class="bar-lbl">I Энергетический</span><div class="bar-track"><div class="bar-fill" style="width:${p.luria.b1}%; background:#F59E0B;"></div></div><span class="bar-val">${p.luria.b1}%</span></div>
-        <div class="bar-row"><span class="bar-lbl">II Информационный</span><div class="bar-track"><div class="bar-fill" style="width:${p.luria.b2}%; background:#38BDF8;"></div></div><span class="bar-val">${p.luria.b2}%</span></div>
-        <div class="bar-row"><span class="bar-lbl">III Регуляторный</span><div class="bar-track"><div class="bar-fill" style="width:${p.luria.b3}%; background:#A78BFA;"></div></div><span class="bar-val">${p.luria.b3}%</span></div>
-        ${p.luria.bodyFirst ? `<div class="flag-box">⚠️ <b>Флаг I ФБМ (&gt;60%, А.В. Семенович):</b> начинайте гармонизацию с тела, дыхания и режима сна.</div>` : ""}
+        <div class="bar-row"><span class="bar-lbl">I Энергетический</span><div class="bar-track"><div class="bar-fill" style="width:${curLuria.b1}%; background:#F59E0B;"></div></div><span class="bar-val">${curLuria.b1}%</span></div>
+        <div class="bar-row"><span class="bar-lbl">II Информационный</span><div class="bar-track"><div class="bar-fill" style="width:${curLuria.b2}%; background:#38BDF8;"></div></div><span class="bar-val">${curLuria.b2}%</span></div>
+        <div class="bar-row"><span class="bar-lbl">III Регуляторный</span><div class="bar-track"><div class="bar-fill" style="width:${curLuria.b3}%; background:#A78BFA;"></div></div><span class="bar-val">${curLuria.b3}%</span></div>
+        ${curLuria.bodyFirst ? `<div class="flag-box">⚠️ <b>Флаг I ФБМ (&gt;60%, А.В. Семенович):</b> начинайте гармонизацию с тела, дыхания и режима сна.</div>` : ""}
         ${p.hpaOverload
           ? `<div class="flag-box">⚠️ <b>Флаг стресс-нагрузки (${p.antagCount} антагонистов ≥ 5):</b> обязательна ежедневная вечерняя разгрузка Кластера 5 (ГАМК, мелатонин, окситоцин).</div>`
           : `<div class="flag-box ok">✅ Антагонистов в матрице: ${p.antagCount} — перегруза симпато-адреналовой оси по числу антагонистов нет.</div>`}
