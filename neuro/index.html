@@ -235,6 +235,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="/js/activity_tracker.js" defer></script>
 </head>
 <body>
 
@@ -830,6 +831,7 @@ function selectRole(rid) {
   const m = SUB_HUBS[r.brain.subcortical_primary.name]?.mni || [0, 0, 0];
   document.getElementById("coordPill").textContent =
     `Роль ${rid}. ${r.role_name} · ${r.brain.subcortical_primary.name} · MNI (${m[0]}, ${m[1]}, ${m[2]} мм)`;
+  if (window.trLogActivity) window.trLogActivity("neuro_view", `Просмотр роли ${rid}. ${r.role_name}`);
 }
 
 function renderRightPanel() {
@@ -915,10 +917,107 @@ function renderRightPanel() {
   `;
 }
 
+let authCanonicalUid = null;
+let authUserDiag = null;
+let userCalcHistory = null;
+let historyPickerOpen = false;
+let historySearchQuery = "";
+let personalPosMode = "featured"; // "featured" | "all14"
+
+const POS_14_LABELS = [
+  "1. Глава 0–30 (День)",
+  "2. Глава 30–60 (Месяц)",
+  "3. Глава 60–90 (Год)",
+  "4. Общий потенциал",
+  "5. Жен. дуальность (внутр.)",
+  "6. Жен. дуальность (внешн.)",
+  "7. Муж. дуальность (внутр.)",
+  "8. Муж. дуальность (внешн.)",
+  "9. Главный мотив",
+  "10. Ключевое действие",
+  "11. Соц. результат",
+  "12. Страхи / зона стресса",
+  "13. Точка выхода / ресурс",
+  "14. Итоговый вектор"
+];
+
+function setPersonalPosMode(m) {
+  personalPosMode = m;
+  renderRightPanel();
+}
+
+async function toggleHistoryPicker() {
+  historyPickerOpen = !historyPickerOpen;
+  renderRightPanel();
+  if (historyPickerOpen && userCalcHistory === null && fbDb && authCanonicalUid) {
+    try {
+      const snap = await fbDb.collection("users").doc(authCanonicalUid).collection("calculations")
+        .orderBy("createdAt", "desc").limit(300).get();
+      userCalcHistory = snap.docs.map(doc => {
+        const d = doc.data() || {};
+        return {
+          id: doc.id,
+          name: d.name || d.clientName || d.title || "Без имени",
+          birthDate: d.birthDate || d.birth_date || d.date || "",
+          gender: d.gender || "М",
+          group: d.group || d.folder || ""
+        };
+      }).filter(x => x.birthDate);
+    } catch (err) {
+      userCalcHistory = [];
+    }
+    renderRightPanel();
+  }
+}
+
+function updateHistorySearch(val) {
+  historySearchQuery = val || "";
+  const listEl = document.getElementById("neuroHistoryList");
+  if (listEl) listEl.innerHTML = buildHistoryRowsHtml();
+}
+
+function buildHistoryRowsHtml() {
+  if (userCalcHistory === null) {
+    return `<div style="padding:10px; font-size:12px; color:var(--muted);">Загрузка истории расчётов из базы…</div>`;
+  }
+  const q = historySearchQuery.trim().toLowerCase();
+  const filtered = userCalcHistory.filter(h => {
+    if (!q) return true;
+    return `${h.name} ${h.birthDate} ${h.group}`.toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    return `<div style="padding:10px; font-size:12px; color:var(--muted);">Ничего не найдено в истории расчётов.</div>`;
+  }
+  return filtered.slice(0, 60).map(h => {
+    const safeName = String(h.name).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    const safeDate = String(h.birthDate).replace(/'/g, "\\'");
+    const safeGender = String(h.gender || "М").toUpperCase().startsWith("Ж") ? "Ж" : "М";
+    const grp = h.group ? ` <span style="color:var(--cyan);">[${h.group}]</span>` : "";
+    return `<div onclick="pickHistoryCalc('${safeDate}', '${safeName}', '${safeGender}')" style="padding:8px 10px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;" onmouseover="this.style.background='#13224a'" onmouseout="this.style.background='transparent'">
+      <span><b>${h.name}</b>${grp}</span>
+      <span style="color:var(--gold);">${h.birthDate} · ${safeGender}</span>
+    </div>`;
+  }).join("");
+}
+
+function pickHistoryCalc(dateStr, name, gender) {
+  historyPickerOpen = false;
+  const res = calculateIDP(dateStr, name, gender);
+  if (!res) { alert("Некорректная дата в записи истории: " + dateStr); return; }
+  personalState = res;
+  mode = "personal";
+  updateModeTabs();
+  renderRightPanel();
+  drawAllSlices();
+  document.getElementById("coordPill").textContent =
+    `Из истории: ${res.name} (${res.birthDate}, ${res.gender}) · Стресс X: ${res.stressRole.role_name} · Ресурс Y: ${res.balanceRole.role_name}`;
+  if (window.trLogActivity) window.trLogActivity("calc_idp", `Нейрокарта из истории: ${res.name} (${res.birthDate}, ${res.gender})`);
+}
+
 function renderPersonalPanel(panel) {
-  const defDate = personalState ? personalState.birthDate : "29.03.1988";
-  const defName = personalState ? personalState.name : "Олег";
-  const defGender = personalState ? personalState.gender : "М";
+  const defDate = personalState ? personalState.birthDate : (authUserDiag?.birthDate || "29.03.1988");
+  const defName = personalState ? personalState.name : (authUserDiag?.name || "Пользователь");
+  const defGender = personalState ? personalState.gender : (authUserDiag?.gender || "М");
 
   let resultHtml = "";
   if (personalState) {
@@ -928,17 +1027,36 @@ function renderPersonalPanel(panel) {
     const baAct = p.balanceRole.practices.activate_when_low.map(x => `
       <div class="pr-card"><div class="pr-name">▲ ${x.name} (${x.duration})</div><div class="pr-meta">🎯 ${x.target_hormone}</div><div>${x.how}</div></div>`).join("");
 
+    const featuredChips = `
+      <span class="pos-chip" onclick="selectRole(${p.motiveRole.role_id})">🎯 Мотив (9): <b>${p.motiveRole.role_id}. ${p.motiveRole.role_name}</b></span>
+      <span class="pos-chip" onclick="selectRole(${p.actionRole.role_id})">🛠 Действие (10): <b>${p.actionRole.role_id}. ${p.actionRole.role_name}</b></span>
+      <span class="pos-chip stress" onclick="selectRole(${p.stressRole.role_id})">⚡ Стресс X: <b>${p.stressRole.role_id}. ${p.stressRole.role_name}</b></span>
+      <span class="pos-chip resource" onclick="selectRole(${p.balanceRole.role_id})">🌱 Антистресс Y: <b>${p.balanceRole.role_id}. ${p.balanceRole.role_name}</b></span>
+      <span class="pos-chip" onclick="selectRole(${p.fearRole.role_id})">💭 Страхи (12): <b>${p.fearRole.role_id}. ${p.fearRole.role_name}</b></span>
+      <span class="pos-chip" onclick="selectRole(${p.exitRole.role_id})">🚪 Выход (13): <b>${p.exitRole.role_id}. ${p.exitRole.role_name}</b></span>
+    `;
+
+    const all14Chips = p.nums.map((num, idx) => {
+      const r = ROLES[roleKey(num)];
+      const cls = idx === 11 ? "stress" : (idx === 12 ? "resource" : "");
+      return `<span class="pos-chip ${cls}" onclick="selectRole(${r.role_id})">${POS_14_LABELS[idx]}: <b>${r.role_id}. ${r.role_name}</b></span>`;
+    }).join("") + `
+      <span class="pos-chip stress" onclick="selectRole(${p.stressRole.role_id})">⚡ Стресс X: <b>${p.stressRole.role_id}. ${p.stressRole.role_name}</b></span>
+      <span class="pos-chip resource" onclick="selectRole(${p.balanceRole.role_id})">🌱 Антистресс Y: <b>${p.balanceRole.role_id}. ${p.balanceRole.role_name}</b></span>
+    `;
+
     resultHtml = `
-      <div class="sec-title">🧬 Профиль мозга: ${p.name} (${p.birthDate}, ${p.gender})</div>
+      <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span>🧬 Профиль мозга: ${p.name} (${p.birthDate}, ${p.gender})</span>
+        <span style="display:flex; gap:5px;">
+          <button class="btn sm ${personalPosMode === 'featured' ? 'active' : ''}" onclick="setPersonalPosMode('featured')">⭐ Избранные</button>
+          <button class="btn sm ${personalPosMode === 'all14' ? 'active' : ''}" onclick="setPersonalPosMode('all14')">🗺 Все 14 позиций</button>
+        </span>
+      </div>
       <div class="kv-box">
         <div><b>Ведущие гормоны матрицы:</b> <span style="color:var(--gold);">${p.topHormones.slice(0,3).join(", ")}</span></div>
         <div class="pos-chip-list">
-          <span class="pos-chip" onclick="selectRole(${p.motiveRole.role_id})">🎯 Мотив: <b>${p.motiveRole.role_id}. ${p.motiveRole.role_name}</b></span>
-          <span class="pos-chip" onclick="selectRole(${p.actionRole.role_id})">🛠 Действие: <b>${p.actionRole.role_id}. ${p.actionRole.role_name}</b></span>
-          <span class="pos-chip stress" onclick="selectRole(${p.stressRole.role_id})">⚡ Стресс X: <b>${p.stressRole.role_id}. ${p.stressRole.role_name}</b></span>
-          <span class="pos-chip resource" onclick="selectRole(${p.balanceRole.role_id})">🌱 Антистресс Y: <b>${p.balanceRole.role_id}. ${p.balanceRole.role_name}</b></span>
-          <span class="pos-chip" onclick="selectRole(${p.fearRole.role_id})">💭 Страхи (12): <b>${p.fearRole.role_id}. ${p.fearRole.role_name}</b></span>
-          <span class="pos-chip" onclick="selectRole(${p.exitRole.role_id})">🚪 Выход (13): <b>${p.exitRole.role_id}. ${p.exitRole.role_name}</b></span>
+          ${personalPosMode === "all14" ? all14Chips : featuredChips}
         </div>
       </div>
 
@@ -959,10 +1077,23 @@ function renderPersonalPanel(panel) {
     `;
   }
 
+  const historyDrawerHtml = historyPickerOpen ? `
+    <div class="kv-box" style="margin-bottom:12px; border-color:var(--cyan);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b style="color:var(--gold);">📜 Поиск матрицы в истории расчётов</b>
+        <button class="btn sm" onclick="toggleHistoryPicker()">✕</button>
+      </div>
+      <input class="inp" value="${historySearchQuery.replace(/"/g, '&quot;')}" placeholder="🔍 Поиск по имени, дате или папке…" oninput="updateHistorySearch(this.value)" style="margin-bottom:8px;" />
+      <div id="neuroHistoryList" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; background:#060c1d;">
+        ${buildHistoryRowsHtml()}
+      </div>
+    </div>
+  ` : "";
+
   panel.innerHTML = `
     <h2 style="margin:0 0 6px; font-size:18px; color:var(--gold);">✨ Персональная 3D-нейрокарта матрицы</h2>
     <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted);">
-      Введите дату рождения, чтобы увидеть тепловую карту активности зон мозга (красный пульс — зона стресса X, изумрудный — антистресс Y).
+      Введите дату рождения или выберите расчёт из истории, чтобы увидеть тепловую карту активности зон мозга (красный пульс — зона стресса X, изумрудный — антистресс Y).
     </p>
     <div class="matrix-form">
       <input id="inpDate" class="inp" value="${defDate}" placeholder="ДД.ММ.ГГГГ" />
@@ -973,6 +1104,11 @@ function renderPersonalPanel(panel) {
       </select>
       <button class="btn active" onclick="runPersonalCalc()">Построить</button>
     </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <button class="btn sm gold" onclick="toggleHistoryPicker()">📜 Выбрать матрицу из истории</button>
+      ${authUserDiag?.birthDate ? `<button class="btn sm" onclick="pickHistoryCalc('${authUserDiag.birthDate}', '${String(authUserDiag.name).replace(/'/g, "\\'")}', '${authUserDiag.gender}')">👤 Моя матрица (${authUserDiag.name})</button>` : ""}
+    </div>
+    ${historyDrawerHtml}
     ${resultHtml}
   `;
 }
@@ -993,6 +1129,7 @@ function runPersonalCalc() {
   drawAllSlices();
   document.getElementById("coordPill").textContent =
     `Персональная карта: ${res.name} (${res.birthDate}, ${res.gender}) · Стресс X: ${res.stressRole.role_name} · Ресурс Y: ${res.balanceRole.role_name}`;
+  if (window.trLogActivity) window.trLogActivity("calc_idp", `Расчёт на /neuro: ${res.name} (${res.birthDate}, ${res.gender})`);
 }
 
 function toggleAspectPartner() {
@@ -1012,7 +1149,12 @@ function updateModeTabs() {
 function setMode(m) {
   mode = m;
   if (m === "personal" && !personalState) {
-    personalState = calculateIDP("29.03.1988", "Олег", "М");
+    if (authUserDiag && authUserDiag.birthDate) {
+      personalState = calculateIDP(authUserDiag.birthDate, authUserDiag.name, authUserDiag.gender);
+    }
+    if (!personalState) {
+      personalState = calculateIDP("29.03.1988", authUserDiag?.name || "Олег", authUserDiag?.gender || "М");
+    }
   }
   updateModeTabs();
   renderRightPanel();
@@ -1212,12 +1354,47 @@ async function handleSignOut() {
     showGateState("checking");
     try {
       const snap = await fbDb.collection("users").doc(user.uid).get();
-      const d = snap.exists ? (snap.data() || {}) : {};
+      let d = snap.exists ? (snap.data() || {}) : {};
+      const mergeNeuroDoc = (base, extra) => {
+        if (!extra) return base;
+        const m1 = Array.isArray(base.accessMarkers) ? base.accessMarkers : [];
+        const m2 = Array.isArray(extra.accessMarkers) ? extra.accessMarkers : [];
+        return {
+          ...base,
+          ...extra,
+          role: (String(base.role || "").toLowerCase() === "admin" || String(extra.role || "").toLowerCase() === "admin") ? "admin" : (extra.role || base.role || "user"),
+          pgmd: Math.max(Number(base.pgmd || 1), Number(extra.pgmd || 1)),
+          hasNeuroAccess: base.hasNeuroAccess === true || extra.hasNeuroAccess === true,
+          accessMarkers: Array.from(new Set([...m1, ...m2].map(x => String(x).toLowerCase()))),
+        };
+      };
+      authCanonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
+        ? String(d.linked_uid).trim()
+        : user.uid;
+      const candidateIds = [d.linked_uid, d.telegram_id]
+        .map(v => (v ? String(v).trim() : ""))
+        .filter(v => v && v !== user.uid);
+      for (const cid of Array.from(new Set(candidateIds))) {
+        try {
+          const lSnap = await fbDb.collection("users").doc(cid).get();
+          if (lSnap.exists) d = mergeNeuroDoc(d, lSnap.data() || {});
+        } catch (_) {
+          // Не блокируем доступ пользователю уровня < 100 при отсутствии прав на связанный документ
+        }
+      }
       const role = String(d.role || "user").toLowerCase();
       const pgmd = Number(d.pgmd || 1);
       const isAdmin = role === "admin" || pgmd >= 100;
-      const hasNeuro = d.hasNeuroAccess === true;
+      const markers = Array.isArray(d.accessMarkers) ? d.accessMarkers.map(x => String(x).toLowerCase()) : [];
+      const hasNeuro = d.hasNeuroAccess === true || markers.includes("neuro");
       const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";
+
+      const md = d.my_diagnostic || d.game_profile || {};
+      const mdDate = md.birth_date || md.birthDate || md.date || d.birthDate || d.birth_date || "";
+      const mdGender = String(md.gender || d.gender || "М").toUpperCase().startsWith("Ж") ? "Ж" : "М";
+      const mdName = md.name || displayName;
+      authUserDiag = { birthDate: mdDate, name: mdName, gender: mdGender };
+      if (window.trSetLogUser) window.trSetLogUser(user.uid, displayName);
 
       if (isAdmin || hasNeuro) {
         const badge = document.getElementById("userAccessBadge");

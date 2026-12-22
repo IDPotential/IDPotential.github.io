@@ -1,181 +1,162 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/">
-
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-
-  <!-- OWASP Headers via Meta Tags -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
   <meta name="referrer" content="origin-when-cross-origin">
-
   <meta name="description" content="Территория Развития — единая экосистема комплексного развития личности и бизнеса">
-
-  <!-- Google Sign-In (Required for Web) -->
-  <!-- REPLACE 'YOUR_WEB_CLIENT_ID' with the value from Google Cloud Console -> Credentials -> OAuth 2.0 Client IDs (Web application) -->
-  <meta name="google-signin-client_id"
-    content="583337444864-REPLACE_WITH_YOUR_ACTUAL_CLIENT_ID.apps.googleusercontent.com">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Территория Развития">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=3">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png?v=3" />
-
-  <title>Территория Развития — единая экосистема комплексного развития личности и бизнеса</title>
-  <link rel="manifest" href="manifest.json">
-
+  <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+  <title>Территория Развития</title>
+  <link rel="manifest" href="/manifest.json">
   <style>
-    /* Force Zoom SDK to fit within the Flutter Platform View container */
-    #zmmtg-root,
-    .main-layout,
-    .meeting-app,
-    .meeting-client,
-    canvas {
-      width: 100% !important;
-      height: 100% !important;
-      position: absolute !important;
-      top: 0 !important;
-      left: 0 !important;
-      background-color: black;
-    }
-
-    #zoom-meeting-container * {
-      box-sizing: border-box;
-    }
-
-    /* Ensure the container passed from Flutter is relative */
-    #zoom-meeting-container {
-      width: 100% !important;
-      height: 100% !important;
-      position: relative;
-      overflow: hidden;
-    }
-
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #070B1E;
-      color: #F8FAFC;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    #app-boot-splash {
+    #tenant-splash {
       position: fixed;
       inset: 0;
-      z-index: 99999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      background: radial-gradient(circle at 25% 20%, rgba(59,130,246,0.22), transparent 48%),
-                  radial-gradient(circle at 80% 80%, rgba(139,92,246,0.20), transparent 50%),
-                  #070B1E;
-      transition: opacity 0.25s ease;
+      gap: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      z-index: 9999;
     }
-    #app-boot-splash.fade-out {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .boot-ring {
-      width: 44px;
-      height: 44px;
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #a78bfa;
       border-radius: 50%;
-      border: 3px solid rgba(56, 189, 248, 0.2);
-      border-top-color: #38BDF8;
-      border-right-color: #A78BFA;
-      animation: bootSpin 0.85s linear infinite;
+      animation: spin 0.8s linear infinite;
     }
-    .boot-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: #FFFFFF;
-    }
-    .boot-sub {
-      font-size: 12.5px;
-      color: #94A3B8;
-    }
-    @keyframes bootSpin {
+    @keyframes spin {
       to { transform: rotate(360deg); }
     }
   </style>
 </head>
 
 <body>
-  <div id="app-boot-splash">
-    <img src="icons/Icon-192.png?v=3" alt="Территория Развития" style="width:88px;height:88px;border-radius:50%;box-shadow:0 0 28px rgba(245,194,92,0.32);" />
-    <div class="boot-ring" style="width:32px;height:32px;"></div>
-    <div class="boot-title">ТЕРРИТОРИЯ РАЗВИТИЯ</div>
-    <div class="boot-sub">Загрузка экосистемы…</div>
+  <div id="root"></div>
+  <div id="tenant-splash">
+    <div class="spinner"></div>
+    <div style="font-size: 14px; color: #cbd5e1;">Загрузка портала…</div>
   </div>
 
-  <!-- Zoom SDK, React & CryptoJS are lazy-loaded on demand inside zoom_service.js ONLY when joining an online game -->
-  <script src="zoom_service.js?v=1.61.8" defer></script>
-
   <script>
-    window.hideAppBootSplash = function () {
-      var sp = document.getElementById('app-boot-splash');
-      if (!sp || sp.dataset.hiding) return;
-      sp.dataset.hiding = '1';
-      sp.classList.add('fade-out');
-      setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 280);
-    };
-    // Safety fallback if app initialization takes unusually long
-    setTimeout(window.hideAppBootSplash, 10000);
-  </script>
-
-  <script>
-    // Lightweight one-time cleanup of legacy flutter_service_worker caches on version bump (0 overhead on repeat visits)
     (function () {
-      var APP_V = '1.61.16';
-      try {
-        if (localStorage.getItem('tr_sw_clean_v') === APP_V) return;
-        localStorage.setItem('tr_sw_clean_v', APP_V);
-      } catch (e) {}
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (regs) {
-          regs.forEach(function (r) {
-            var u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
-            if (u.indexOf('flutter_service_worker') !== -1) {
-              r.unregister();
-            }
-          });
-        }).catch(function () {});
+      var seg = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+      var reserved = { '': 1, 'festival': 1, 'game': 1, 'idp': 1, 'bot': 1, 'consult': 1, 'natali': 1, 'oleg': 1, 'ekaterina': 1, 'enent': 1, 'event': 1, 'video-room': 1, 'assets': 1, 'canvaskit': 1, 'icons': 1 };
+
+      function removeSplash() {
+        var splash = document.getElementById('tenant-splash');
+        if (splash) splash.remove();
       }
-      if ('caches' in window) {
-        caches.keys().then(function (keys) {
-          keys.forEach(function (k) {
-            if (k.indexOf('flutter') !== -1) caches.delete(k);
+
+      function bootFlutter() {
+        removeSplash();
+        var APP_V = '1.61.19';
+        try {
+          if (localStorage.getItem('tr_sw_clean_v') !== APP_V) {
+            localStorage.setItem('tr_sw_clean_v', APP_V);
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                regs.forEach(function (r) {
+                  var u = (r.active && r.active.scriptURL) || '';
+                  if (u.indexOf('flutter_service_worker') !== -1) r.unregister();
+                });
+              }).catch(function () {});
+            }
+            if ('caches' in window) {
+              caches.keys().then(function (keys) {
+                keys.forEach(function (k) { if (k.indexOf('flutter') !== -1) caches.delete(k); });
+              }).catch(function () {});
+            }
+          }
+        } catch (e) {}
+        var s = document.createElement('script');
+        s.src = '/flutter_bootstrap.js?v=1.61.19';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+
+      function mountEventPlatformSpa(title) {
+        if (title) document.title = title;
+        fetch('/testportal/index.html', { cache: 'no-store' })
+          .then(function (r) { return r.text(); })
+          .then(function (htmlText) {
+            var cssMatches = htmlText.match(/href="\.\/assets\/[^"]+\.css"/g) || [];
+            cssMatches.forEach(function (m) {
+              var rel = m.slice(6, -1).replace(/^\.\//, '');
+              var link = document.createElement('link');
+              link.rel = 'stylesheet';
+              link.href = '/testportal/' + rel;
+              document.head.appendChild(link);
+            });
+            var jsMatches = htmlText.match(/src="\.\/assets\/[^"]+\.js"/g) || [];
+            if (jsMatches.length === 0) {
+              bootFlutter();
+              return;
+            }
+            removeSplash();
+            jsMatches.forEach(function (m) {
+              var rel = m.slice(5, -1).replace(/^\.\//, '');
+              var script = document.createElement('script');
+              script.type = 'module';
+              script.crossOrigin = 'anonymous';
+              script.src = '/testportal/' + rel;
+              document.body.appendChild(script);
+            });
+          })
+          .catch(function () {
+            bootFlutter();
           });
-        }).catch(function () {});
+      }
+
+      if (seg === 'testportal') {
+        mountEventPlatformSpa('Портал управления мероприятием');
+        return;
+      }
+
+      if (seg && !reserved[seg] && /^[a-z][a-z0-9-]{1,31}$/.test(seg)) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () { if (controller) controller.abort(); }, 4500);
+        fetch('https://135.106.154.146.sslip.io/portal/api/tenants/resolve/' + encodeURIComponent(seg), {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            clearTimeout(timer);
+            if (data && data.exists) {
+              mountEventPlatformSpa(data.title || seg);
+              return;
+            }
+            bootFlutter();
+          })
+          .catch(function () {
+            clearTimeout(timer);
+            bootFlutter();
+          });
+      } else {
+        bootFlutter();
       }
     })();
   </script>
-
-  <script src="flutter_bootstrap.js?v=1.61.15" async></script>
 </body>
 
 </html>

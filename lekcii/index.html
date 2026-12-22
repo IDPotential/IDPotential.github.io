@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Световой Атлас · 13 органных систем и лекции Евгении Сергеевны — Территория Себя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #060b18;
+    --bg2: #0b1329;
+    --panel: rgba(13, 22, 46, 0.92);
+    --panel2: rgba(20, 33, 66, 0.92);
+    --border: rgba(148, 163, 184, 0.22);
+    --gold: #ffd07b;
+    --cyan: #5eead4;
+    --violet: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #f43f5e;
+    --ok: #10b981;
+    /* 7 Чистых лучей спектра */
+    --ray-r: #ef4444;
+    --ray-o: #f97316;
+    --ray-y: #eab308;
+    --ray-g: #22c55e;
+    --ray-c: #38bdf8;
+    --ray-b: #3b82f6;
+    --ray-v: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 18% 0%, #14224a 0%, #060b18 58%);
+    color: var(--text);
+    font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ШАПКА */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 22px;
+    background: rgba(9, 15, 34, 0.94);
+    border-bottom: 1px solid rgba(255, 208, 123, 0.22);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 25;
+  }
+  .brand-row { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+  .prism-badge {
+    width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+    background: conic-gradient(from 180deg, #ef4444, #f97316, #eab308, #22c55e, #38bdf8, #3b82f6, #a855f7, #ef4444);
+    padding: 2px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.38);
+  }
+  .prism-inner {
+    width: 100%; height: 100%; border-radius: 10px; background: #090f22;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .brand h1 { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--gold); letter-spacing: 0.2px; }
+  .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+
+  .mode-tabs { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: all .16s ease;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
+  .btn.active {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+  }
+  .btn.gold { background: rgba(255, 208, 123, 0.14); border-color: rgba(255, 208, 123, 0.45); color: var(--gold); }
+  .btn.gold:hover { background: rgba(255, 208, 123, 0.24); }
+  .btn.sm { padding: 6px 11px; font-size: 11.2px; }
+  .btn.ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+  .btn.ok.active { background: #059669; border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
+  .btn.warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+  .btn.warn.active { background: #d97706; border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(217,119,6,0.35); }
+  .btn.danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+  .btn.danger.active { background: #e11d48; border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(225,29,72,0.35); }
+
+  /* СЕТКА ОСНОВНОГО ЭКРАНА */
+  .layout {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 16px;
+    padding: 16px 20px 26px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; padding: 12px; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #132147 0%, #070d1e 76%);
+    border: 1px solid rgba(255, 208, 123, 0.22);
+  }
+  @media (max-width: 760px) { .canvas-wrap { height: 490px; } }
+  #stage2d { width: 100%; height: 100%; display: block; user-select: none; }
+
+  .svg-org { cursor: pointer; transition: opacity 0.24s ease, filter 0.24s ease; }
+  .svg-org:hover { filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 208, 123, 0.55)); }
+  .svg-org.active { opacity: 1 !important; filter: drop-shadow(0 0 12px rgba(255, 208, 123, 0.75)); }
+  .svg-org.dimmed { opacity: 0.22 !important; }
+  @keyframes pulseRing { 0%, 100% { transform: scale(1); opacity: 0.58; } 50% { transform: scale(1.22); opacity: 0.14; } }
+  @keyframes dashFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+  .pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulseRing 2.5s ease-in-out infinite; }
+  .pulse-ring.fast { animation-duration: 0.8s; }
+  .ray-flow { stroke-dasharray: 6 8; animation: dashFlow 1.8s linear infinite; }
+
+  .overlay-top, .overlay-bottom {
+    position: absolute; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
+  }
+  .overlay-top { top: 10px; }
+  .overlay-bottom { bottom: 10px; }
+  .overlay-top > *, .overlay-bottom > * { pointer-events: auto; }
+  .pill {
+    background: rgba(6, 11, 24, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cyan);
+    backdrop-filter: blur(6px);
+  }
+
+  .state-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 12px; padding: 11px 14px;
+    background: rgba(7, 13, 30, 0.85); border: 1px solid var(--border); border-radius: 16px;
+  }
+  .state-bar-label { font-size: 11px; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+  .state-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .slices-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 760px) { .slices-grid { grid-template-columns: 1fr; } }
+  .slice-box {
+    background: rgba(7, 13, 30, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 11px 12px;
+  }
+  .slice-title { font-size: 10.5px; color: var(--cyan); font-weight: 800; margin-bottom: 6px; letter-spacing: 0.4px; text-align: center; }
+  .slice-canvas { width: 100%; height: 116px; display: block; }
+  .slider-wrap { padding: 4px 2px 0; }
+  .slider-wrap input[type="range"] { width: 100%; accent-color: #a855f7; cursor: pointer; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .filters-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; margin-bottom: 8px; }
+  .chip {
+    font-size: 11px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: rgba(7, 13, 30, 0.85); color: var(--muted);
+    font-weight: 700; font-family: inherit; transition: all .15s;
+  }
+  .chip:hover { border-color: var(--cyan); color: #fff; }
+  .chip.active { color: #060b18; background: var(--gold); border-color: var(--gold); }
+
+  .organs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+    gap: 7px;
+  }
+  .org-btn {
+    text-align: left; padding: 8px 10px; border-radius: 14px;
+    border: 1px solid var(--border); background: rgba(7, 13, 30, 0.88); color: var(--text);
+    cursor: pointer; font-size: 11px; line-height: 1.28; font-family: inherit;
+    transition: all .15s;
+  }
+  .org-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .org-btn.selected { background: rgba(30, 58, 138, 0.42); border-width: 1.8px; box-shadow: 0 0 14px rgba(94, 234, 212, 0.22); }
+  .org-btn .oid { font-weight: 800; font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
+  .org-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+  .org-btn .osub { font-size: 9.8px; color: var(--muted); display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-spec { display: flex; gap: 2px; margin-top: 4px; height: 4px; border-radius: 4px; overflow: hidden; }
+  .mini-spec span { flex: 1; display: block; }
+
+  .detail-scroll { max-height: 920px; overflow-y: auto; padding-right: 6px; }
+  .detail-scroll::-webkit-scrollbar { width: 6px; }
+  .detail-scroll::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.35); border-radius: 6px; }
+
+  .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); margin: 14px 0 6px; font-weight: 800; }
+  .kv-box {
+    background: rgba(7, 13, 30, 0.85); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px 14px; font-size: 12.4px; line-height: 1.54; color: var(--text);
+  }
+  .spec-strip {
+    display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 8px 0 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .spec-strip span { flex: 1; }
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px;
+  }
+  @media (max-width: 600px) { .meta-grid { grid-template-columns: 1fr; } }
+  .meta-pill {
+    background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); border-radius: 12px;
+    padding: 7px 10px; font-size: 11.4px; line-height: 1.35;
+  }
+  .meta-pill b { color: var(--cyan); display: block; font-size: 9.8px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+
+  .pr-card {
+    background: rgba(7, 13, 30, 0.9); border-left: 3.5px solid var(--ok); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: 12.2px; line-height: 1.48;
+  }
+  .pr-card.warn { border-left-color: #f59e0b; }
+  .pr-card.danger { border-left-color: var(--danger); }
+  .pr-card.info { border-left-color: var(--violet); }
+  .pr-card .pr-name { font-weight: 800; color: #fff; margin-bottom: 3px; font-size: 12.4px; }
+  .pr-card .pr-meta { font-size: 10.6px; color: var(--cyan); font-weight: 700; margin-bottom: 4px; }
+
+  .pair-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(255, 208, 123, 0.08); border: 1px solid rgba(255, 208, 123, 0.35);
+    border-radius: 16px; padding: 11px 13px; margin-top: 10px; font-size: 12px;
+  }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 11.6px; }
+  .bar-lbl { width: 156px; color: var(--muted); flex-shrink: 0; font-weight: 600; }
+  .bar-track { flex: 1; height: 9px; background: rgba(148, 163, 184, 0.16); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-val { width: 48px; text-align: right; font-weight: 800; font-size: 11.2px; }
+
+  .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11.5px; margin-top: 8px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+  .cmp-table th, .cmp-table td { border-bottom: 1px solid rgba(148,163,184,0.14); padding: 8px 9px; text-align: left; vertical-align: top; line-height: 1.38; }
+  .cmp-table th { background: rgba(37, 99, 235, 0.35); color: var(--gold); font-weight: 800; font-size: 10.8px; }
+  .cmp-table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+
+  /* Breath pacer */
+  .breath-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: rgba(7, 13, 30, 0.9); border: 1px solid rgba(94, 234, 212, 0.25);
+    border-radius: 18px; padding: 16px; margin-top: 8px; text-align: center;
+  }
+  .breath-orb {
+    width: 114px; height: 114px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(94, 234, 212, 0.45), rgba(168, 85, 247, 0.25));
+    border: 2.5px solid var(--cyan);
+    box-shadow: 0 0 28px rgba(94, 234, 212, 0.28);
+    transition: transform 0.25s linear;
+  }
+  .breath-phase { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .breath-sec { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+  /* Personal Matrix Form */
+  .matrix-form { display: grid; grid-template-columns: 1.1fr 1.1fr 0.65fr auto; gap: 7px; margin-bottom: 10px; }
+  @media (max-width: 640px) { .matrix-form { grid-template-columns: 1fr 1fr; } }
+  .inp {
+    background: #070f24; color: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-family: inherit; width: 100%;
+  }
+  .pos-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pos-chip {
+    background: #0a1430; border: 1px solid var(--border); border-radius: 10px;
+    padding: 5px 8px; font-size: 11px; cursor: pointer; transition: all .14s;
+  }
+  .pos-chip:hover { border-color: var(--gold); }
+  .pos-chip.stress { border-color: var(--danger); background: rgba(244, 63, 94, 0.16); }
+  .pos-chip.resource { border-color: var(--ok); background: rgba(16, 185, 129, 0.16); }
+
+  footer {
+    text-align: center; padding: 12px 18px 24px; font-size: 11.2px; color: var(--muted);
+    max-width: 1480px; margin: 0 auto; line-height: 1.55;
+  }
+
+  /* AUTH GATE OVERLAY (admin_only — единый стандарт territory.website) */
+  #authGate {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at 25% 15%, #19295c 0%, #050a18 68%);
+  }
+  .auth-card {
+    width: 100%; max-width: 460px;
+    background: rgba(13, 22, 48, 0.97);
+    border: 1px solid rgba(255, 208, 123, 0.34);
+    border-radius: 26px; padding: 30px 26px;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+    text-align: center;
+  }
+  .auth-icon { margin-bottom: 12px; display: flex; justify-content: center; }
+  .auth-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--gold); }
+  .auth-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .auth-form input {
+    width: 100%; background: #070f26; color: #f8fafc;
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; font-size: 13.5px; font-family: inherit; outline: none;
+  }
+  .auth-form input:focus { border-color: var(--cyan); }
+  .auth-err {
+    display: none; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fecdd3; border-radius: 12px; padding: 9px 11px; font-size: 12.5px; margin-bottom: 10px;
+  }
+  .auth-user-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #bae6fd; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700;
+  }
+  .access-marker-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(124, 58, 237, 0.28); border: 1px solid rgba(167, 139, 250, 0.45);
+    color: #e9d5ff; border-radius: 999px; padding: 5px 10px; font-size: 10.8px; font-weight: 700;
+  }
+  .spinner {
+    width: 38px; height: 38px; margin: 12px auto 14px;
+    border: 3px solid rgba(94, 234, 212, 0.2); border-top-color: var(--cyan);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="/js/activity_tracker.js" defer></script>
+</head>
+<body>
+
+<!-- AUTH GATE (territory.website/lekcii/ — доступ только авторизованным администраторам) -->
+<div id="authGate" style="display:flex;">
+  <div class="auth-card">
+    <div id="authChecking">
+      <div class="spinner"></div>
+      <h2>Проверка уровня доступа</h2>
+      <p>Проверяем авторизацию на платформе «Территория Себя» и права администратора для раздела <b>«Световой Атлас · Лекции»</b>...</p>
+    </div>
+
+    <div id="authLogin" style="display:none;">
+      <div class="auth-icon">
+        <div class="prism-badge" style="width:52px;height:52px;border-radius:16px;"><div class="prism-inner" style="font-size:24px;border-radius:14px;">🌈</div></div>
+      </div>
+      <h2>Закрытый раздел · Лекции и 13 систем</h2>
+      <p>Интерактивная визуализация органно-световой таблицы и понятийного аппарата лекций Евгении Сергеевны сейчас открыта <b>только для авторизованных администраторов</b> (маркер доступа: <code>hasLekciiAccess</code> · уровень <code>admin_only</code>).</p>
+      <div id="authErrBox" class="auth-err"></div>
+      <form class="auth-form" onsubmit="handleEmailLogin(event)">
+        <input type="email" id="authEmail" placeholder="Email администратора" required autocomplete="email" />
+        <input type="password" id="authPass" placeholder="Пароль" required autocomplete="current-password" />
+        <button type="submit" class="btn active" id="authSubmitBtn" style="width:100%; padding:11px;">Войти по Email и паролю</button>
+      </form>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+        <button class="btn" onclick="handleGoogleLogin()" style="width:100%; padding:10px;">Войти через Google</button>
+        <a class="btn gold" href="/" style="text-decoration:none; display:block; padding:10px;">Войти через Telegram на платформе →</a>
+      </div>
+    </div>
+
+    <div id="authDenied" style="display:none;">
+      <div class="auth-icon" style="font-size:40px;">⛔</div>
+      <h2>Доступ ограничен</h2>
+      <p id="authDeniedText">Раздел «Лекции и 13 органных систем» находится в закрытом режиме и сейчас доступен только авторизованным администраторам.</p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="handleSignOut()" style="width:100%; padding:10px;">Сменить аккаунт</button>
+        <a class="btn gold" href="/" style="text-decoration:none; display:block; padding:10px;">← Вернуться на territory.website</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION SHELL -->
+<div id="appShell" style="display:none;">
+<header>
+  <div class="brand-row">
+    <div class="prism-badge"><div class="prism-inner">🌈</div></div>
+    <div class="brand">
+      <h1>Световой Атлас · 13 органных систем и Лекции</h1>
+      <p>7 чистых лучей (К–Ф) + 6 составных оболочек · Понятийный аппарат @lekcii_evgenii_sergeevny · Мост к ИДП и гормонам</p>
+    </div>
+  </div>
+  <div class="mode-tabs">
+    <span id="userAccessBadge" class="auth-user-badge" style="display:none;"></span>
+    <span id="accessLevelBadge" class="access-marker-pill" title="Текущая политика доступа к разделу">🔒 admin_only</span>
+    <button id="tabAtlas" class="btn active" onclick="setMode('atlas')">🌈 13 систем</button>
+    <button id="tabGlossary" class="btn" onclick="setMode('glossary')">🧭 Лекции и аппарат</button>
+    <button id="tabIdp" class="btn" onclick="setMode('idp')">🧬 ИДП и Гормоны</button>
+    <button id="tabMatrix" class="btn" onclick="setMode('matrix')">✨ Моя матрица</button>
+    <a class="btn gold" href="/" style="text-decoration:none;">← На платформу</a>
+    <button id="signOutHeaderBtn" class="btn sm" style="display:none;" onclick="handleSignOut()">Выйти</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ЛЕВАЯ КОЛОНКА: ИНТЕРАКТИВНЫЙ 2D-АТЛАС 13 ОРГАНОВ + СПЕКТР + РЕЖИМ НОРМА/ОТКАЗ + МИНИ-ОСЦИЛЛОГРАММЫ -->
+  <section class="card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <svg id="stage2d" viewBox="0 0 780 600" preserveAspectRatio="xMidYMid meet" aria-label="Интерактивная схема 13 органных систем и световых лучей"></svg>
+      <div class="overlay-top">
+        <span class="pill" id="coordPill">Кликните на орган, чистый луч слева или оболочку справа</span>
+        <span class="pill" id="statePill" style="color:#6ee7b7; border-color:rgba(16,185,129,0.45);">Режим: 8.1 Норма (Свет и радость)</span>
+      </div>
+      <div class="overlay-bottom">
+        <span class="pill" style="color:var(--gold);">● 7 чистых («текучих») лучей   ◆ 6 составных («костных») оболочек</span>
+        <span class="pill" id="shiftPill" style="color:#cbd5e1;">Триангуляция Орган→ИДП→Гормон: r = 0.947</span>
+      </div>
+    </div>
+
+    <!-- СИМУЛЯТОР СОСТОЯНИЯ СИСТЕМЫ: 8.1 НОРМА / 8.2 СОВРЕМЕННОЕ / 9 ОТКАЗ -->
+    <div class="state-bar">
+      <span class="state-bar-label">Состояние (колонка таблицы):</span>
+      <div class="state-btns">
+        <button id="stNorma" class="btn sm ok active" onclick="setSystemState('norma')">✨ 8.1 Норма (+)</button>
+        <button id="stModern" class="btn sm warn" onclick="setSystemState('modern')">⚖️ 8.2 Современное (±)</button>
+        <button id="stOtkaz" class="btn sm danger" onclick="setSystemState('otkaz')">⚠️ 9 Отказ / Распад (−)</button>
+      </div>
+    </div>
+
+    <!-- 2 СИНХРОНИЗИРОВАННЫЕ ПАНЕЛИ: УРОВЕНЬ «АНАЛИЗАТОРА» И БИОХИМИЧЕСКАЯ ОСЦИЛЛОГРАММА -->
+    <div class="slices-grid">
+      <div class="slice-box">
+        <div class="slice-title">ШКАЛА «РАДОСТЬ ↔ АНАЛИЗАТОР» (СОМНЕНИЯ / ДВОЙСТВЕННОСТЬ)</div>
+        <canvas id="diagAnalyzer" class="slice-canvas" style="height:82px;"></canvas>
+        <div class="slider-wrap">
+          <input type="range" id="analyzerSlider" min="0" max="100" value="15" oninput="onAnalyzerSlide(this.value)" />
+          <div class="slider-labels">
+            <span>Радость / Тишина: <b id="lblJoy">85%</b></span>
+            <span>Анализатор / Отказ: <b id="lblAn">15%</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="slice-box">
+        <div class="slice-title">НЕЙРОЭНДОКРИННАЯ ВОЛНА ОРГАНА (РЕСУРС vs СТРЕСС)</div>
+        <canvas id="diagWave" class="slice-canvas" style="height:122px;"></canvas>
+      </div>
+    </div>
+
+    <!-- ФИЛЬТРЫ И СЕТКА 13 ОРГАННЫХ СИСТЕМ -->
+    <div id="organControls">
+      <div class="filters-row" id="organFilters"></div>
+      <div class="organs-grid" id="organsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ПРАВАЯ КОЛОНКА: ПОДРОБНЫЙ РАЗБОР ОРГАНА / ПОНЯТИЙНОГО АППАРАТА / ИДП / МАТРИЦЫ -->
+  <aside class="card detail-scroll" id="rightPanel"></aside>
+</main>
+
+<footer>
+  Визуализация построена по сводной таблице «Таблица_общая_1(1).xls» (лист «12-13»), лекциям канала @lekcii_evgenii_sergeevny (октябрь–декабрь 2026) и корреляционному анализу с нейроэндокринной моделью ИДП (тест Мантеля: триангуляция r = 0.947, p = 0.0001; TF-IDF Органы×Гормоны r = 0.311, 12/13 Топ-3/5).
+  Материалы носят образовательно-исследовательский и немедикаментозный характер и не заменяют очную консультацию врача.
+</footer>
+</div>
+
+<script>
+// ============================================================================
+// 1. КОНФИГУРАЦИЯ УРОВНЕЙ ДОСТУПА (ADMIN_ONLY — АНАЛОГИЧНО /introsfera/)
+// ============================================================================
+const ACCESS_POLICY = {
+  mode: "admin_only",                     // "admin_only" | "marker_or_admin" | "tier_or_admin" | "public"
+  requiredMarkerField: "hasLekciiAccess",
+  requiredAccessTag: "lekcii",
+  minPgmdLevel: 50,
+  adminPgmdThreshold: 100,
+  requireAuth: true
+};
+
+// ============================================================================
+// 2. ДАННЫЕ 13 ОРГАННЫХ СИСТЕМ, КОРРЕЛЯЦИЙ ИДП И ПОНЯТИЙНОГО АППАРАТА ЛЕКЦИЙ
+// ============================================================================
+const ORGANS = [{"id": "liver", "no": "12(3)", "idx": 1, "name": "Печень, желчный пузырь, язык", "short": "Печень", "isPure": true, "rayRank": 1, "rayHex": "#ef4444", "colorSeq": "к", "colorsHex": ["#ef4444"], "stihiya": "Эфир алкоголь алкоголь Марс", "kto": "друг", "proj": "Красный намерение, агрессия, охват", "telo": "СИЛА ЭФФЕКТ", "norma": "Включение в жизнь Тепло: вынесение и поглощение. Комфорт. Присутствие и прикосновение, поглощение и узнавание себя и других (ты - другой, ты - друг). Ты задаешь силу и скорость проявлениям \"хочу\", присутствия в тебе и твоего во всем. Цвето и свето поглощение и проявление. Будда", "modern": "Поддержание жизни. Подогрев органов и сред для обмена веществ. Обмен информацией для создания иллюзий, событий и присутствие в обществе, группе. Магия, подавление, сила возвращения к известному повтору без и ошибок \"друзей\". Недовольство имеющимся.", "hochu": "веселья", "zapoved": "Чти Отца", "personaMod": "Жуков Г.К.", "otkaz": "Агрессия, поиск причин беды, отказ по правилам, произведение эффекта; отрывать. Терять; синяки, пятна, сказочное сознание, гордыня, аллергия, алкоголь, одиночество. (\"щ\" в речи, мат, хамоватость) Черчиль", "sub9": {"Функция": "производить эффект, отрывать, терять", "Профессия": "массовики клоуны подсобники менеджеры по продажам", "Запах": "кала", "Страх": "смерти крови пещеры", "Замена": "жир", "Грех": "гнев, чрезмерное упования на Бога, самонадеяние"}, "svet": "Каждый луч спектра сгущается строго в определенную форму, колонию клеток, организм, всегда послушный отправному импульсу и заданному направлению дальнейшего развития, реализации светоконкретики. Свет всегда есть. Каждый луч, побывавший в очередной форме, воссоздает себя, утверждая свое вечное стремление к совершенствованию. Свет хорош, его производные всегда направлены к благу, даже являясь для чего-то препятствием, темой для осуждения, болью и якобы вредом. У многокомпонентных или переходных форм (человек) боль, препятствия, суд, одиночество сопровождают моменты распада на состовляющие лучи. Форма зависит от работающего в ней света. При выходе из строя какой-то системы меняется вид и суть всего организма. Внешние данные меняются однообразно в зависимости от оставшегося доминирующего луча или указывая на уход других лучей. \"Образ Божий\" ускользает, остается \"Подобие\", которое также видоизменится после смерти (потери всех лучей) организма. Когда человек зациклен на однообразном поведении и бездействии, он теряет потребность в дружбе. Тогда Бес либо защищает, предупреждает его об опасности, входит в него, усиливая другие работающие лучи и привлекает тех, кому дорог этот человек к действию. Либо, если все остальные лучи вышли вон, забирает его красный луч в свою форму и дает живым критерий опасности.", "sub10": {"Существа": "хамелеоны, пиявки, простейшие, ящеры", "Формы распада": "дауны, меченые, бесы"}, "mif": "гости, отгораживание, вещи, товар, паника, не дают, пища, жизнь, тепло", "month": "ВСЕ", "music": "Марш", "slovo": "ОТМЕНЯЮ", "fbm": [61.6, 5.3, 33.0], "topRoles": [{"num": 5, "name": "Лидер", "zone": "Самец", "cat": "Антагонист", "r": 0.743, "rho": 0.716, "q": 0.0023}, {"num": 1, "name": "Ученик", "zone": "Ученик", "cat": "Антагонист", "r": 0.716, "rho": 0.699, "q": 0.0034}, {"num": 11, "name": "Буря", "zone": "Сила", "cat": "Усилитель", "r": 0.687, "rho": 0.698, "q": 0.005}], "antiRole": {"num": 18, "name": "Архивариус", "r": -0.599}, "topHormones": [{"code": "H14", "name": "Тиреоидные (T3/T4)", "axis": "Щитовидная железа / NAc", "r": 0.78, "rho": 0.74, "q": 0.0006}, {"code": "H01", "name": "Дофамин (DA)", "axis": "NAc / VTA", "r": 0.765, "rho": 0.764, "q": 0.0006}, {"code": "H06", "name": "Тестостерон (T)", "axis": "Ось HPG / Премоторная", "r": 0.573, "rho": 0.562, "q": 0.0284}], "antiHormone": {"code": "H03", "name": "Серотонин (5-HT)", "r": -0.563}, "otkazHormones": [{"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.787}, {"code": "H06", "name": "Тестостерон (T)", "r": 0.602}], "stressShift": 0.892, "resourceShift": -0.656, "normStress": -0.343, "otkStress": 0.549, "normRes": 0.139, "otkRes": -0.518, "antidoteOrganId": "eyes", "antidotePair": "5–17 / 1–21", "antidoteText": "Лидер ↔ Отшельник / Ученик ↔ Мастер: переведите жар импульса и гнева в тишину Глаз/ушей (№11, 5-HT/ГАМК) и спокойный обмен Лимфы (№7).", "steps": [["Тело (I ФБМ · 62%)", "Тёплая вода и питание без перегруза, мягкий сброс желчи и адреналина через ритмичную ходьбу («марш») и телесное тепло."], ["Отключение Анализатора", "Перестать «отменять» реальность из обиды и искать виноватых; перевести гнев из борьбы за эффект в живой интерес и игру (1.Ученик)."], ["Норма отношений («друг»)", "Живое прикосновение, искреннее тепло и радость присутствия без подавления и гордыни."]]}, {"id": "gut", "no": "13(4)", "idx": 2, "name": "Кишечник, пищевод, желудок", "short": "Кишечник", "isPure": false, "rayRank": 0, "rayHex": "#c2410c", "colorSeq": "око", "colorsHex": ["#f97316", "#ef4444", "#f97316"], "stihiya": "ад костная Венера", "kto": "враг", "proj": "Бурый обострение, остановка", "telo": "СИЛА Сдержива-ние", "norma": "Все едино в тебе. Ты - пища. Место встречи изменить нельзя. Здесь уместно все всем (стихиям, мнениям, формам, средам). Самые лучшие способы совмещения крайностей, знакомства с новым старым; утилизация для общей пользы. Съел и этим стал, т.е. понял по-другому, увидел, что тебе вредит, останавливает. Простить врага в себе, принять, что враг помогает увидеть, что тебе мешает. Стать способным переварить, замешать знаемое и далекое; перемещаться за счет встречного потока. Войти как хлеб и вино в себя = взаимодействие, выбор. Шива", "modern": "Потреблять. Искать независимость от окружения и среды обитания, т.е. выявлять и исключать врага яд. Пища -враг, стыдиться навредить, испортить. Есть как украсть, следить сколько и почем. Получать результат. Украшать. Ощущать себя способным, живым. Брать верх, доказыват правоту", "hochu": "потворства своим слабостям", "zapoved": "не убий", "personaMod": "Рузвельт", "otkaz": "Новое, враг. Всех заставить…слушать, видеть, стоять, бояться. Болеть. Выявлять. Пусть мне плохо, но я не унесу с собой много врагов. Пища - культ Дю Финес", "sub9": {"Функция": "\"не пущать\" застой", "Профессия": "ломбард, сыск, разведка, пытки, проститутка, критики, эскорт, охранники, эстрадные певцы", "Запах": "пук", "Страх": "безденежья, несостоятельности, незаметности, голода, болезни", "Замена": "вода отек", "Грех": "самоуб-во, азартные игры, несоблюдение постов"}, "svet": "Упырь задирает живых людей своей алчностью, потребительством. Он изощренно доказывает всем, что его путь поедание - единственный. Пройдя через сосуществование с нелюдью, любой закрепляет в опыте, что нельзя есть", "sub10": {"Существа": "микробы, споры, вирусы, грибы", "Формы распада": "Упыри, иглы распада, терминатор"}, "mif": "мужчина, женщина, имение, пища, \"могу забыть\", въедливость, взаимность, устремление, глава семьи,", "month": "ИЮЛЬ РАК", "music": "Духовой оркестр", "slovo": "ВСКРЫТЬ", "fbm": [63.1, 2.0, 34.9], "topRoles": [{"num": 16, "name": "Чистильщик", "zone": "Разрушение", "cat": "Антагонист", "r": 0.689, "rho": 0.707, "q": 0.005}, {"num": 13, "name": "Феникс", "zone": "Трансформация", "cat": "Антагонист", "r": 0.578, "rho": 0.537, "q": 0.0345}, {"num": 11, "name": "Буря", "zone": "Сила", "cat": "Усилитель", "r": 0.451, "rho": 0.518, "q": 0.1085}], "antiRole": {"num": 14, "name": "Дипломат", "r": -0.48}, "topHormones": [{"code": "H02", "name": "Норадреналин / Адреналин", "axis": "РФ (ARAS / LC)", "r": 0.648, "rho": 0.677, "q": 0.0087}, {"code": "H08", "name": "Кортизол (ось HPA)", "axis": "Надпочечники / Миндалина", "r": 0.572, "rho": 0.599, "q": 0.0284}, {"code": "H05", "name": "Вазопрессин (AVP)", "axis": "Гипоталамус PVN / BNST", "r": 0.477, "rho": 0.544, "q": 0.078}], "antiHormone": {"code": "H12", "name": "Эндорфины / Опиоиды", "r": -0.505}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.591}, {"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.562}], "stressShift": 0.685, "resourceShift": -0.69, "normStress": -0.131, "otkStress": 0.554, "normRes": 0.276, "otkRes": -0.414, "antidoteOrganId": "heart", "antidotePair": "6–16", "antidoteText": "Искуситель ↔ Чистильщик: задайте созидательную цель и тепло Сердца (№1, Эндорфины) и Кожи (№10), чтобы очищение не превращалось в саморазрушение.", "steps": [["Тело (I ФБМ · 63%)", "Спокойный приём тёплой пищи без «заедания тревоги» и гаджетов — выключить кортизол и спазм ЖКТ до еды."], ["Отключение Анализатора", "Принцип нормы: «принять врага как указатель» — увидеть, что именно пора переварить и утилизировать для общей пользы."], ["Норма отношений («враг»)", "Свобода от культа еды и страха безденежья; смелое «ВСКРЫТЬ» устаревшее без злости и застоя."]]}, {"id": "heart", "no": "1", "idx": 3, "name": "сердце, сосуды", "short": "Сердце", "isPure": true, "rayRank": 2, "rayHex": "#f97316", "colorSeq": "о", "colorsHex": ["#f97316"], "stihiya": "огонь = текучая Солнце", "kto": "отец", "proj": "Воля утверждение", "telo": "Промысел Эстафета", "norma": "Монолит сердца и сосудов внутри человека=воплощение, центровка, вывернутая в миниатюру форма всего Мира, в котором все и всё произошли и существуют от одного Отца и внутри него. Малейшее неприятие или отделение от Целого отражается, травмирует, закупоривает сосуды и сердце. В сердце живет Единое всего и вся, Благо или Замысел Отца через Сына от умножения однажды явленного \"хорошо\". Сердце думает, как Отец обо всем; принимает в радости то, чему сын сказал \"нет\" или \"да\", это вносит в Замысел новую простоту и единение, обновление и смысл, дает материал для нового Творения и Гибель, отпадание и грязь - не для терпения суда-муки или испытания, отрицания. Это барьеры, заслоны от неконкретного, размытого, сомневающегося, неуверенного \"да\" и \"нет\" от попыток отъема части от Целого, которые погубят все созданное. Это не заставляет понять, а просто и понятно, все у каждого в сердце, через Сущего в Отце Сына, как возможность меняться без потерь, времени и расстояния. Св. Спиридон", "modern": "Берет на себя ответственность за все проявления человека; переживает скорби; радуется; толкает кровь, питает все органы. Связано с наследственным фактором, щедростью и скупостью. Его надо беречь от нагрузки, агрессивной среды, инфаркта, давления. Сердце = настроение, кровь = твое здоровье, сосуды = варикоз, халестерин.", "hochu": "гармонии", "zapoved": "я Бог твой", "personaMod": "Де Голь", "otkaz": "Признаки нарушения связи человека со своим сердцем: частое моргание, суета, давление (высокое/низкое), нос выражен, волосы не лежат, преувеличение бед, терпения, нагрузки. Одиночество. Поношенность одежды, лица, мыслей. Сталин", "sub9": {"Функция": "нарушение целостности втирание: \"я хороший и тебе от меня будет хорошо", "Профессия": "сетевой маркетинг, священники, телохранители, сектанты, староверы, реелторы, адвокаты, судьи, бандиты", "Запах": "жженого сахара", "Страх": "холода; одиночества; темноты; воздействия колдунов; сомнения в себе", "Замена": "боль", "Грех": "неблагодарность, скупость, осуждение"}, "svet": "Д. не человек. Он имеет власть над всем, что может запихнуть в себя человек для потери целостности, но не над Сыном Божьим. Если его не будет, неразумные, несытые сердца очнутся в других, нечеловеческих проявлениях (птицы, рыбы и т.д.) и будут на новом круге искать Отца", "sub10": {"Существа": "насекомые; змеи", "Формы распада": "Д."}, "mif": "все насилует, не могу не кричать, ругать \"я люблю, чтобы так…\" средство и цель дом, благо стремление \"все несу им…\"", "month": "АВГУСТ ЛЕВ", "music": "Пение соловья", "slovo": "Я ЕСМЬ", "fbm": [58.5, 16.7, 24.7], "topRoles": [{"num": 19, "name": "Меценат", "zone": "Богатство", "cat": "Усилитель", "r": 0.575, "rho": 0.579, "q": 0.0352}, {"num": 3, "name": "Мать", "zone": "Любовь", "cat": "Антагонист", "r": 0.555, "rho": 0.572, "q": 0.0459}, {"num": 12, "name": "Целитель", "zone": "Помощь", "cat": "Союзник", "r": 0.52, "rho": 0.53, "q": 0.0607}], "antiRole": {"num": 15, "name": "Провокатор", "r": -0.492}, "topHormones": [{"code": "H12", "name": "Эндорфины / Опиоиды", "axis": "Перегородка / Островок", "r": 0.615, "rho": 0.638, "q": 0.0157}, {"code": "H04", "name": "Окситоцин (OXT)", "axis": "Гипоталамус PVN / Перегородка", "r": 0.518, "rho": 0.543, "q": 0.064}, {"code": "H07", "name": "Эстрадиол / Прогестерон", "axis": "Ось HPG / Гипоталамус", "r": 0.497, "rho": 0.529, "q": 0.0683}], "antiHormone": {"code": "H08", "name": "Кортизол (ось HPA)", "r": -0.371}, "otkazHormones": [{"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.853}, {"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.53}], "stressShift": 0.965, "resourceShift": -0.987, "normStress": -0.332, "otkStress": 0.632, "normRes": 0.534, "otkRes": -0.453, "antidoteOrganId": "womb", "antidotePair": "3–19 (Синергия!)", "antidoteText": "Плодородная Почва (Мать ↔ Меценат, r_горм=+0.93): единственная ресурсная синергия — усиливайте сердечную щедрость телесной опорой Матки (№4) и Кожи (№10).", "steps": [["Тело (I ФБМ · 58%)", "Замедленный плавный выдох (повышает ВСР и гасит вазопрессиновый спазм сосудов +0.85!), мягкая кардио-ритмика и тепло."], ["Отключение Анализатора", "Убрать размытое сомнение («ни да, ни нет»); вернуться в ясную центровку «Я ЕСМЬ» и благодарность вместо осуждения."], ["Норма отношений («отец»)", "Единство с Целым, щедрость без жертвенности и радость, питающая все органы."]]}, {"id": "muscles", "no": "2", "idx": 4, "name": "мышцы", "short": "Мышцы", "isPure": false, "rayRank": 0, "rayHex": "#ea580c", "colorSeq": "ко", "colorsHex": ["#ef4444", "#f97316"], "stihiya": "металл = застывший огонь Меркурий", "kto": "жена", "proj": "Всполохи как огня Заполнение пустот", "telo": "Скопление, недостаток, перераспре-деление СИЛЫ", "norma": "Мощь человека в избирательности, подстройке напряжения; в моментальном узнавании ситуации и принятии необходимой для нее формы действия и движения. Мышца достигает результат импульсом, подчиняя себе любой объект или субъект. Мощь в узнавании встреченного, его намерений, дружелюбной подаче; помощи или сковывании неопределенного в себе, грозящего опасностью окружающим. Это защита и нападение, помощь и действие внутри Блага. Мышца подстроена как мысль - бесконтактно, работает даже во сне -раздвигает и сближает встречи, события, спортивные и другие достижения. Это внутренние часы, свобода от слежения за мелочами, умение присутствовать и слушать. Геракл", "modern": "Мышца - опорно-двигательная система. Она должна \"быть в форме\", иначе ты - слабак и жертва сильных. Она дает удовольствие и повторение движения, возможности получения благ. В случае пустоты жизни, мышца может быть спасением, чтобы скоротать время, отвлечь от дурного.", "hochu": "традиции", "zapoved": "День субботний", "personaMod": "Елизавета II", "otkaz": "Происходит желание быть как все, усреднение, т.к. миром правят однообразие и бесполезность любых усилий. Знания и навыки могут быть получены путем дрессировки, многократного повторения. Основная опасность инфаркт, спазм, импотенция. Деньги достаются усилиями и терпением, или демонстрацией немощи. Другой человек заметит тебя, если ты будешь ему полезен. Сталонне", "sub9": {"Функция": "дрессировка себя и других", "Профессия": "атлеты, дрессировщики, учителя, продавец, шиномантажник, ж/д рабочий, кузнецы, металлурги", "Запах": "Пота", "Страх": "застоя, опоздания, желание спрятаться", "Замена": "Долбеж, колы", "Грех": "Отчаяние, пристрастие к удовольствиям осуждение, неусердие"}, "svet": "Надо взять верх над всеми умниками и слабаками, показать им преимущества того, что могут другие - те, кто терпеливым повторением движений видоизменяют себя (бодибилдинг), позволяют использовать вас как пищу (вампиры), как толпу", "sub10": {"Существа": "куры реклама", "Формы распада": "вампиры оборотни"}, "mif": "быстрота решений, прикладной труд, усталость, работа для души, тело, образование, мощь, я - женщина, \"я все для других\", \"мне должны\"", "month": "СЕНТЯБРЬ ДЕВА", "music": "Попса", "slovo": "ЛАД СЛЕД", "fbm": [58.1, 1.8, 40.1], "topRoles": [{"num": 5, "name": "Лидер", "zone": "Самец", "cat": "Антагонист", "r": 0.733, "rho": 0.668, "q": 0.0026}, {"num": 11, "name": "Буря", "zone": "Сила", "cat": "Усилитель", "r": 0.676, "rho": 0.647, "q": 0.0064}, {"num": 8, "name": "Защитник", "zone": "Защита", "cat": "Союзник", "r": 0.665, "rho": 0.596, "q": 0.0074}], "antiRole": {"num": 21, "name": "Мастер", "r": -0.504}, "topHormones": [{"code": "H06", "name": "Тестостерон (T)", "axis": "Ось HPG / Премоторная", "r": 0.744, "rho": 0.708, "q": 0.0011}, {"code": "H02", "name": "Норадреналин / Адреналин", "axis": "РФ (ARAS / LC)", "r": 0.612, "rho": 0.614, "q": 0.016}, {"code": "H05", "name": "Вазопрессин (AVP)", "axis": "Гипоталамус PVN / BNST", "r": 0.477, "rho": 0.454, "q": 0.078}], "antiHormone": {"code": "H04", "name": "Окситоцин (OXT)", "r": -0.435}, "otkazHormones": [{"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.694}, {"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.613}], "stressShift": 0.52, "resourceShift": -0.564, "normStress": -0.009, "otkStress": 0.511, "normRes": 0.1, "otkRes": -0.464, "antidoteOrganId": "eyes", "antidotePair": "5–17", "antidoteText": "Лидер ↔ Отшельник (r_горм=−0.76): после мышечно-тестостеронового импульса обязательна тишина и парасимпатика Глаз/ушей (№11) и Почек (№8, Мелатонин/ГАМК).", "steps": [["Тело (I ФБМ · 58%)", "Уйти от механической «дрессировки» к избирательному движению в удовольствие: чередовать силовой импульс с глубоким расслаблением."], ["Отключение Анализатора", "Снять сценарий «меня заметят, только если я полезен и терплю»; вернуть контакт с внутренними часами без страха опоздать."], ["Норма отношений («жена»)", "«ЛАД / СЛЕД» — дружелюбная точность действия, защита без надрыва и спазма."]]}, {"id": "lungs", "no": "3", "idx": 5, "name": "легкие", "short": "Лёгкие", "isPure": true, "rayRank": 3, "rayHex": "#eab308", "colorSeq": "ж", "colorsHex": ["#eab308"], "stihiya": "воздух = разряжение энергии текучая Лунные узлы", "kto": "муж", "proj": "Окраска мысли эмоцией, усреднение", "telo": "Эмоция отношений, мысли как блоки эмоций окраски", "norma": "На уроках химии вы видели, как при слитии двух компонентов возникает новое; как воздух, ветер дождь меняют лицо гор, металлов, строений; как горит огонь при наличии воздуха. Такова суть общения людей - мы меняем и меняемся, узнаем истину и обозначаем свое присутствие, наполняемся друг другом, или отказываемся верить и замечать. Два легких в единой системе дают каждому человеку возможность находить с самим собой контакт, химическую реакцию узнавания - общения, подобия, согласия, собесед- ника. Воздух, вынесенный из легких содержит о тебе полную информацию, всех оговорок и лжи; знаний, мнений, эмоций, обращение в мир. Воздух несет тебя, тобой касается всего и вся, до чего иначе тебе не достать.Ты с воздухом получаешь призыв тех, кто тебя любит и ждет, ненавидит и грозит. Когда люди узнают друг друга, это говорит в них тот воздух, которым они уже заранее пропитались.Узнаваемый харизматичный человек создает воздушную волну, от которой никому не спрятаться. Пение усиливает воздушные колебания, выравнивает, рождает эмоции.Поцелуй создает информационный поток о двоих, как о едином целом. Общение - это нахождение друг в друге, когда нет того, кто/что далеко. Только ты и только то, что ты в себя впустил без оговорок и объяснений, без слов.Тебя впустят туда, куда ты постучишь. Архангел Гавриил", "modern": "Легкие дают органам кислород для обмена веществ. Если окружающая среда загрязнена,особенно в городе, дыхательная система подвергается опасности скудного снабжения и заражения вирусами.Пока мы живы - работает рефлекс вдоха и выдоха. Ощущение запаха - подарок нам для создания эмоций, ускорения внимания друг к другу к природе, или отвращения. При разговоре мы обмениваемся информацией, узнаем друг о друге, чувствуем близость или ложь, можем навязать свое или быть обманутыми. Общение - это обсуждение, возможность побыть рядом, времяпроведение. У тебя всегда есть в запасе суррогат - телефон, телевизор, интернет. Так ты можешь избежать информационного вакуума, отсутствия тех, кто нужен, и присутствия тех, кто грозит.", "hochu": "уважение", "zapoved": "Имя Господа всуе", "personaMod": "Чеширский кот", "otkaz": "Восприятие информации о мире через фильтр авторитетов и обязательств видоизменяет легкие. Дети часто болеют простудой, насморком, кашлем, воспалением легких, астмой, потому что их легкие не могут взаимодействовать с миром, с пазухами между собой внутри, лжи, насилия, навязанных эмоций и никчемных знаний, идущих от окружающих. Возникает отношение к себе и другим как к обязанным подчиняться условиям, нести нагрузку, отчитываться о проделанной работе перед теми, кто выше, главнее, умнее; лгать во спасение, плодить несуществующую эмоцию, вырывать общение, совмещение из тех, кто нравится, сомневаться в своей ценности. При скоплении большой массы подобного воздуха возникают эпидемии, на время разводящие людей из больших скоплений. Пение соло и себе под нос выпускает скопившуюся ложь; морщины на лице не от улыбок, а от лжи, подделки под общение, желание выразить незнакомую фальшивую эмоцию. При отсутствии контакта с миром с требованием от других определенных форм поведения возникает деградация выделяемого воздуха и самих легких вакуум. Мадонна", "sub9": {"Функция": "открывать-закрывать", "Профессия": "пионер-вожатый смехач, медсестра, повар, гейша, сексолог, психолог", "Запах": "прелых листьев, белья, вчерашнего дня", "Страх": "реклама церкви, воздействия бесплодия, \"будущего\", замкнутого пространства", "Замена": "Религия", "Грех": "Нарушешение клятв, обетов, насмешливость"}, "svet": "Из воздуха, прокаченного через легкие человека в момент его обещания чего-то себе или другим, возникает устойчивая, невидимая корка - дух.Это производная от человека может существовать до момента исполнения обещанного. Она будет напоминать о себе, мешать всем другим делам, будоражить настроение и направлять всех, кто встретится на пути к завершению этого дела. Так охраняют духи клады фараонов, могилы своих создателей. Руки опускаются, жить не хочется, идеи не дают освободится тем, кто подчиняется духам.", "sub10": {"Существа": "Лемуры, мох, кораллы, Ленивцы, лишайник", "Формы распада": "Духи, эльфы, Мона Лиза"}, "mif": "\"меня оттирают\", (не замечают), дружба \"я-мать\", \"я объясняю\", встреча, деньги, семья, жулик, общение", "month": "ИЮНЬ БЛИЗНЕЦЫ", "music": "ОРГАН", "slovo": "УЛЫБКА", "fbm": [47.1, 20.9, 31.8], "topRoles": [{"num": 14, "name": "Дипломат", "zone": "Интеграция", "cat": "Союзник", "r": 0.553, "rho": 0.499, "q": 0.0459}, {"num": 12, "name": "Целитель", "zone": "Помощь", "cat": "Союзник", "r": 0.467, "rho": 0.434, "q": 0.0987}, {"num": 6, "name": "Искуситель", "zone": "Выгода", "cat": "Союзник", "r": 0.45, "rho": 0.487, "q": 0.1085}], "antiRole": {"num": 8, "name": "Защитник", "r": -0.629}, "topHormones": [{"code": "H12", "name": "Эндорфины / Опиоиды", "axis": "Перегородка / Островок", "r": 0.486, "rho": 0.531, "q": 0.0762}, {"code": "H04", "name": "Окситоцин (OXT)", "axis": "Гипоталамус PVN / Перегородка", "r": 0.474, "rho": 0.405, "q": 0.0787}, {"code": "H07", "name": "Эстрадиол / Прогестерон", "axis": "Ось HPG / Гипоталамус", "r": 0.324, "rho": 0.333, "q": 0.2673}], "antiHormone": {"code": "H05", "name": "Вазопрессин (AVP)", "r": -0.629}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.465}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.397}], "stressShift": 0.929, "resourceShift": -0.816, "normStress": -0.586, "otkStress": 0.343, "normRes": 0.544, "otkRes": -0.273, "antidoteOrganId": "bones", "antidotePair": "8–14", "antidoteText": "Защитник ↔ Дипломат (r_горм=−0.63): укрепляйте честные личные границы Костей (№6), чтобы мягкость общения не превращалась в ложь и подчинение авторитетам.", "steps": [["Тело и голос (дыхание)", "Свободный вдох-выдох без оценки, пение вслух — по лекции 25.11 и таблице голос выводит накопленную ложь и снимает вакуум."], ["Отключение Анализатора", "Закрыть или честно отменить «висящие» обещания («духи» из таблицы); перестать играть фальшивую эмоцию и отчитываться."], ["Норма отношений («муж»)", "«УЛЫБКА» — живое узнавание и искренний обмен «картинками» без экранов-суррогатов."]]}, {"id": "womb", "no": "4", "idx": 6, "name": "матка, пенис", "short": "Матка / пенис", "isPure": false, "rayRank": 0, "rayHex": "#d97706", "colorSeq": "окож", "colorsHex": ["#f97316", "#ef4444", "#f97316", "#eab308"], "stihiya": "земля костная Белая Черная луны", "kto": "мать", "proj": "Коричнево-землистая. В чем потребность", "telo": "Оценка качества эмоций", "norma": "Семя, ставшее тобой, принесло в утробу КОД,- пароль масштаб того Блага жизни, которому ты будешь следовать. Соответствие ПЛОДА и МАТЕРИ рождает ДУШУ-СВЯЗЬ с тем, что только свое и защищает от агрессии чужого - ТАЙНОГО, приставного. ВСЕ ЯВНОЕ неотъемлемо от тебя, ты берег - МАЯК и одновременно корабль. Это защита, чтобы ты посеял себя и ни в чем не нуждался, живя в радости, без ошибок. Эта система создает качество жизни, создает условия (но не зачатие) для защиты следующего за тобой. Уже в утробе матери проявляется способность человека избирать то, что приносит здоровье и рост. Через ветку-пуповину плод питается только теми веществами, которые фильтрует его КОД. Остальное возвращается матери, вызывая у нее токсикоз, дает ей шанс очистить себя от чуждого и ей. Если у матери нет общего с плодом, беременность не развивается. Бред Питт, Нонна Мордюкова", "modern": "Что естественно, то не стыдно. Иметь детей необходимо, тем более, что способ их проявления связан с удовольствием. Ради привлечения к себе людей можно тратить деньги и время, играть роли. Главное доказательство того, что ты в порядке, твоя сексуальность и патентность, что ты не одинок. Ради этого, можно потерпеть ложь и использование. Но все тайное становится явным.", "hochu": "любовь", "zapoved": "не прелюбодействуй", "personaMod": "Вассерман", "otkaz": "В жизни всем управляет череда случайностей. Надо хватать первым все, что плохо лежит, даже, если мне это вредно. Надо делать то же, что и другие, т.е. искать способы подтверждения собственной значимости. Ради этого все средства хороши: аборты, унижение, насилие, секс для здоровья; терпение, когда это делают с тобой те, кто выше. Служение прокорму приводит к бедности, и к передаче этого навыка потомству, т.е. к вырождению; к венерическим болезням, к истечению крови из любых дырочек; к лысинам и бесполому голосу, к обвисанию тела и растяжкам - метки для защиты от этих людей тех, кто жив. Все заставляет ждать, терпеть, гнаться. В.В.Путин, Михалков", "sub9": {"Функция": "ощущать, толкать, использовать", "Профессия": "экстрасенс, массажист, косметолог, врачи, парикмахер", "Запах": "крови, задницы", "Страх": "немощи, сцены, размножения", "Замена": "чувства, деления", "Грех": "ворожба, непочтение"}, "svet": "Маниакальность. Поведение подчинено способу однообразного насилия (садизм), кодировке (зомби), удовольствию от мучений (мазахизм, джины).Повышенная эрекция или донжуанские списки жертв, бешенство матки, подозрительность. Человек - аборт рождается вновь не способным преодолеть это подняться до способности включить еще хотя бы одну систему.", "sub10": {"Существа": "киты, слоны, кролики, кашалоты, хомяки", "Формы распада": "аборт, зомби, джины, Х…с ушами Чикотило"}, "mif": "свои подходы, закрыть глаза, уважение к себе, \"свои\", душа", "month": "НОЯБРЬ СКОРПИОН", "music": "МЮЗИКЛ", "slovo": "4 5 8 7", "fbm": [76.1, 5.2, 18.7], "topRoles": [{"num": 3, "name": "Мать", "zone": "Любовь", "cat": "Антагонист", "r": 0.807, "rho": 0.825, "q": 0.0002}, {"num": 19, "name": "Меценат", "zone": "Богатство", "cat": "Усилитель", "r": 0.616, "rho": 0.646, "q": 0.0194}, {"num": 2, "name": "Хранитель", "zone": "Порядок", "cat": "Союзник", "r": 0.405, "rho": 0.414, "q": 0.1639}], "antiRole": {"num": 7, "name": "Хронос", "r": -0.529}, "topHormones": [{"code": "H07", "name": "Эстрадиол / Прогестерон", "axis": "Ось HPG / Гипоталамус", "r": 0.694, "rho": 0.726, "q": 0.0036}, {"code": "H04", "name": "Окситоцин (OXT)", "axis": "Гипоталамус PVN / Перегородка", "r": 0.462, "rho": 0.558, "q": 0.0857}, {"code": "H05", "name": "Вазопрессин (AVP)", "axis": "Гипоталамус PVN / BNST", "r": 0.22, "rho": 0.238, "q": 0.504}], "antiHormone": {"code": "H11", "name": "Глутамат (Glu / LTP)", "r": -0.537}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.518}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.514}], "stressShift": 0.647, "resourceShift": -0.849, "normStress": -0.137, "otkStress": 0.51, "normRes": 0.371, "otkRes": -0.478, "antidoteOrganId": "heart", "antidotePair": "3–19 (Синергия!)", "antidoteText": "Плодородная Почва (Мать ↔ Меценат, r=+0.93): сочетайте внутренний «КОД» заботы с материальной опорой Сердца (№1) и Кожи (№10).", "steps": [["Тело (I ФБМ · 76%!)", "Первична телесная регуляция: тепло, сон до 23:00, бережная чувственность, снятие перегруза «головы» (глутамат −0.54)."], ["Отключение Анализатора", "Опереться на внутренний «КОД Блага»: выбирать только своё, не терпеть ложь и использование ради подтверждения значимости."], ["Норма отношений («мать»)", "Быть «берегом-маяком» для себя и близких — уважение к себе и зрелая любовь без жертвенности."]]}, {"id": "brain", "no": "5", "idx": 7, "name": "МОЗГ НЕРВЫ", "short": "Мозг / нервы", "isPure": true, "rayRank": 4, "rayHex": "#22c55e", "colorSeq": "з", "colorsHex": ["#22c55e"], "stihiya": "растения текучая Плутон Уран", "kto": "сын", "proj": "Присутствие, явь", "telo": "Материя именно то, что видно, тело", "norma": "Свет сгущается в материю, а для ее движения недостаточно только импульса волны, возникает потребность в точечном толчке, у масс развиваются различные СКОРОСТИ. Течение света на этом участке превращается в хаос, броуновское движение. Зеленый луч спектра несет хаос как порядок, благодаря ему масса осмысливает себя как объект, способный ради своих нужд ВОЗДЕЙСТВОВАТЬ на хаос, упорядочевать скорости рядового окружения. Таким образом потоки, несущиеся в разной скоростью, существуют одновременно, почти не сталкиваясь. Это знакомо нам на примере управления нервной системой организмом человека: Внутри каждый орган делает свою работу, не мешая другому на своей скорости. Во вне, нервное волокно улавливает импульсы-толчки разные по скорости. Ими (импульсами-толчками) передает, движет аналагичные системы, а их суммой и весь организм. Нервы накапливают на себе нераспознанные непонятые органами импульсы извне, орган испытывает БОЛЬ. Если нервы создают из внешних импульсов ансамбль одновременного ДЕЙСТВИЯ нескольких органов, объект пронизывает полнота новых возможностей самореализации или мысль - переход на высшую скорость действия; это возобновляется как ПАМЯТЬ - самоопределение или ПОНИМАНИЕ комбинаций импульсов МЫСЛЕЙ извне с собственными. Так проявляется ЗНАНИЕ - всеобщий импульс-толчок, несущий действие всех скоростей в едином. ТОМ ХЭНКС", "modern": "Человек - причинообразующий фактор, тот кто сам решает подчиняться обстоятельствам или поменять их. Разум и гармония важнее сытости и привилегий. Я строю сам свою жизнь и умножаю те достижения, которых смог бы добиться своей головой и руками. \"Я мыслю, значит я существую\". Изучение мозга дает объяснение, почему люди зависят от знаний, памяти, плохо понимают друг друга. Крепкие нервы можно сформировать тренингами и правильной самооценкой. Память формируется из эмоций, правильно выбранного направления жизни и чистоты мышления. Возможно развитие человечества в новом чувствовании, сознании и управлении. Узнаем друг друга по поведению без эффектов четкости зрачка, ощущению присутствия рядом с человеком, как у себя дома. ЛУИЗА ХЭЙ, С.ЛАЗАРЕВ", "hochu": "благосостояние", "zapoved": "не лжесвидетельствуй", "personaMod": "Индира", "otkaz": "Все болезни от нервов самозатрачивания, самообороны. Высокое значение политики и экономики. Надо придерживаться программы, с помощью которой в социуме будет порядок распределения благ и обеспечения работой. Надо иметь усредняющую работу в бригаде \"кому нести чего куда\". \"Все лезут на мое место, меня оттирают, я застрял\". В голове крутится одно и то же, все новое раздражает. Желание бездействовать, в теле ощущаются подергивания-руки и ноги в покое самостоятельно дергаются, кожа зудит и чешется, глаза бегают. Заявления понятны, но скрывают личную заинтересованность. Резкий, читаемый запах изо рта. Распространение вшей. Порез. Паралич. За раба ты в ад. КАРПОВ, КАСПАРОВ", "sub9": {"Функция": "за раба ты в ад", "Профессия": "странники, врачи, сельско-хозяйств. работники, воры и мошенники, сантехники, компьютерщики, путешественники", "Запах": "изо рта", "Страх": "колдовства, войны, милиции, жизни, будущего", "Замена": "деньги", "Грех": "не регулярн. молитва; мысли о житейском"}, "svet": "Человек выражено функционален и закован в теле: шизофреник делает на отлично ряд комбинаций в уме или как робот; параноик достягает любыми путями своей цели; связь с внешним миром пугает и раздражает; кругом враги, но можно их обмануть, ярко сверкая или запугивая знанием того, что убивает.", "sub10": {"Существа": "растения", "Форма распада": "черти, Ленин"}, "mif": "сфера (отношение к миру) церковь, суд, все замечаю, \"мне все доступно\", обижаюсь, работа, машина, понимание, игра, занят, доступ", "month": "АПРЕЛЬ ОВЕН", "music": "ШУМ ЭЛЕКТРО", "slovo": "ОДИН ЗА ВСЕХ И ВСЕ ЗА ОДНОГО", "fbm": [34.2, 19.3, 46.3], "topRoles": [{"num": 4, "name": "Аналитик", "zone": "Информация", "cat": "Антагонист", "r": 0.726, "rho": 0.786, "q": 0.0028}, {"num": 9, "name": "Эрудит", "zone": "Знание", "cat": "Усилитель", "r": 0.701, "rho": 0.713, "q": 0.0043}, {"num": 7, "name": "Хронос", "zone": "Время", "cat": "Антагонист", "r": 0.595, "rho": 0.56, "q": 0.0266}], "antiRole": {"num": 3, "name": "Мать", "r": -0.524}, "topHormones": [{"code": "H11", "name": "Глутамат (Glu / LTP)", "axis": "dlPFC (BA 9, 46)", "r": 0.766, "rho": 0.782, "q": 0.0006}, {"code": "H09", "name": "Ацетилхолин (ACh)", "axis": "Ядро Мейнерта / Таламус", "r": 0.704, "rho": 0.711, "q": 0.0032}, {"code": "H13", "name": "Мелатонин (циркад.)", "axis": "СХЯ гипоталамуса / Эпифиз", "r": 0.297, "rho": 0.308, "q": 0.3232}], "antiHormone": {"code": "H04", "name": "Окситоцин (OXT)", "r": -0.437}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.804}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.629}], "stressShift": 0.922, "resourceShift": -0.611, "normStress": -0.3, "otkStress": 0.622, "normRes": 0.146, "otkRes": -0.465, "antidoteOrganId": "kidneys", "antidotePair": "4–18 / 9–13", "antidoteText": "Аналитик ↔ Архивариус: трезвая ясность мозга (ACh) «разрывает цепи» кортизолового прошлого Почек (№8), а телесная разгрузка защищает от перегрева Глутамата.", "steps": [["Тело (сброс Глутамата)", "Обязательно чередовать умственный фокус с аэробной разгрузкой и сном без экранов (у Аналитика дефицит эндорфинов r=−0.60!)."], ["Отключение Анализатора", "По лекциям: «Мозг — только приёмник». Выйти из режима «робота/параноика» и жвачки «меня оттирают»."], ["Норма отношений («сын»)", "Создавать из импульсов «ансамбль одновременного действия» всех органов — ясная мысль на службе жизни."]]}, {"id": "bones", "no": "6", "idx": 8, "name": "КОСТИ Связки Ногти Зубы", "short": "Кости / связки", "isPure": false, "rayRank": 0, "rayHex": "#84cc16", "colorSeq": "жокоз", "colorsHex": ["#eab308", "#f97316", "#ef4444", "#f97316", "#22c55e"], "stihiya": "животные = = опора распространение костная Сатурн", "kto": "сестра", "proj": "Грубые возможности пятна полосы", "telo": "вид тела то, что касается", "norma": "Кости дают телу возможности самосохранения и движения. Они держат на себе все органы, прикрывают мозг и организуют перемещение массы в форме и размере. Форма, строение, состав и длина костей складываются в природный анализатор звуковых волн, защищают тело от их агрессии, суммируют внешние и внутренние звукоимпульсы в уникальность конкретного человека, движимого по своей орбите (судьба), пути. Звук сопровождает световые потоки, является признаком их пересечения и трения. Тело - плотность, возникающая при скручивании света, - центр преобразования и втягивания подобного. Звук, сопровождающий существование тел, выстраивается в музыку. Кости слышат извне то СОЗВУЧИЕ, которое способен воспринять сохранить и развить их внутренний оркестр. Будда говорил: \"Если струна перетянута, она лопнет (травмоопасность), если слабо натянута, то бесполезна (ложь)\". Тот, кто натянул струну своим ПРИСУТСТВИЕМ и СОГЛАСИЕМ с миром, творит молитву. Молитва - не выпрашивание блага для себя, а следование найденному однажды созвучию собственной свободы и потребности в тебе этого мира. Ты - центр, держащий на себе мир, ты не можешь иначе,твои кости не сокрушимы, так как в тебе нет фальши. Нил Столобенский", "modern": "Опорно-двигательный аппарат позвоночных испытывает колоссальную нагрузку под тяжестью собственного тела и при столкновении с окружающей средой. Человек страдает при движении сильнее животных, т.к. встал с 4-х на две конечности. Все этапы формирования облика существ можно распознать по костям, т.к. на них остается след нагрузки, а пропорции сочленений между ними и мягкими тканями всегда вычислимы. Кости принимают участие в кроветворении, восстанавливаются и разрушаются более явно, чем другие органы (сращивание переломов, остеопороз). Кости защищают тело при сжатии и сами сжимают, измельчают препятствие, пищу. УХОД за костями и зубами стоит нам дороже, чем за другими системами. Человек редко кусает и царапает противника, но социально определяется при демонстрации зубов и ногтей. Леонардо Да Винчи", "hochu": "безопасность", "zapoved": "не клянись", "personaMod": "Монро", "otkaz": "Человек производит при движении много шума, звуков от суставов, кляцает зубами, часто засовывает руки в рот, грызет ногти или предметы, обгладывает губы и заусенцы; появляется деформация суставов, позвоночника, грудной клетки. Непроизвольно искажается информация, ложь и обман загораживают все чистое и новое; добавляется интонация обвинения или унижения, раболепия перед начальством. Если количество носителей этой интонации увеличивается, гибнет дело; становится много смертей, общество деградирует. Суетливая забота и причитания, аллергия на животных и людей, кариес. Сиюминутное важнее тебя самого, надо торопиться, несмотря на опасность, красный свет, неполную готовность пищи или проработку вопроса. Клеопатра, Медведев", "sub9": {"Функция": "забота, предостережение", "Профессия": "уборщики, художники, моляры, могильщики, гончар", "Запах": "гноя (мазь Вишневского), сладко-острый", "Страх": "месть, узнают, осмеяния, злословия, фанатизма", "Замена": "вражда", "Грех": "неверие, сомнение, месть"}, "svet": "Органы, которые не используются по назначению, замещаются на подобную кости соединительную ткань, становятся более плотными. Тень подобного существа гуще и мелькает с большей частотой от малейшего движения света. Человек-скелет (буквально кожа обтягивает кости, выделяя углы) физически концентрирует собой опасность, усиливая остроту всего: звука (хард-рок), граней предметов (коса), гребней волн (пиратский череп).Эта символика привлекает и пугает уже помеченных смертью. Они одевают эти картинки на себя, как сигнал исходящей от них опасности, предупреждают о том, что пора подумать о смерти. У смерти нет привязанностей, нет смеха, есть постоянное преследование тех, кто идет против себя, заостряет конфликты. Кондолиза Райс", "sub10": {"Существа": "Животные", "Форма распада": "смерть, тени,"}, "mif": "Общение, группы (если с кем-то в спайке-защищен) слитие, поприще, авторитеты \"я ни с кем не сливаюсь\", куда бы ни пришел, ждешь, что к тебе обратятся, \"я объясняю лучше всех\", согласие, окружили, давят, позовите.", "month": "ЯНВАРЬ КОЗЕРОГ", "music": "УДАРНЫЕ", "slovo": "ФАС", "fbm": [48.9, 4.4, 46.5], "topRoles": [{"num": 8, "name": "Защитник", "zone": "Защита", "cat": "Союзник", "r": 0.808, "rho": 0.777, "q": 0.0002}, {"num": 20, "name": "Законодатель", "zone": "Правосудие", "cat": "Союзник", "r": 0.695, "rho": 0.69, "q": 0.0047}, {"num": 16, "name": "Чистильщик", "zone": "Разрушение", "cat": "Антагонист", "r": 0.61, "rho": 0.665, "q": 0.0213}], "antiRole": {"num": 6, "name": "Искуситель", "r": -0.552}, "topHormones": [{"code": "H05", "name": "Вазопрессин (AVP)", "axis": "Гипоталамус PVN / BNST", "r": 0.689, "rho": 0.68, "q": 0.0036}, {"code": "H02", "name": "Норадреналин / Адреналин", "axis": "РФ (ARAS / LC)", "r": 0.501, "rho": 0.513, "q": 0.0683}, {"code": "H06", "name": "Тестостерон (T)", "axis": "Ось HPG / Премоторная", "r": 0.449, "rho": 0.42, "q": 0.0996}], "antiHormone": {"code": "H07", "name": "Эстрадиол / Прогестерон", "r": -0.655}, "otkazHormones": [{"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.672}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.637}], "stressShift": 0.687, "resourceShift": -0.82, "normStress": -0.05, "otkStress": 0.637, "normRes": 0.337, "otkRes": -0.483, "antidoteOrganId": "lungs", "antidotePair": "8–14", "antidoteText": "Защитник ↔ Дипломат (r_горм=−0.63): переводите вазопрессиновую жёсткость и оборону «ФАС» (AVP +0.69) в мягкое дыхание и диалог Лёгких (№3, AVP −0.63!) и Лимфы (№7).", "steps": [["Тело и опора", "Бережная осевая нагрузка, осанка, замедление спешки, контроль минерального и эстрогенового баланса (дефицит E2 r=−0.66 → остеопороз)."], ["Отключение Анализатора", "Принцип Будды из таблицы: «струна не перетянута и не ослаблена» — убрать фальшь, раболепие, обвинение и месть."], ["Норма отношений («сестра»)", "Слушать гармоничную музыку вместо резкого шума — кости как природный резонатор созвучия и молитвы."]]}, {"id": "lymph", "no": "7", "idx": 9, "name": "ЛИМФА, протоки", "short": "Лимфа", "isPure": true, "rayRank": 5, "rayHex": "#38bdf8", "colorSeq": "г", "colorsHex": ["#38bdf8"], "stihiya": "вода = информация накопитель Лунные узлы Белая и черная луна", "kto": "учитель", "proj": "Прикоснове- ние, связь с высшим космосом", "telo": "астральное сочетание", "norma": "Для жизни не нужны причины и условия. Она просто есть, видоизменяется, сочетается со всеми якобы причинами и условиями, выявляет их. В нашем обиходе жизнь - это вода. Вода есть везде: в центре и на перефирии, внутри и снаружи. Она движется во во всех направлениях сразу, она та же, что была раньше и чем станет потом. Вода ЗНАЕТ все про- цессы и потоки, доносит вопрос к ответу, дело к началу и концу, растворенное к сгущению, жесткое к зовущему. Она не только транспорт ЗНАНИЯ, но его проявление и система обмена. Вода может содержать в себе сразу противоречия и соединение, вещества и их связи, эмоции и мысли, но не добро и зло, не насилие и не выбор. Она не сопротивляется, а разбирается; не насилует, а обменивает, растит, блокирует. С такой беспристрастностью вода-лимфа внутри человека строит клетки, вносит в них жизнь, выносит из них отслужившее, несет свои реки дренируя их порогами и шлюзами лимфоузлов, сливается в соленые озера слюнных и слезных узлов, сгущается в питательную плотность жира почечных сумок и молока; или закупоривается в гнойный мешок, откладывается жиром для защиты подвергающихся опасности мест. Вода слышит и видит нужды каждой точки в теле, содержит информацию обо всем мире. За телом остается выявление знаний и информации от воды, обмен снаружи внутрь и обратно. Человек течет, сливается с миром, растворяется в нем, приобретает на время законченность капли в море, находит все то, что хочет, что ему интересно. Это будет происходить свободно и легко если человек соблюдает равновесие и уважение к тому, что взял и отдал, БЕРЕТ свое, свою жизнь и чистоту, ОТДАЕТ себя, ставшее им, его радостью без сомнения, без остатка. БЕРУ и ДАЮ свое, себе, себя, не дробя на части, не делая чужим или для чужих, не сковывая временем. Гранат, Ганди, Моисей", "modern": "Это связано с кровью…Опасные болезни блокируются лимфой, но она, неразумная, накапливает в себе яды и не может протолкнуть. Поэтому отеки и гной трудно победить. Еще есть лимфатические железы, которые вспухают при инфекции. Гланды тоже железы, их вырезают, но может быть они защищают от радиации. Женская грудь относится к системе лимфы, накапливает и передает малышу всю пользу пищи, употребленной матерью в приемлемом для усвоения виде. Современная медицина предполагает, что сумеет разгадать тайну дренажной системы лимфы и ее узлов.", "hochu": "знание", "zapoved": "не пожелай…", "personaMod": "Тамерлан, Диана", "otkaz": "Одноклеточность и однолинейность. Человек - прыщ затыкает течение людской массы в направлении питания и развития. Человек - \"собственник\" совершает однотипные операции, обирая людей и природу, сжигая, отправляя вникуда все, до чего дотянулся, ценой собственной жизни и будущего своих детей. Люди увязают в якобы событиях, разбирают вопросы \"что делать?\", \"кто виноват?\"; неразборчивы в еде - предпочитают фастфуд; страдают от отеков и жировых отложений. Складывается социальная модель общества бездельников, где одни поглощены легковерием и сказочным сознанием, а другие - поиском новых мест, где идиоты ждут сказок и не помнят старых анекдотов. От однообразия и потребительства возникает раннее старение. Р. Абрамович, А. Макаренко", "sub9": {"Функция": "брать-давать, накоплене, программирование", "Профессия": "моряки, (нет домашности), нефтяники, гадалки, вахтеры, сиделки, охранники", "Запах": "старости, сала", "Страх": "перемещения, нападения тех, кто умнее, темноты-не без всета, утомления, стихий, неизвестного", "Замена": "личность", "Грех": "Секты, непричастие, утаивание"}, "svet": "Замена жизни системами выживания для избранных - кланы, количество денег, оружия, власти, тайных навыков. Остальные не люди, они достойны отдать то, что у них было, или взять то, что более сильному уже не надо. Презрение к слабакам, ненависть к чужим, привыкание к стабильности и собственной безнаказанности вызывает цунами, землетрясения, войны, гибель всего, из чего делались кумиры. Так люди становятся беженцами, кочевниками.", "sub10": {"Существа": "Птицы", "Форма распада": "цыгане, чеченцы, беженцы"}, "mif": "Знания, Время, возраст - бояться своих лет, творю, достаток, доказать, поверхностность, \"сделать\" кого-то, миф \"сон\" (спит и не может проснуться), достижения", "month": "ФЕВРАЛЬ ВОДОЛЕЙ", "music": "ФОНТАН РОМАНС", "slovo": "Я ТОБОЙ ГОРЖУСЬ", "fbm": [38.5, 31.3, 29.8], "topRoles": [{"num": 12, "name": "Целитель", "zone": "Помощь", "cat": "Союзник", "r": 0.577, "rho": 0.58, "q": 0.0345}, {"num": 21, "name": "Мастер", "zone": "Миротворец", "cat": "Союзник", "r": 0.565, "rho": 0.584, "q": 0.0411}, {"num": 14, "name": "Дипломат", "zone": "Интеграция", "cat": "Союзник", "r": 0.535, "rho": 0.536, "q": 0.0518}], "antiRole": {"num": 5, "name": "Лидер", "r": -0.486}, "topHormones": [{"code": "H12", "name": "Эндорфины / Опиоиды", "axis": "Перегородка / Островок", "r": 0.525, "rho": 0.522, "q": 0.0593}, {"code": "H03", "name": "Серотонин (5-HT)", "axis": "Ядра шва / Ограда", "r": 0.438, "rho": 0.454, "q": 0.1072}, {"code": "H04", "name": "Окситоцин (OXT)", "axis": "Гипоталамус PVN / Перегородка", "r": 0.434, "rho": 0.43, "q": 0.1072}], "antiHormone": {"code": "H05", "name": "Вазопрессин (AVP)", "r": -0.481}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.653}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.649}], "stressShift": 0.947, "resourceShift": -0.864, "normStress": -0.4, "otkStress": 0.547, "normRes": 0.485, "otkRes": -0.379, "antidoteOrganId": "liver", "antidotePair": "10–12 / 1–21", "antidoteText": "Импровизатор ↔ Целитель: добавьте дофаминовую лёгкость, игру и новизну Печени (№12(3)), чтобы не «закупориваться» в чужих проблемах и отёках.", "steps": [["Тело (дренаж)", "Чистая вода, мягкое движение (ходьба, плавание, диафрагмальное дыхание), снижение кортизола и соли (против задержки воды AVP)."], ["Отключение Анализатора", "Выйти из увязания в вопросах «кто виноват?» и «собственничества»; отпускать отслужившее без страха потерь."], ["Норма отношений («учитель»)", "Соблюдать беспристрастный баланс «БЕРУ и ДАЮ» в радости — чистый транспорт живого знания."]]}, {"id": "kidneys", "no": "8", "idx": 10, "name": "Почки, мочевой пузырь", "short": "Почки (ВРЕМЯ)", "isPure": false, "rayRank": 0, "rayHex": "#0ea5e9", "colorSeq": "зжокожзг", "colorsHex": ["#22c55e", "#eab308", "#f97316", "#ef4444", "#f97316", "#eab308", "#22c55e", "#38bdf8"], "stihiya": "время Луна", "kto": "дочь", "proj": "возраст тени не естественые цветы", "telo": "узнаваемые черты, похожесть, связь человека с человеком", "norma": "Это тема целостности жизни, в которой нет отдельного, недоступного, недопустимого, делимого, нет времени. Человек - поток света, оставляющий заметки о своем присутствии вещественным путем: появляются предметы и продукты которые удерживаются в некой форме и затем разрушаются. Удержание формы происходит от замедления смешивания лучей, замедления потока. Возникают формы, движимые с разной скоростью. Одно и то же предстает перед наблюдателем не одновременно, а покадрово, разные наблюдатели выделяют формы и просматривают их со своими скоростями. Сумма аналогичных скоростей складывается в поток - время, где в памяти человека остается увиденное и ожидание прихода нового. Скорости Формулы I и пешехода не складываются, а существуют параллельно (параллельные миры, реинкарнации). У движущихся на низкой скорости возникает уверенность в своей отдельности, отличии от всего, в распаде на части - часть же больше целого. Так поток становится факторным, фиксированным - ВРЕМЕНЕМ. ПРОДУКТ обмена прошедших через человека разноскоростных потоков МОЧА. Почки протаскивают каждого человека через время: выделяют с мочой ставшее ему ненужным прошлое: частичное, несовместившееся, ядовитое, чтобы он не замедлил свой поток. Или почки \"отказывают\", тормозят увлекшегося своей обособленностью. Или \"все течет, и все изменяется\"; или \"все течет, и все из меня\". ПИРАМИДЫ, СФИНКС", "modern": "В одну реку нельзя войти дважды. Время сметет сегодняшний стыд и боль. Завтра обязательно наступит. Спасать тех, кто этого не просит, не имеет смысла, т.к. время жизни, потраченное на убеждение убежденных тебе не принадлежит. То, что сейчас, что принадлежит этому моменту - лучшее, оно меняет тебя, даже если тебе это не нравится. Время принадлежит тебе, а ты ему. Ты меняешь мир и реальность, а оно это несет. Так дочь несет покой, красоту и чистоту мира и взаимодействия родителей. Или через нее прокладывается их затерянность во времени, вырождение.", "hochu": "принаддежность", "zapoved": "не укради", "personaMod": "ОКУДЖАВА", "otkaz": "Устремление в светлое будущее и темное прошлое, или страх будущего и преклонение перед славным прошлым, или подтасовка мнения о времени под любой куш в настоящем - признаки торможения и выпадения в осадок. Череда ожидания и терпения, зависимость от информированности, от свежести продуктов питания и развлечения - отбирают живую жизнь, этот момент, этот вкус. Человек становится жертвой обстоятельств, производительной силой без лица. Кто-то там дает и отнимает, причины происходящего затерялись; их надо выяснять, чтобы это прекратилось. Изменить что-то человек не может сейчас, только в будущем, после курса терапии, обращений к церкви, очищения и прощения. МАВРОДИ", "sub9": {"Функция": "разрыв-зажим, самая мстительная", "Профессия": "виноделы, энергетики,техники, официант, рекламщик, диктор, журналист, каменотес, рыбак", "Запах": "уксуса, сивухи, ацетона", "Страх": "неловкого положения, в бизнесе обойдут, ненадежности что узнают, самолета, рака", "Замена": "судьба, сказка", "Грех": "непосещение храма, трата времени"}, "svet": "Человек часто не осознает, как творит застой (пользуется сиюминутными благами) или разрыв (поход за ложными лидерами или идеями) времени. Человек выпадает в осадок (как камень в почке) становится не потоком времени, а продуктом его. Продукт - пища, прошлое, разрушимое. Человек становится пищей для раковой опухоли, по сути только она в нем остается живой. Устремление в прошлое, вера в спасение от самого себя сказками, моделями поведения, рождает химеры, отрывает, части от целого. Части не жизнеспособны в отрыве от целого, как и составленные из частей разных потоков существа - русалки, уроды, дополнительные члены, третье веко, перепонки)", "sub10": {"Существа": "Рыбы", "Форма распада": "Русалки, кентавры, опухоли, рак", "Персона": "Сталин, Майкл Джексон"}, "mif": "Отдых, \"Мы особенные\", ожидание, секс, здоровье, обновление", "month": "МАРТ РЫБЫ", "music": "СИМФО- НИЯ", "slovo": "ЭТО ТОЛЬКО СЕЙЧАС", "fbm": [61.7, 20.4, 17.6], "topRoles": [{"num": 18, "name": "Архивариус", "zone": "Прошлое", "cat": "Усилитель", "r": 0.711, "rho": 0.72, "q": 0.0035}, {"num": 17, "name": "Отшельник", "zone": "Исцеление", "cat": "Усилитель", "r": 0.521, "rho": 0.649, "q": 0.0607}, {"num": 7, "name": "Хронос", "zone": "Время", "cat": "Антагонист", "r": 0.229, "rho": 0.228, "q": 0.4799}], "antiRole": {"num": 6, "name": "Искуситель", "r": -0.551}, "topHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "axis": "Надпочечники / Миндалина", "r": 0.707, "rho": 0.682, "q": 0.0032}, {"code": "H13", "name": "Мелатонин (циркад.)", "axis": "СХЯ гипоталамуса / Эпифиз", "r": 0.631, "rho": 0.716, "q": 0.012}, {"code": "H10", "name": "ГАМК (GABA)", "axis": "Островок / Тормозные сети", "r": 0.373, "rho": 0.477, "q": 0.1839}], "antiHormone": {"code": "H14", "name": "Тиреоидные (T3/T4)", "r": -0.509}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.824}, {"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.385}], "stressShift": 0.752, "resourceShift": -0.791, "normStress": -0.225, "otkStress": 0.528, "normRes": 0.419, "otkRes": -0.371, "antidoteOrganId": "brain", "antidotePair": "4–18", "antidoteText": "Аналитик ↔ Архивариус: трезвая холинергическая ясность Мозга (№5, ACh +0.70) промывает кортизоловый осадок прошлого Почек (Кортизол +0.82!).", "steps": [["Тело (циркадный ритм)", "Стабильный сон до 23:00 в темноте (Мелатонин +0.63*), тепло пояснице, чистая вода для выведения «осадка» прошлого."], ["Отключение Анализатора", "Якорь «ЭТО ТОЛЬКО СЕЙЧАС»: прекратить ждать «светлого будущего», мстить прошлому и спасать тех, кто не просит."], ["Норма отношений («дочь»)", "Быть живым потоком времени через конкретное действие прямо сейчас — без выпадения в «осадок/камни»."]]}, {"id": "endocrine", "no": "9", "idx": 11, "name": "ЭНДО- КРИННАЯ СИСТЕМА", "short": "Эндокринная", "isPure": true, "rayRank": 6, "rayHex": "#3b82f6", "colorSeq": "СИНИЙ", "colorsHex": ["#3b82f6"], "stihiya": "человек = совмеще- ние Нептун", "kto": "БРАТ", "proj": "полет успех будущее", "telo": "суть укрепления, подтвержде- ние двойником", "norma": "Знают ли микрочастицы атома, что они крутятся вокруг ядра? Что собравшись вместе они могут стать током, силой, меняющими облик макромира; радиацией, проникающей сквозь препятствия, нарушающей законы преломления света? Безусловно! Им не надо ничего выдумывать и оправдываться, обманывать и хотеть отличаться друг от друга. Они творят сообща, братски понимая задачу и способность к многообразию. Сильный \"плюс\" толкает \"минус\" к его совершенству, один не может без другого, искусственные барьеры, скопления прорываются. Зов брата - закон - вместе создают знаемый облик. Так и гармоны тела - более активные, подобные радиации частицы - выделяются телом во вне на задание позвать то, что необходимо для жизни (дом, питание, трассы движения) и тех, кто сочетается в единое целое, замыкает цепь совершенствования (семья, дети). Если гармоны не организованы \"запросом\" жизни своего владельца (человек отказывает себе в возможностях, занимается познанием добра и зла, страдает, добывает то, что уже есть у другого), они становятся токсинами и уничтожают, взрывают организм. Если владелец гормонов сам строит свою жизнь, то они послушно и активно зовут \"своих\" и материализуют все \"задуманное\", воссоздают заново утраченное или новорожденное тело. Подобным образом произошло чудо хлебопреломления, причастия Христова. Воля знающего, что хочет, становится свободой творения, освобождением от нечеловеческих мук. \"Сыны свободны\". МАТРОНА МОСКОВСКАЯ, ВАНГА ЯБЛОКО, ОРЕХ", "modern": "Выделения гармонов необходимо для единения органов тела, для проявления \"Я\" каждого, для руководства мужским или женским началом, для иммунитета - защиты \"Я\" до видоизменения в нечеловеческий облик, для толчка клеток органов к обновлению и рождению нового человека. Человек \"может держать себя в руках\", настраиваться на позитив, эмоции, творчество, разделить с ближним хлеб и кров насущный; защитить себя от толпы, выйти из нее, убедить живых в общности желаний; понять что хочешь проявить, умножить, что знаешь: отсутствие сомнений, гордыни; присутствие гордости и чести, братского плеча.", "hochu": "лидерство", "zapoved": "Возлюби ближнего", "personaMod": "Анна Ахматова Иосиф Прекрасный", "otkaz": "Уверенность в том, что все идет по закону \"как потопаешь, так и полопаешь\", что надо терпеть сильных и наказывать виноватых. Две крайности: 1) отказ от себя (быть как все), уподобление большинству, двойные стандарты - сомнение, страдание, стресс, болезни щитовидной железы; 2) отказ от себя ради истины, науки, веры, власти, славы - сомнения, страдания, стресс, болезни поджелудочной железы, (диабет, панкреатит). Однообразное поведение, выдавание чужого за свое, потешательство и пошлость, неверность, измены. Тоска. Повесть Гоголя \"Шинель\", М. Горький, Госпожа Бовари", "sub9": {"Функция": "заранее поставленная задача и защита обращение без звука, метание, ошибаться долженствовать", "Профессия": "скотобой, солдаты за родину жизнь отдать, писатели и поэты, Бого и Духо борцы, киношники, спасатели, радисты, все у власти.", "Запах": "Кисло-приятный, огуречного рассола, песка", "Страх": "отгораживание, глухоты, слепоты, ожогов, бездомности, сойти с ума, страх энергии-кто-то мощный хочет зла, отказ от кого-то", "Замена": "Время", "Грех": "Осуждение"}, "svet": "\"Кто соблазнит одного из малых сих, не войдет в Царство Отца моего\" - так Христос предупреждал своих учеников о возможности отхода от человеческого облика тех, кто пытается оправдать свою скверну - ПОХОТЬ вовлечением в нее детей, ищущих взрослости. Начиная с Адама человек покупает свой корм и потом и кровью совершает самопредательство тем, что однообразное и бессмысленное, СТЫДНОЕ называет запретным плодом; порождает из поколения в поколение похоть (жажда стыда). Святое, творящее теперь двойственно, так как все хотят \"этого\" тот, кто \"этого\" не скрывает или находит \"этому\" покров, сокрытие, - возвышается; остальные, наивные принимают законы \"сильного\" и, зараженные похотью тоже теряют человеческое.", "sub10": {"Существа": "Ртуть", "Форма распада": "подселенец, похоть, толпа", "Персона": "Одиссей"}, "mif": "Раскованность, \"Я в опасности\", \"Я и стихии\" (управляю погодой), буквализм, опасность, масштаб проблем", "month": "ДЕКАБРЬ СТРЕЛЕЦ", "music": "ХОР", "slovo": "БУДЬ ГОТОВ", "fbm": [57.6, 8.7, 33.4], "topRoles": [{"num": 19, "name": "Меценат", "zone": "Богатство", "cat": "Усилитель", "r": 0.563, "rho": 0.591, "q": 0.0414}, {"num": 5, "name": "Лидер", "zone": "Самец", "cat": "Антагонист", "r": 0.444, "rho": 0.446, "q": 0.114}, {"num": 22, "name": "Шут", "zone": "НИ-ЧТО", "cat": "Антагонист", "r": 0.444, "rho": 0.436, "q": 0.114}], "antiRole": {"num": 18, "name": "Архивариус", "r": -0.582}, "topHormones": [{"code": "H14", "name": "Тиреоидные (T3/T4)", "axis": "Щитовидная железа / NAc", "r": 0.601, "rho": 0.628, "q": 0.0183}, {"code": "H01", "name": "Дофамин (DA)", "axis": "NAc / VTA", "r": 0.513, "rho": 0.486, "q": 0.0674}, {"code": "H06", "name": "Тестостерон (T)", "axis": "Ось HPG / Премоторная", "r": 0.415, "rho": 0.411, "q": 0.1309}], "antiHormone": {"code": "H08", "name": "Кортизол (ось HPA)", "r": -0.571}, "otkazHormones": [{"code": "H02", "name": "Норадреналин / Адреналин", "r": 0.643}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.583}], "stressShift": 1.004, "resourceShift": -0.952, "normStress": -0.416, "otkStress": 0.588, "normRes": 0.44, "otkRes": -0.513, "antidoteOrganId": "heart", "antidotePair": "3–19 / 5–17 (Хаб!)", "antidoteText": "Центральный хаб «ЧЕЛОВЕК = совмещение» (макс. амплитуда сдвига Δr=+1.00): гасите Кортизол (−0.57) через покой Отшельника (№11) и наполняйте Сердце (№1) собственным «запросом жизни».", "steps": [["Ветвь А · Щитовидная (T3/T4)", "Сценарий «отказ от себя — быть как все»: вернуть честное право отличаться и звучать своим голосом + проверить ТТГ/св.Т3/св.Т4."], ["Ветвь Б · Поджелудочная (HPA)", "Сценарий «отказ ради власти/славы/правоты»: снять сверхценную борьбу и тоску + режим питания/сна и контроль HbA1c/инсулина."], ["Норма отношений («брат»)", "«БУДЬ ГОТОВ»: гормоны без запроса владельца — токсины; сформулируйте 1–3 ясных своих желания из радости и братского со-творения."]]}, {"id": "skin", "no": "10", "idx": 12, "name": "КОЖА слизистая оболочка", "short": "Кожа (ПРОСТР.)", "isPure": false, "rayRank": 0, "rayHex": "#6366f1", "colorSeq": "гзжокожзгс", "colorsHex": ["#38bdf8", "#22c55e", "#eab308", "#f97316", "#ef4444", "#f97316", "#eab308", "#22c55e", "#38bdf8", "#3b82f6"], "stihiya": "ПРОСТРАНСТВО (¢ £)", "kto": "сосед", "proj": "Множество совмещений, нависание", "telo": "Материали- зация в двойнике", "norma": "Кожа человека - двусторонний экран - → \"→\" - передающий внутрь то, что вошло в контакт снаружи, и выносящий во вне волю, единение, которые меняют пространство и самого человека. Именно кожа делает человека пространственным объектом, концентрирует его на овеществлении, приспособлении в \"окружающем мире\". Человека развернул плотность света в проявлении чувственного (как зритель в кинотеатре) и свернул назад внутрь себя. Но заигрался и перестал отличать себя от своей иллюзии, плотное от бесплотного, стал зависеть от временного, сам стал временным, плотным. Человек сотворил пространство - время, чтобы его преодолевать чувствами, (мучительные пути - дороги, встречи - расставания, боль, тоска, деньги) - пока не свернет это в себе волей к обновлению (эффект бабочки). Во вне, воля человека творит только объекты, разрушает его как объект, т.е. заставляет увеличивать скорость движения к разрушению иллюзий. БЛАВАТСКАЯ, ЦВЕТЫ", "modern": "Кожный покров - контактная зона с миром, дает осязание предметов и защиту от агрессивной среды. Заболевания кожи трудно лечить и причины их неочевидны. Уход за кожей стал распространенной индустрией, вложением денег и времени. Тем самым, увеличено внимание к тому, что все люди разные, разный рисунок на ладонях, стопах, подушечках пальцев, разные пятна и родинки на разных местах, разный цвет кожи.", "hochu": "Привлекательность", "zapoved": "Не сотвори кумира", "personaMod": "Королева Елизавета II", "otkaz": "Кожа не может скрыть, что внутри происходит отказ от человеческой сути. Пятна, прыщи, порезы, трещины, иссыхание, незаживающие раны - первые указатели того, что человек привязался к мертвому, однообразному, страдательному, не желает видеть очевидное, напротив, увлекся сложным, знаковым, ведовским. Жертва (зависимость от обстоятельств и предпочтений) не влияет, не меняет, не создает пространство, а разрушает его лик - кожа разрушается. Кожа такого человека сильнее всего страдает, когда он пытается \"помогать другим\", т.к. эти усилия пространство считывает как попытку искривить его, обезличить, усилить однообразие. Поэтому у детей, которым навязывают стереотипы возникает диатез; волосы выпадают и становятся метками на тех местах, куда придется возвратиться для исправления себя и искривленного тобой пространства. Исходящий от ног запах тоже предупреждает, что ты не закончил начатое и пространство не считывает твое присутствие здесь. ФЕН ШУЙ, МЕССИНГ", "sub9": {"Функция": "защита, умножение, уподобление, сворачивать, разворачивать", "Профессия": "Озеленители, шоферы, строители, портные, пахари, осенизаторы", "Запах": "Ног, керосина, помойки", "Страх": "Метро, толпы, нищеты, информации, интуиция как страх", "Замена": "территория", "Грех": "не возврат долга, за труд, не оказание помощи"}, "svet": "Форма, потерявшая связь со своим создателем ветшает, распадается в пыль. Ветошь и пыль носятся в поисках прежнего хозяина (мусор) или продолжают привычные для него действия (призраки, приведения). Это продолжается до тех пор, пока каждая стихия не заберет из этой кучи - помойки свое. Огонь сделает это благом, вода - способным к возобновлению, человек - новой формой. Тело человека призвано соединять все стихии. Оно ветшает, когда какие-то стихии не могут совершенствоваться в нем. Эта ветошь теряет форму, приобретает зависимость от внешнего руководителя, место человека занимает раб, зомби. То, что было человеческим в теле, рождается в его потомках, как протест против рабства им как месть, увеличивает скорость застревания, потребность копаться в помойке, воспоминаниях.", "sub10": {"Существа": "Предметы, машины, пыль", "Форма распада": "Лепра, Зомби", "Персона": "Ющенко"}, "mif": "Территория, деньги (раб от денег), \"Я движусь\", \"мне хорошо так…\", нежность, обмен/отношение", "month": "МАЙ ТЕЛЕЦ", "music": "БАЛЕТ", "slovo": "свернуть развернуть", "fbm": [69.7, 7.7, 22.7], "topRoles": [{"num": 19, "name": "Меценат", "zone": "Богатство", "cat": "Усилитель", "r": 0.538, "rho": 0.558, "q": 0.0507}, {"num": 3, "name": "Мать", "zone": "Любовь", "cat": "Антагонист", "r": 0.515, "rho": 0.513, "q": 0.0648}, {"num": 6, "name": "Искуситель", "zone": "Выгода", "cat": "Союзник", "r": 0.427, "rho": 0.451, "q": 0.1379}], "antiRole": {"num": 7, "name": "Хронос", "r": -0.426}, "topHormones": [{"code": "H07", "name": "Эстрадиол / Прогестерон", "axis": "Ось HPG / Гипоталамус", "r": 0.497, "rho": 0.518, "q": 0.0683}, {"code": "H04", "name": "Окситоцин (OXT)", "axis": "Гипоталамус PVN / Перегородка", "r": 0.351, "rho": 0.42, "q": 0.2224}, {"code": "H05", "name": "Вазопрессин (AVP)", "axis": "Гипоталамус PVN / BNST", "r": 0.225, "rho": 0.211, "q": 0.5001}], "antiHormone": {"code": "H11", "name": "Глутамат (Glu / LTP)", "r": -0.495}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.798}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.674}], "stressShift": 0.815, "resourceShift": -0.759, "normStress": -0.247, "otkStress": 0.568, "normRes": 0.41, "otkRes": -0.35, "antidoteOrganId": "gut", "antidotePair": "6–16 / 3–19", "antidoteText": "Расчистка для Прибыли / Плодородная Почва: отсеките навязанные обязательства (№13(4)) и верните тёплую заботу о себе (№1 Сердце, №4 Матка).", "steps": [["Тело (I ФБМ · 70%)", "Тактильный уход, контакт с водой и природой, снижение кортизола (+0.80 в Отказе!), доведение начатых дел в физическом пространстве."], ["Отключение Анализатора", "Выйти из позиции «жертвы обстоятельств» и прекратить навязанно «помогать/исправлять» других (главный триггер разрушения кожи в таблице!)."], ["Норма отношений («сосед»)", "«Свернуть / развернуть» — использовать кожу как двусторонний экран воли к обновлению («эффект бабочки»)."]]}, {"id": "eyes", "no": "11", "idx": 13, "name": "ГЛАЗА УШИ", "short": "Глаза / уши", "isPure": true, "rayRank": 7, "rayHex": "#a855f7", "colorSeq": "ФИОЛЕТОВЫЙ", "colorsHex": ["#a855f7"], "stihiya": "РАЙ= Рождение нового Света; Духа; Материализация", "kto": "Р О Д С Т В Е Н Н И К", "proj": "СВЕТ ИЗ ГЛАЗ", "telo": "Причаст- ность ко всему", "norma": "Два объекта или луча при соприкосновении обмениваются всей полнотой своих знаний, как кубки на пиру чокаются со звоном, выплескивая друг другу свой вкус. В дальнейшем при встрече они узнают (т.е.знают) друг друга, на расстоянии не теряют это знание, т.к.являются единым целым, и предупреждают об опасности, о возможной встрече (вспомнил кого-то, он или от него - звонок, встреча). Органы, творящие контакт и память - это глаза и уши. Сетчатка глаза - хранилище всего виденного в прошлых жизнях и всеми предками. Образ, запечатляемый зрачком и хрусталиком, отражается в стекловидном теле и трогает именно тот файл, хранящийся в сетчатке (память как у компьютера), который имеет знание о предметах, людях, последствиях столкновения. Поэтому человек знает о грозящей опасности или приключении, узнает врага или близкого. Файл пополняется новым или застревает \"в памяти\" как дефективный, и глаза все время натыкаются на подобные образы, мешая видеть СВОБОДУ (новые лучи и объекты, обновления знаний) и КРАСОТУ (лик Единого). Чтобы человек не сбился со своего пути, его охраняет жидкость ушной камеры - датчик анализатор скорости движения и навигация, третий глаз, способный в колебаниях внешней среды распознать зов, ток, сочетание человека и его возможностей. СЕРГИЙ РАДОНЕЖСКИЙ, БОЖЬЯ МАТЕРЬ \"КИПРСКАЯ\"", "modern": "Свет через зрачок попадает внутрь человека и творит его суть - глаза зеркало души. Конечно, духовные люди понимают, высказывания \"имеющий очи - да зрит\", имеющий уши - да слышит\", как намек на то, что возможности глаза и уха не осознаны просто их наличием. Зрение и слух отвлекают от работы. Они всего лишь функции, лучше или хуже помогающие добывать корм и жилье. Сильный человек может глазами двигать предметы или сглазить, казнить или поощрять, видеть под землей или с закрытыми глазами. Музыка воздействует на слух, зовет человека к эмоциям, дает ему доминирующее самоощущение.", "hochu": "Контроль", "zapoved": "Я - Бог твой", "personaMod": "СПОРТ", "otkaz": "Человек ненавидит (т.е.не желает видеть) себя и других. Это приводит к потере зрения, разрушению всего, чего он коснется, к разрыву причин и следствий, к, якобы случайностям и абсурду. Он раздражается от окружающих звуков и во всем видит враждебность, попытки его оттеснения и замены, повышает голос и теряет слух. Возникают галлюцинации зрительные и слуховые, дальтонизм, т.к. все время \"заклиниваются\" файлы, содержащие непережеванную, увиденную одностороннюю тему. Человек надеется на везение выигрыш, клад, ищет виноватых в своем ничтожестве (евреи, врачи, соседи, расы). Он перестает видеть, вместо этого представляет мир, судит тех, кто знает его. Он не слышит, а ищет подтверждение сказанному. БУЛГАКОВ \"МАСТЕР И МАРГАРИТА\"", "sub9": {"Функция": "представление, закрепление, обновление, уточнение", "Профессия": "критики, стрелочники, контролеры, генетики, философы, прокуроры, ученые", "Запах": "Химчистки, обработки", "Страх": "надоесть, быть сбытым столку, искусственных продуктов назойливый.", "Замена": "Твор- чество, показуха", "Грех": "Воспитание детей без почтения, осуждения"}, "svet": "Высокочувствительный робот, устремленный охранять и контролировать отсутствие свободы и собственного мнения, присутствия формы, однотипного поведения и отчета у всех вокруг (как стоишь, куда смотришь). Трепетное отношение к себе и смыслу своей работы: усреднение, опустошение, разрушение образа и гармонии (безобразие), обезличивание. Украинцы в армии", "sub10": {"Существа": "НЛО снежный человек", "Форма распада": "Роботы"}, "mif": "Любое действие, подражание \"Я это делаю, как никто другой\". Внешний вид+вид человека - его миф, краски в одежде", "month": "ВЕСЫ ОКТЯБРЬ", "music": "ТИШИНА БЕЗМОЛВИЕ МУЗЫКА СФЕР", "slovo": "УРА!", "fbm": [37.8, 28.4, 33.4], "topRoles": [{"num": 9, "name": "Эрудит", "zone": "Знание", "cat": "Усилитель", "r": 0.818, "rho": 0.809, "q": 0.0002}, {"num": 21, "name": "Мастер", "zone": "Миротворец", "cat": "Союзник", "r": 0.666, "rho": 0.642, "q": 0.0074}, {"num": 17, "name": "Отшельник", "zone": "Исцеление", "cat": "Усилитель", "r": 0.661, "rho": 0.661, "q": 0.0077}], "antiRole": {"num": 11, "name": "Буря", "r": -0.625}, "topHormones": [{"code": "H09", "name": "Ацетилхолин (ACh)", "axis": "Ядро Мейнерта / Таламус", "r": 0.823, "rho": 0.823, "q": 0.0001}, {"code": "H03", "name": "Серотонин (5-HT)", "axis": "Ядра шва / Ограда", "r": 0.69, "rho": 0.673, "q": 0.0036}, {"code": "H13", "name": "Мелатонин (циркад.)", "axis": "СХЯ гипоталамуса / Эпифиз", "r": 0.678, "rho": 0.692, "q": 0.0045}], "antiHormone": {"code": "H14", "name": "Тиреоидные (T3/T4)", "r": -0.58}, "otkazHormones": [{"code": "H08", "name": "Кортизол (ось HPA)", "r": 0.704}, {"code": "H05", "name": "Вазопрессин (AVP)", "r": 0.689}], "stressShift": 0.903, "resourceShift": -0.894, "normStress": -0.341, "otkStress": 0.561, "normRes": 0.513, "otkRes": -0.381, "antidoteOrganId": "liver", "antidotePair": "1–21 / 5–17", "antidoteText": "Ученик ↔ Мастер: заземляйте созерцание, ясность и тишину в живой эксперимент и тепло Печени (№12(3)), избегая жёсткого «робота-контролёра».", "steps": [["Тело (сетчатка → СХЯ)", "Утренний естественный свет + вечерняя темнота и сенсорная тишина (прямая ось глаза → Мелатонин +0.68*, ГАМК +0.60, 5-HT +0.69*)."], ["Отключение Анализатора", "Замечать «заклинившие файлы прошлого» — перестать судить и представлять мир вместо живого видения и слышания."], ["Норма отношений («родственник»)", "«УРА!» — причастность ко всему, тишина/музыка сфер и радость узнавания нового света."]]}];
+const METRICS = {"sig_or_05": 30, "sig_or_01": 16, "sig_oh_05": 19, "sig_oh_01": 12, "mean_peak_or": 0.68, "min_peak_or": 0.538, "max_peak_or": 0.818, "mean_peak_oh": 0.66, "min_peak_oh": 0.486, "max_peak_oh": 0.823, "cal_top1": 18, "cal_top2": 21, "cal_r": 0.76, "tri_r": 0.947, "tri_rho": 0.95, "tri_p_param": 9.752867182045124e-91, "tri_p_perm": 0.0001, "tfidf_or_r": 0.171, "tfidf_or_rho": 0.15, "tfidf_or_pp": 0.003764677385573559, "tfidf_or_perm": 0.0017, "tfidf_or_ov": 9, "tfidf_oh_r": 0.311, "tfidf_oh_rho": 0.285, "tfidf_oh_pp": 1.9248963539276425e-05, "tfidf_oh_perm": 0.0001, "tfidf_oh_ov": 12, "M1a_diff": 0.467, "M1a_p": 0.0035, "M1b_diff": 0.347, "M1b_p": 0.0572, "M2a_rho": 0.643, "M2a_p": 0.1194, "M2b_rho": 0.5, "M2b_p": 0.2532, "M3_space10_diff": 0.334, "M4_sys9_mean_r": 0.075, "M4_sys9_rank": 3, "M5a_stress_diff": 0.821, "M5a_t": 19.89, "M5a_p": 1.4861359492658382e-10, "M5b_res_diff": -0.789, "M5b_t": -22.11, "M5b_p": 4.307768783516305e-11, "M5c_ant_diff": 0.098, "M5c_ant_p": 0.0009517646616713208, "M5c_all_diff": -0.283, "M5c_all_p": 1.60598794192332e-09};
+const ROLE_TO_ORGAN = {"1": {"id": 1, "name": "Ученик", "cat": "Антагонист", "primaryOrganId": "liver", "primaryOrganName": "№12(3) Печень", "primaryR": 0.72, "secondaryOrganId": "endocrine", "secondaryOrganName": "№9 Эндокринная", "secondaryR": 0.29}, "2": {"id": 2, "name": "Хранитель", "cat": "Союзник", "primaryOrganId": "womb", "primaryOrganName": "№4 Матка / пенис", "primaryR": 0.4, "secondaryOrganId": "skin", "secondaryOrganName": "№10 Кожа (ПРОСТР.)", "secondaryR": 0.37}, "3": {"id": 3, "name": "Мать", "cat": "Антагонист", "primaryOrganId": "womb", "primaryOrganName": "№4 Матка / пенис", "primaryR": 0.81, "secondaryOrganId": "heart", "secondaryOrganName": "№1 Сердце", "secondaryR": 0.56}, "4": {"id": 4, "name": "Аналитик", "cat": "Антагонист", "primaryOrganId": "brain", "primaryOrganName": "№5 Мозг / нервы", "primaryR": 0.73, "secondaryOrganId": "eyes", "secondaryOrganName": "№11 Глаза / уши", "secondaryR": 0.51}, "5": {"id": 5, "name": "Лидер", "cat": "Антагонист", "primaryOrganId": "liver", "primaryOrganName": "№12(3) Печень", "primaryR": 0.74, "secondaryOrganId": "muscles", "secondaryOrganName": "№2 Мышцы", "secondaryR": 0.73}, "6": {"id": 6, "name": "Искуситель", "cat": "Союзник", "primaryOrganId": "liver", "primaryOrganName": "№12(3) Печень", "primaryR": 0.54, "secondaryOrganId": "lungs", "secondaryOrganName": "№3 Лёгкие", "secondaryR": 0.45}, "7": {"id": 7, "name": "Хронос", "cat": "Антагонист", "primaryOrganId": "brain", "primaryOrganName": "№5 Мозг / нервы", "primaryR": 0.6, "secondaryOrganId": "bones", "secondaryOrganName": "№6 Кости / связки", "secondaryR": 0.54}, "8": {"id": 8, "name": "Защитник", "cat": "Союзник", "primaryOrganId": "bones", "primaryOrganName": "№6 Кости / связки", "primaryR": 0.81, "secondaryOrganId": "muscles", "secondaryOrganName": "№2 Мышцы", "secondaryR": 0.67}, "9": {"id": 9, "name": "Эрудит", "cat": "Усилитель", "primaryOrganId": "eyes", "primaryOrganName": "№11 Глаза / уши", "primaryR": 0.82, "secondaryOrganId": "brain", "secondaryOrganName": "№5 Мозг / нервы", "secondaryR": 0.7}, "10": {"id": 10, "name": "Импровизатор", "cat": "Союзник", "primaryOrganId": "liver", "primaryOrganName": "№12(3) Печень", "primaryR": 0.63, "secondaryOrganId": "lungs", "secondaryOrganName": "№3 Лёгкие", "secondaryR": 0.45}, "11": {"id": 11, "name": "Буря", "cat": "Усилитель", "primaryOrganId": "liver", "primaryOrganName": "№12(3) Печень", "primaryR": 0.69, "secondaryOrganId": "muscles", "secondaryOrganName": "№2 Мышцы", "secondaryR": 0.68}, "12": {"id": 12, "name": "Целитель", "cat": "Союзник", "primaryOrganId": "lymph", "primaryOrganName": "№7 Лимфа", "primaryR": 0.58, "secondaryOrganId": "heart", "secondaryOrganName": "№1 Сердце", "secondaryR": 0.52}, "13": {"id": 13, "name": "Феникс", "cat": "Антагонист", "primaryOrganId": "gut", "primaryOrganName": "№13(4) Кишечник", "primaryR": 0.58, "secondaryOrganId": "liver", "secondaryOrganName": "№12(3) Печень", "secondaryR": 0.47}, "14": {"id": 14, "name": "Дипломат", "cat": "Союзник", "primaryOrganId": "lungs", "primaryOrganName": "№3 Лёгкие", "primaryR": 0.55, "secondaryOrganId": "lymph", "secondaryOrganName": "№7 Лимфа", "secondaryR": 0.53}, "15": {"id": 15, "name": "Провокатор", "cat": "Антагонист", "primaryOrganId": "liver", "primaryOrganName": "№12(3) Печень", "primaryR": 0.54, "secondaryOrganId": "gut", "secondaryOrganName": "№13(4) Кишечник", "secondaryR": 0.37}, "16": {"id": 16, "name": "Чистильщик", "cat": "Антагонист", "primaryOrganId": "gut", "primaryOrganName": "№13(4) Кишечник", "primaryR": 0.69, "secondaryOrganId": "bones", "secondaryOrganName": "№6 Кости / связки", "secondaryR": 0.61}, "17": {"id": 17, "name": "Отшельник", "cat": "Усилитель", "primaryOrganId": "eyes", "primaryOrganName": "№11 Глаза / уши", "primaryR": 0.66, "secondaryOrganId": "kidneys", "secondaryOrganName": "№8 Почки (ВРЕМЯ)", "secondaryR": 0.52}, "18": {"id": 18, "name": "Архивариус", "cat": "Усилитель", "primaryOrganId": "kidneys", "primaryOrganName": "№8 Почки (ВРЕМЯ)", "primaryR": 0.71, "secondaryOrganId": "eyes", "secondaryOrganName": "№11 Глаза / уши", "secondaryR": 0.51}, "19": {"id": 19, "name": "Меценат", "cat": "Усилитель", "primaryOrganId": "womb", "primaryOrganName": "№4 Матка / пенис", "primaryR": 0.62, "secondaryOrganId": "heart", "secondaryOrganName": "№1 Сердце", "secondaryR": 0.57}, "20": {"id": 20, "name": "Законодатель", "cat": "Союзник", "primaryOrganId": "bones", "primaryOrganName": "№6 Кости / связки", "primaryR": 0.7, "secondaryOrganId": "brain", "secondaryOrganName": "№5 Мозг / нервы", "secondaryR": 0.46}, "21": {"id": 21, "name": "Мастер", "cat": "Союзник", "primaryOrganId": "eyes", "primaryOrganName": "№11 Глаза / уши", "primaryR": 0.67, "secondaryOrganId": "lymph", "secondaryOrganName": "№7 Лимфа", "secondaryR": 0.56}, "22": {"id": 22, "name": "Шут", "cat": "Антагонист", "primaryOrganId": "endocrine", "primaryOrganName": "№9 Эндокринная", "primaryR": 0.44, "secondaryOrganId": "lungs", "secondaryOrganName": "№3 Лёгкие", "secondaryR": 0.41}};
+
+const LECTURE_APPARATUS = [
+  {
+    id: "filter",
+    title: "1. Фильтр (химическая реакция и звук)",
+    role: "Очищение и смешивание входящих потоков",
+    organs: "Лимфа (№7) · Лёгкие (№3) · Почки (№8)",
+    neuro: "Островок (BA 13/14/16), парасимпатика, роли 12.Целитель и 17.Отшельник (Окситоцин, Эндорфины, ГАМК)",
+    color: "#38bdf8",
+    desc: "По лекции от 04.11.2026 фильтр — это химическая реакция и звук. Если человек дышит страхом и ложью, фильтр перестаёт смешивать, и в теле застревают недопрожитые «картинки» (болезни, аллергии, отёки). Через спокойный вдох-выдох без уговоров и радость человек становится чистым фильтром."
+  },
+  {
+    id: "antenna",
+    title: "2. Антенна (накопитель, кожа, память, опыт)",
+    role: "Притяжение, считывание среды и хранение следов",
+    organs: "Кожа и волосы (№10) · Глаза и уши (№11)",
+    neuro: "II ФБМ Лурия (задняя кора, ТРО BA 39/40, Гиппокамп), роли 18.Архивариус, 2.Хранитель, 9.Эрудит",
+    color: "#a855f7",
+    desc: "Антенна накапливает опыт контактов и притягивает отклик мира («храмы — тоже антенны»). Кожа служит двусторонним экраном пространства, а сетчатка глаза и ушная камера — навигатором. Если антенна засорена чужими страхами и «мёртвым», человек теряет живой контакт с собой."
+  },
+  {
+    id: "transceiver",
+    title: "3. Приёмник-передатчик (Воля)",
+    role: "Построение форм и со-творение реальности",
+    organs: "Сердце (№1 · «Я ЕСМЬ») · Эндокринная система (№9 · «ЧЕЛОВЕК»)",
+    neuro: "III ФБМ Лурия (dlPFC BA 9/46, BA 10/Ограда), роли 21.Мастер, 5.Лидер, 19.Меценат (T3/T4, Дофамин, Серотонин)",
+    color: "#f97316",
+    desc: "«Потребитель — это лампочка или гирлянда, а человек — радист». Воля знающего, чего он хочет из радости, организует гормоны как «зов» и строит новые формы. Когда приёмник-передатчик прикреплён к потреблению, его захватывает Анализатор."
+  },
+  {
+    id: "analyzer",
+    title: "4. Анализатор (ОТКЛЮЧАТЬ!)",
+    role: "Суд, двойственность «лучше/хуже», ложь и сомнение",
+    organs: "Перегрев Мозга (№5) · Кортизоловый срыв всех 13 систем",
+    neuro: "Гиперактивный детектор ошибок ACC (BA 24/32) + Миндалина + Кортизол/AVP (роли 15.Провокатор, 18.Архивариус в стрессе)",
+    color: "#f43f5e",
+    desc: "Главный источник искажённого времени — сомнение («человек до 15 раз в секунду меняет мнение и создаёт плотность страха»). Суд, торговля, деление на добро/зло и поиск виноватых запускают стресс-триаду (Кортизол + Вазопрессин + Норадреналин: Δr = +0.82, p < 10⁻¹⁰). Отключая анализатор, человек отключает потребителя."
+  }
+];
+
+const THREE_ENERGIES = [
+  {
+    name: "1. Страх (сигнал конца отношений)",
+    color: "#f43f5e",
+    hormones: "Кортизол (HPA) + Вазопрессин (AVP)",
+    text: "Не враг, а указатель завершить то, что перестало быть вами. 4 лика страха (лекция «Время»): ГОЛОД (одиночество), ХОЛОД («я хуже всех», закрытые двери), ЖАРА (перегрев от незнания), ЖАЖДА (любое неискреннее «хочу», успеть/обмануть)."
+  },
+  {
+    name: "2. Ударная энергия (по кумирам потребления)",
+    color: "#f97316",
+    hormones: "Норадреналин / Адреналин (ARAS/LC) + STN «СТОП»",
+    text: "Бьёт по тому, что человек сделал кумиром: деньги, статус, вещи, чужое одобрение. Потребитель диктует миру, не задавая вопроса, и получает жёсткий отклик («эхо»)."
+  },
+  {
+    name: "3. Любовь и Радость (единственная управляемая)",
+    color: "#10b981",
+    hormones: "Эндорфины + Окситоцин + Серотонин + ГАМК",
+    text: "Человек хочет умножить то, что любит. Покой рождается на границе вопроса и ответа. «Без радости нет ни энергии, ни смысла, ни себя, ни другого человека»."
+  }
+];
+
+const FOUR_PARAMS = [
+  { name: "Давление", desc: "Способность создавать новую энергию; масса тела связана с тем, какое давление человек выдерживает (I ФБМ, Мышцы №2, Печень №12(3))." },
+  { name: "Трение", desc: "Механизм получения энергии и информации через звук и столкновение смыслов (Кости №6 как резонатор звука, Уши №11)." },
+  { name: "Отдача («беру–даю»)", desc: "Затраты, которых боятся; из-за пустых ожиданий и накопительства возникает застой и «выгорание» (Лимфа №7, Сердце №1)." },
+  { name: "Анализатор", desc: "Пропускание энергии через себя; неперенесённая и неосмысленная энергия ранит. Задача — перевести суд в чистое узнавание и действие." }
+];
+
+const LECTURE_TIMELINE = [
+  { date: "21.10.2026", title: "Что мы изучаем: выход из двойственности", key: "Тело — «океан, вывернутый наоборот». Войти в тело как хозяин дома; радость как главный критерий пути." },
+  { date: "28.10.2026", title: "Время = страх / искупление / энергии силы", key: "4 лика страха, «узор» смысла (ДНК), «эхо» мира, 4 параметра энергии (давление, трение, отдача, анализатор), 7 печатей свитка." },
+  { date: "04.11.2026", title: "Энергия плотного и бесплотного", key: "Нет действия — нет энергии. 3 качества энергии. Триада Фильтр / Антенна / Приёмник-передатчик. Отключение Анализатора." },
+  { date: "11.11.2026", title: "Со-творение. Действие как бытие", key: "Человек — не «батарейка», а бытие. Подзарядка через искренность и прощение себя за страдания (защита без слияния с чужой болью)." },
+  { date: "18.11.2026", title: "Заставление себя жить — мотивация", key: "«Демоны» — собственные комплексы вины/обиды. 3 стадии эмоций: откуп → бесполезность → скука. Практика «Камень-астероид»." },
+  { date: "25.11.2026", title: "Дыхание как главный обмен с миром", key: "Вдох приносит картинку, выдох её реализует. Дыхание через страх/ложь → болезни; через радость и знание → свобода от программ. Практика «Радуга и толпа»." }
+];
+
+const ANTIDOTE_PAIRS = [
+  { pair: "5 – 17", roles: "Лидер ↔ Отшельник (r=−0.76)", fromId: "liver", fromLbl: "№12(3) Печень / №2 Мышцы", toId: "eyes", toLbl: "№11 Глаза-Уши / №8 Почки", mech: "Тестостерон/T3–T4 и напор гасятся тишиной, темнотой, ГАМК и Мелатонином." },
+  { pair: "8 – 14", roles: "Защитник ↔ Дипломат (r=−0.63)", fromId: "bones", fromLbl: "№6 Кости-Связки (AVP +0.69)", toId: "lungs", toLbl: "№3 Лёгкие / №7 Лимфа", mech: "Вазопрессиновая оборона «ФАС» растворяется свободным дыханием и диалогом на Окситоцине." },
+  { pair: "4 – 18", roles: "Аналитик ↔ Архивариус (r=−0.20)", fromId: "kidneys", fromLbl: "№8 Почки (Кортизол +0.82)", toId: "brain", toLbl: "№5 Мозг-Нервы (ACh +0.70)", mech: "Ясная аналитика dlPFC промывает кортизоловый осадок и застревание в прошлом." },
+  { pair: "6 – 16", roles: "Искуситель ↔ Чистильщик (r=−0.23)", fromId: "gut", fromLbl: "№13(4) Кишечник (СТОП/NE)", toId: "skin", toLbl: "№10 Кожа / №1 Сердце", mech: "Баланс «утилизировать яд» ↔ «созидать, привлекать и радоваться»." },
+  { pair: "1 – 21", roles: "Ученик ↔ Мастер (r=−0.25)", fromId: "liver", fromLbl: "№12(3) Печень (DA +0.77)", toId: "eyes", toLbl: "№11 Глаза / №7 Лимфа (5-HT)", mech: "Импульс новизны переводится в серотониновую целостность, а контроль — в игру." },
+  { pair: "2 – 20", roles: "Хранитель ↔ Законодатель (r=−0.40)", fromId: "womb", fromLbl: "№4 Матка / №10 Кожа", toId: "bones", toLbl: "№6 Кости / №5 Мозг", mech: "Тревожный контроль быта переводится в ясный осознанный каркас правил III ФБМ." },
+  { pair: "10 – 12", roles: "Импровизатор ↔ Целитель (r=−0.22)", fromId: "lymph", fromLbl: "№7 Лимфа / №1 Сердце", toId: "liver", toLbl: "№12(3) Печень / №3 Лёгкие", mech: "Дофаминовая подвижность защищает от слияния с чужой болью и отёков." },
+  { pair: "3 – 19★", roles: "Мать ↔ Меценат (r=+0.93 СИНЕРГИЯ)", fromId: "womb", fromLbl: "№4 Матка-Пенис (E2/P4)", toId: "heart", toLbl: "№1 Сердце / №9 Эндокринная", mech: "Единственная ресурсная синергия: телесная забота + достаток + щедрость усиливают друг друга." }
+];
+
+// ============================================================================
+// 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+// ============================================================================
+let mode = "atlas";          // atlas | glossary | idp | matrix
+let selectedOrganId = "endocrine";
+let filterKind = "all";      // all | pure | composite | spacetime | hub
+let systemState = "norma";   // norma | modern | otkaz
+let analyzerLevel = 15;      // 0..100 (% активности Анализатора / Отказа)
+let animPhase = 0;
+
+let breathTimer = null;
+let breathTick = 0;
+let personalMatrix = null;
+let authUserDiag = null;
+
+// ============================================================================
+// 4. КРУПНАЯ 2D-ВИЗУАЛИЗАЦИЯ 13 ОРГАННЫХ СИСТЕМ + 7 ЛУЧЕЙ + 6 ОБОЛОЧЕК
+// ============================================================================
+const ORGAN_POS = {
+  eyes:      { x: 390, y: 84,  side: "pure", yRow: 74  },
+  brain:     { x: 390, y: 112, side: "pure", yRow: 274 },
+  endocrine: { x: 390, y: 184, side: "pure", yRow: 140 },
+  lungs:     { x: 390, y: 244, side: "pure", yRow: 340 },
+  heart:     { x: 396, y: 276, side: "pure", yRow: 406 },
+  lymph:     { x: 334, y: 268, side: "pure", yRow: 207 },
+  liver:     { x: 356, y: 342, side: "pure", yRow: 472 },
+  skin:      { x: 476, y: 222, side: "comp", yRow: 96  },
+  muscles:   { x: 300, y: 288, side: "comp", yRow: 416 },
+  bones:     { x: 390, y: 312, side: "comp", yRow: 256 },
+  gut:       { x: 408, y: 378, side: "comp", yRow: 496 },
+  kidneys:   { x: 432, y: 396, side: "comp", yRow: 176 },
+  womb:      { x: 390, y: 462, side: "comp", yRow: 336 },
+};
+
+// Pure rays top->bottom: Violet(11) -> Blue(9) -> Cyan(7) -> Green(5) -> Yellow(3) -> Orange(1) -> Red(12(3))
+const PURE_ORDER = ["eyes", "endocrine", "lymph", "brain", "lungs", "heart", "liver"];
+// Composite shells top->bottom: 10(Пространство) -> 8(Время) -> 6(Кости) -> 4(Матка) -> 2(Мышцы) -> 13(4)(Кишечник)
+const COMP_ORDER = ["skin", "kidneys", "bones", "womb", "muscles", "gut"];
+
+function getOrgan(id) {
+  return ORGANS.find(o => o.id === id) || ORGANS[10];
+}
+
+function render2DStage() {
+  const svg = document.getElementById("stage2d");
+  if (!svg) return;
+  const sel = getOrgan(selectedOrganId);
+  const isOtkaz = systemState === "otkaz" || analyzerLevel >= 68;
+  const isModern = !isOtkaz && (systemState === "modern" || analyzerLevel >= 35);
+
+  const highlightIds = new Set([sel.id]);
+  if (mode === "matrix" && personalMatrix) {
+    highlightIds.clear();
+    personalMatrix.resourceOrgans.forEach(id => highlightIds.add(id));
+    personalMatrix.stressOrgans.forEach(id => highlightIds.add(id));
+  }
+
+  const orgClass = (id) => {
+    if (filterKind === "pure" && !getOrgan(id).isPure) return "svg-org dimmed";
+    if (filterKind === "composite" && getOrgan(id).isPure) return "svg-org dimmed";
+    if (filterKind === "spacetime" && id !== "skin" && id !== "kidneys") return "svg-org dimmed";
+    if (filterKind === "hub" && id !== "endocrine" && id !== "heart") return "svg-org dimmed";
+    if (id === sel.id) return "svg-org active";
+    if (mode === "matrix" && personalMatrix) {
+      return highlightIds.has(id) ? "svg-org active" : "svg-org dimmed";
+    }
+    return "svg-org";
+  };
+
+  // Left wing: 7 Pure Rays ladder
+  const leftRays = PURE_ORDER.map((oid, idx) => {
+    const o = getOrgan(oid);
+    const y = 76 + idx * 72;
+    const isSel = o.id === sel.id;
+    const op = (filterKind === "composite") ? 0.25 : (isSel ? 1 : 0.86);
+    const pos = ORGAN_POS[oid];
+    return `
+      <g opacity="${op}" style="cursor:pointer;" onclick="selectOrgan('${o.id}')">
+        <path d="M 186 ${y} C 235 ${y}, 255 ${pos.y}, ${pos.x - 16} ${pos.y}" fill="none" stroke="${o.rayHex}"
+              stroke-width="${isSel ? 3.2 : 1.4}" opacity="${isSel ? 0.95 : 0.35}" class="${isSel ? 'ray-flow' : ''}"/>
+        <rect x="14" y="${y - 22}" width="172" height="44" rx="12"
+              fill="${isSel ? hexToRgba(o.rayHex, 0.26) : 'rgba(9,15,34,0.84)'}"
+              stroke="${o.rayHex}" stroke-width="${isSel ? 2.2 : 1.1}"/>
+        <circle cx="32" cy="${y}" r="8" fill="${o.rayHex}" stroke="#fff" stroke-width="1.3"/>
+        <text x="48" y="${y - 3}" font-family="Montserrat,sans-serif" font-size="10.8" font-weight="800" fill="#f8fafc">№${o.no} ${o.short}</text>
+        <text x="48" y="${y + 11}" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="${o.rayHex}">${o.colorSeq.toUpperCase()} · ${o.kto}</text>
+      </g>
+    `;
+  }).join("");
+
+  // Right wing: 6 Composite Shells (showing expanding wave spectra!)
+  const rightShells = COMP_ORDER.map((oid, idx) => {
+    const o = getOrgan(oid);
+    const y = 96 + idx * 80;
+    const isSel = o.id === sel.id;
+    const op = (filterKind === "pure") ? 0.25 : (isSel ? 1 : 0.88);
+    const pos = ORGAN_POS[oid];
+    const segW = 148 / o.colorsHex.length;
+    const miniBars = o.colorsHex.map((ch, ci) =>
+      `<rect x="${606 + ci * segW}" y="${y + 13}" width="${segW + 0.5}" height="5" fill="${ch}"/>`
+    ).join("");
+    return `
+      <g opacity="${op}" style="cursor:pointer;" onclick="selectOrgan('${o.id}')">
+        <path d="M 594 ${y} C 542 ${y}, 525 ${pos.y}, ${pos.x + 18} ${pos.y}" fill="none" stroke="${o.rayHex}"
+              stroke-width="${isSel ? 3.0 : 1.3}" stroke-dasharray="${isSel ? '6 6' : '3 4'}" opacity="${isSel ? 0.92 : 0.34}" class="${isSel ? 'ray-flow' : ''}"/>
+        <rect x="594" y="${y - 25}" width="172" height="50" rx="12"
+              fill="${isSel ? hexToRgba(o.rayHex, 0.24) : 'rgba(9,15,34,0.84)'}"
+              stroke="${isSel ? '#ffd07b' : hexToRgba(o.rayHex, 0.75)}" stroke-width="${isSel ? 2.2 : 1.1}"/>
+        <text x="606" y="${y - 7}" font-family="Montserrat,sans-serif" font-size="10.8" font-weight="800" fill="#f8fafc">№${o.no} ${o.short}</text>
+        <text x="606" y="${y + 6}" font-family="Montserrat,sans-serif" font-size="8.8" font-weight="600" fill="#cbd5e1">${o.stihiya.split('/')[0].trim()} · ${o.kto}</text>
+        ${miniBars}
+      </g>
+    `;
+  }).join("");
+
+  // Matrix stress / resource halos when in personal matrix mode
+  let matrixBadges = "";
+  if (mode === "matrix" && personalMatrix) {
+    personalMatrix.stressOrgans.forEach(oid => {
+      const p = ORGAN_POS[oid];
+      if (!p) return;
+      matrixBadges += `<circle cx="${p.x}" cy="${p.y}" r="24" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="5 3" class="pulse-ring fast"/>`;
+    });
+    personalMatrix.resourceOrgans.forEach(oid => {
+      const p = ORGAN_POS[oid];
+      if (!p) return;
+      matrixBadges += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2.2" class="pulse-ring"/>`;
+    });
+  }
+
+  const selPos = ORGAN_POS[sel.id];
+  const auraColor = isOtkaz ? "#f43f5e" : (isModern ? "#f59e0b" : sel.rayHex);
+
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="bodyAura" cx="50%" cy="46%" r="50%">
+        <stop offset="0%" stop-color="${auraColor}" stop-opacity="${isOtkaz ? 0.14 : 0.24}"/>
+        <stop offset="100%" stop-color="${auraColor}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rainbowSpine" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="18%" stop-color="#f97316"/>
+        <stop offset="36%" stop-color="#eab308"/>
+        <stop offset="54%" stop-color="#22c55e"/>
+        <stop offset="72%" stop-color="#38bdf8"/>
+        <stop offset="86%" stop-color="#3b82f6"/>
+        <stop offset="100%" stop-color="#a855f7"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Заголовки крыльев -->
+    <text x="100" y="42" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#5eead4" letter-spacing="0.6">7 ЧИСТЫХ ЛУЧЕЙ (К → Ф)</text>
+    <text x="680" y="42" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#ffd07b" letter-spacing="0.6">6 СОСТАВНЫХ ОБОЛОЧЕК</text>
+
+    <!-- Световая аура тела -->
+    <ellipse cx="390" cy="300" rx="165" ry="245" fill="url(#bodyAura)"/>
+
+    <!-- Крылья (лучи и оболочки) -->
+    ${leftRays}
+    ${rightShells}
+
+    <!-- №10 КОЖА (Двусторонний экран — внешний светящийся контур вокруг силуэта) -->
+    <g class="${orgClass('skin')}" onclick="selectOrgan('skin')">
+      <path d="M 390 54 C 428 54, 444 84, 442 120 C 440 144, 424 166, 414 174 L 414 190 C 448 198, 496 212, 510 250 C 526 292, 534 380, 540 462 C 542 492, 520 498, 508 474 C 498 430, 488 358, 476 312 L 472 384 C 474 426, 488 466, 486 512 L 480 562 L 408 562 L 396 530 L 384 530 L 372 562 L 300 562 L 294 512 C 292 466, 306 426, 308 384 L 304 312 C 292 358, 282 430, 272 474 C 260 498, 238 492, 240 462 C 246 380, 254 292, 270 250 C 284 212, 332 198, 366 190 L 366 174 C 356 166, 340 144, 338 120 C 336 84, 352 54, 390 54 Z"
+            fill="rgba(99,102,241,0.06)" stroke="#818cf8" stroke-width="${sel.id === 'skin' ? 3.5 : 1.8}"
+            stroke-dasharray="${isOtkaz ? '5 6' : '10 4'}"/>
+    </g>
+
+    <!-- АНАТОМИЧЕСКИЙ СИЛУЭТ ЧЕЛОВЕКА -->
+    <g stroke="rgba(148,163,184,0.48)" stroke-width="1.8" fill="rgba(15,23,42,0.52)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 390 66 C 420 66, 434 90, 432 120 C 430 144, 416 164, 407 170 L 407 192 L 373 192 L 373 170 C 364 164, 350 144, 348 120 C 346 90, 360 66, 390 66 Z"/>
+      <path d="M 373 192 C 344 200, 296 212, 282 248 C 268 286, 260 370, 252 452 C 250 476, 266 480, 276 460 C 286 414, 296 340, 308 298 L 314 374 C 312 414, 298 456, 300 502 L 306 554 L 366 554 L 382 520 L 398 520 L 414 554 L 474 554 L 480 502 C 482 456, 468 414, 466 374 L 472 298 C 484 340, 494 414, 504 460 C 514 480, 530 476, 528 452 C 520 370, 512 286, 498 248 C 484 212, 436 200, 407 192 Z"/>
+    </g>
+
+    <!-- Радужная ось света вдоль позвоночника -->
+    <line x1="390" y1="84" x2="390" y2="518" stroke="url(#rainbowSpine)" stroke-width="3.2" opacity="${isOtkaz ? 0.32 : 0.72}"/>
+
+    <!-- №6 КОСТИ / ПОЗВОНОЧНИК / КАРКАС -->
+    <g class="${orgClass('bones')}" onclick="selectOrgan('bones')">
+      <rect x="383" y="196" width="14" height="296" rx="7" fill="rgba(132,204,22,0.18)" stroke="#a3e635" stroke-width="1.6" stroke-dasharray="7 5"/>
+      <path d="M 326 220 Q 358 230 382 222 M 454 220 Q 422 230 398 222" fill="none" stroke="#a3e635" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M 332 456 Q 390 492 448 456" fill="none" stroke="#a3e635" stroke-width="2.4" stroke-dasharray="5 4"/>
+    </g>
+
+    <!-- №2 МЫШЦЫ (плечевой пояс и руки) -->
+    <g class="${orgClass('muscles')}" onclick="selectOrgan('muscles')">
+      <path d="M 294 232 C 280 264, 274 316, 278 364 C 288 358, 298 318, 306 276 Z" fill="rgba(234,88,12,0.34)" stroke="#fb923c" stroke-width="1.8"/>
+      <path d="M 486 232 C 500 264, 506 316, 502 364 C 492 358, 482 318, 474 276 Z" fill="rgba(234,88,12,0.34)" stroke="#fb923c" stroke-width="1.8"/>
+    </g>
+
+    <!-- №7 ЛИМФА (дренажные протоки и узлы) -->
+    <g class="${orgClass('lymph')}" onclick="selectOrgan('lymph')">
+      <path d="M 358 202 C 334 228, 326 286, 336 346 C 344 396, 340 450, 356 492" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="4 4"/>
+      <path d="M 422 202 C 446 228, 454 286, 444 346 C 436 396, 440 450, 424 492" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="4 4"/>
+      <circle cx="332" cy="242" r="5" fill="#38bdf8"/><circle cx="448" cy="242" r="5" fill="#38bdf8"/>
+      <circle cx="336" cy="316" r="4.5" fill="#38bdf8"/><circle cx="444" cy="316" r="4.5" fill="#38bdf8"/>
+      <circle cx="350" cy="466" r="5" fill="#38bdf8"/><circle cx="430" cy="466" r="5" fill="#38bdf8"/>
+    </g>
+
+    <!-- №3 ЛЁГКИЕ (Жёлтый луч) -->
+    <g class="${orgClass('lungs')}" onclick="selectOrgan('lungs')">
+      <path d="M 378 218 C 344 220, 326 254, 328 298 C 330 318, 354 322, 376 312 Z" fill="rgba(234,179,8,0.28)" stroke="#facc15" stroke-width="2"/>
+      <path d="M 402 218 C 436 220, 454 254, 452 298 C 450 318, 426 322, 404 312 Z" fill="rgba(234,179,8,0.28)" stroke="#facc15" stroke-width="2"/>
+    </g>
+
+    <!-- №1 СЕРДЦЕ И СОСУДЫ (Оранжевый луч — центр) -->
+    <g class="${orgClass('heart')}" onclick="selectOrgan('heart')">
+      <circle cx="394" cy="276" r="28" fill="rgba(249,115,22,0.22)" class="pulse-ring ${isOtkaz ? 'fast' : ''}"/>
+      <path d="M 394 258 C 382 246, 366 256, 370 276 C 374 290, 388 302, 398 308 C 408 302, 420 288, 420 274 C 420 256, 404 246, 394 258 Z"
+            fill="rgba(249,115,22,0.68)" stroke="#fdba74" stroke-width="2.2"/>
+    </g>
+
+    <!-- №12(3) ПЕЧЕНЬ, ЖЕЛЧНЫЙ, ЯЗЫК (Красный луч) -->
+    <g class="${orgClass('liver')}" onclick="selectOrgan('liver')">
+      <path d="M 332 326 C 358 318, 388 324, 388 340 C 376 358, 344 366, 330 350 Z"
+            fill="rgba(239,68,68,0.52)" stroke="#f87171" stroke-width="2"/>
+      <circle cx="366" cy="356" r="5" fill="#fbbf24" stroke="#ef4444" stroke-width="1.4"/>
+    </g>
+
+    <!-- №13(4) КИШЕЧНИК, ЖЕЛУДОК (Бурый О-К-О) -->
+    <g class="${orgClass('gut')}" onclick="selectOrgan('gut')">
+      <path d="M 392 328 C 422 324, 442 342, 434 366 C 424 380, 396 378, 388 362 Z"
+            fill="rgba(194,65,12,0.45)" stroke="#fb923c" stroke-width="1.8"/>
+      <path d="M 346 378 C 344 416, 436 416, 434 378 C 436 430, 344 430, 346 378 Z"
+            fill="rgba(194,65,12,0.34)" stroke="#ea580c" stroke-width="1.8"/>
+      <path d="M 358 394 Q 390 384 422 394 M 358 408 Q 390 418 422 408" fill="none" stroke="#fdba74" stroke-width="1.5"/>
+    </g>
+
+    <!-- №8 ПОЧКИ И МОЧЕВОЙ ПУЗЫРЬ (ВРЕМЯ) -->
+    <g class="${orgClass('kidneys')}" onclick="selectOrgan('kidneys')">
+      <ellipse cx="348" cy="396" rx="11" ry="18" transform="rotate(12 348 396)" fill="rgba(14,165,233,0.46)" stroke="#38bdf8" stroke-width="1.9"/>
+      <ellipse cx="432" cy="396" rx="11" ry="18" transform="rotate(-12 432 396)" fill="rgba(14,165,233,0.46)" stroke="#38bdf8" stroke-width="1.9"/>
+      <path d="M 340 378 Q 348 370 356 378 Z M 424 378 Q 432 370 440 378 Z" fill="#f43f5e" opacity="0.78"/>
+    </g>
+
+    <!-- №4 МАТКА / ПЕНИС (Земля О-К-О-Ж) -->
+    <g class="${orgClass('womb')}" onclick="selectOrgan('womb')">
+      <path d="M 354 446 C 370 478, 410 478, 426 446 C 414 488, 366 488, 354 446 Z"
+            fill="rgba(217,119,6,0.48)" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="364" cy="456" r="6" fill="#fbbf24"/><circle cx="416" cy="456" r="6" fill="#fbbf24"/>
+    </g>
+
+    <!-- №9 ЭНДОКРИННАЯ СИСТЕМА (Синий луч — Щитовидная + Гипофиз + Поджелудочная) -->
+    <g class="${orgClass('endocrine')}" onclick="selectOrgan('endocrine')">
+      <path d="M 390 176 C 375 166, 367 184, 375 196 C 383 202, 388 192, 390 189 C 392 192, 397 202, 405 196 C 413 184, 405 166, 390 176 Z"
+            fill="rgba(59,130,246,0.68)" stroke="#93c5fd" stroke-width="2"/>
+      <ellipse cx="390" cy="368" rx="26" ry="7" fill="rgba(59,130,246,0.48)" stroke="#93c5fd" stroke-width="1.5"/>
+      <circle cx="390" cy="126" r="5" fill="#60a5fa" stroke="#fff" stroke-width="1.2"/>
+    </g>
+
+    <!-- №5 МОЗГ И НЕРВЫ (Зелёный луч) -->
+    <g class="${orgClass('brain')}" onclick="selectOrgan('brain')">
+      <path d="M 360 108 C 357 84, 374 72, 390 74 C 406 72, 423 84, 420 108 C 415 118, 402 120, 390 116 C 378 120, 365 118, 360 108 Z"
+            fill="rgba(34,197,94,0.38)" stroke="#4ade80" stroke-width="2"/>
+      <path d="M 390 76 L 390 114 M 372 88 Q 380 96 371 104 M 408 88 Q 400 96 409 104" fill="none" stroke="#86efac" stroke-width="1.4"/>
+    </g>
+
+    <!-- №11 ГЛАЗА И УШИ (Фиолетовый луч — РАЙ) -->
+    <g class="${orgClass('eyes')}" onclick="selectOrgan('eyes')">
+      <ellipse cx="374" cy="118" rx="9" ry="5" fill="rgba(168,85,247,0.62)" stroke="#e9d5ff" stroke-width="1.5"/>
+      <ellipse cx="406" cy="118" rx="9" ry="5" fill="rgba(168,85,247,0.62)" stroke="#e9d5ff" stroke-width="1.5"/>
+      <circle cx="374" cy="118" r="2.6" fill="#fff"/><circle cx="406" cy="118" r="2.6" fill="#fff"/>
+      <path d="M 348 112 C 340 116, 340 132, 348 136 M 432 112 C 440 116, 440 132, 432 136" fill="none" stroke="#c084fc" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Ореол «Анализатора» при переходе в Отказ / Стресс -->
+    ${isOtkaz ? `
+      <g>
+        <ellipse cx="390" cy="96" rx="64" ry="38" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="6 4" class="pulse-ring fast"/>
+        <text x="390" y="48" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="800" fill="#fda4af">⚠ АНАЛИЗАТОР АКТИВЕН · РАСПАД ЛУЧЕЙ (КОРТИЗОЛ / AVP / NE)</text>
+      </g>
+    ` : ""}
+
+    ${matrixBadges}
+
+    <!-- Прицел активного органа -->
+    <g pointer-events="none">
+      <circle cx="${selPos.x}" cy="${selPos.y}" r="18" fill="none" stroke="#ffd07b" stroke-width="2.2" stroke-dasharray="4 3"/>
+      <circle cx="${selPos.x}" cy="${selPos.y}" r="4.5" fill="#ffd07b"/>
+    </g>
+  `;
+}
+
+function hexToRgba(hex, a) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.substring(0, 2), 16);
+  const g = parseInt(h.substring(2, 4), 16);
+  const b = parseInt(h.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ============================================================================
+// 5. МИНИ-ОСЦИЛЛОГРАММЫ (ШКАЛА АНАЛИЗАТОРА И БИОХИМИЧЕСКАЯ ВОЛНА)
+// ============================================================================
+function drawAnalyzerGauge() {
+  const c = document.getElementById("diagAnalyzer");
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(rect.width * dpr);
+  c.height = Math.round(rect.height * dpr);
+  const ctx = c.getContext("2d");
+  const w = rect.width, h = rect.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h * 0.86, r = Math.min(w * 0.36, h * 0.68);
+  const segs = [
+    { a0: Math.PI, a1: Math.PI * 1.35, col: "#10b981" },
+    { a0: Math.PI * 1.35, a1: Math.PI * 1.68, col: "#f59e0b" },
+    { a0: Math.PI * 1.68, a1: Math.PI * 2.0, col: "#f43f5e" }
+  ];
+  ctx.lineWidth = 9;
+  segs.forEach(s => {
+    ctx.strokeStyle = s.col;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, s.a0, s.a1);
+    ctx.stroke();
+  });
+
+  const ang = Math.PI + (analyzerLevel / 100) * Math.PI;
+  ctx.strokeStyle = "#ffd07b";
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(ang) * (r - 5), cy + Math.sin(ang) * (r - 5));
+  ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  const label = analyzerLevel < 35 ? "8.1 Норма · Поток радости" : (analyzerLevel < 68 ? "8.2 Двойственность (±)" : "9 Отказ · Перегрев Анализатора");
+  ctx.fillStyle = analyzerLevel < 35 ? "#6ee7b7" : (analyzerLevel < 68 ? "#fcd34d" : "#fda4af");
+  ctx.font = "700 10px Montserrat, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(label, cx, 13);
+}
+
+function drawBioWave() {
+  const c = document.getElementById("diagWave");
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(rect.width * dpr);
+  c.height = Math.round(rect.height * dpr);
+  const ctx = c.getContext("2d");
+  const w = rect.width, h = rect.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const o = getOrgan(selectedOrganId);
+  const k = analyzerLevel / 100; // 0 = Norma, 1 = Otkaz
+  const stressVal = o.normStress + (o.otkStress - o.normStress) * k;
+  const resVal = o.normRes + (o.otkRes - o.normRes) * k;
+
+  ctx.strokeStyle = "rgba(148,163,184,0.16)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+  // Green resource wave
+  ctx.strokeStyle = "#10b981";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 2) {
+    const t = (x / w) * Math.PI * 5 + animPhase * Math.PI * 6;
+    const amp = Math.max(4, (0.65 - k * 0.5) * (h * 0.34));
+    const y = h * 0.48 - resVal * 18 + Math.sin(t) * amp;
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Red stress wave
+  ctx.strokeStyle = "#f43f5e";
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 2) {
+    const t = (x / w) * Math.PI * 7 + animPhase * Math.PI * 8;
+    const amp = Math.max(4, (0.18 + k * 0.65) * (h * 0.28));
+    const jitter = k > 0.5 ? Math.sin(t * 2.9) * 7 * k : 0;
+    const y = h * 0.52 - stressVal * 18 + Math.cos(t) * amp + jitter;
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.font = "700 9.6px Montserrat, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#6ee7b7";
+  ctx.fillText(`Ресурс (5-HT/OXT/ГАМК/Энд): ${resVal >= 0 ? '+' : ''}${resVal.toFixed(2)}`, 6, 13);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#fda4af";
+  ctx.fillText(`Стресс (NE/AVP/Корт): ${stressVal >= 0 ? '+' : ''}${stressVal.toFixed(2)}`, w - 6, h - 6);
+}
+
+function drawAllMini() {
+  render2DStage();
+  drawAnalyzerGauge();
+  drawBioWave();
+}
+
+// ============================================================================
+// 6. ФИЛЬТРЫ, СЕТКА 13 ОРГАНОВ И ПРАВАЯ ПАНЕЛЬ
+// ============================================================================
+function renderOrganFilters() {
+  const el = document.getElementById("organFilters");
+  const opts = [
+    { id: "all", label: "Все 13 систем" },
+    { id: "pure", label: "🌈 7 чистых лучей" },
+    { id: "composite", label: "🛡 6 составных оболочек" },
+    { id: "spacetime", label: "⏳ Время (№8) / Пространство (№10)" },
+    { id: "hub", label: "⚡ Хаб №9 Эндокринная" }
+  ];
+  el.innerHTML = opts.map(o =>
+    `<button class="chip ${filterKind === o.id ? 'active' : ''}" onclick="setFilter('${o.id}')">${o.label}</button>`
+  ).join("");
+}
+
+function renderOrgansGrid() {
+  const el = document.getElementById("organsGrid");
+  const list = ORGANS.filter(o => {
+    if (filterKind === "pure") return o.isPure;
+    if (filterKind === "composite") return !o.isPure;
+    if (filterKind === "spacetime") return o.id === "skin" || o.id === "kidneys";
+    if (filterKind === "hub") return o.id === "endocrine" || o.id === "heart";
+    return true;
+  });
+  el.innerHTML = list.map(o => `
+    <button class="org-btn ${o.id === selectedOrganId ? 'selected' : ''}"
+            style="border-color:${o.id === selectedOrganId ? o.rayHex : ''}"
+            onclick="selectOrgan('${o.id}')">
+      <div class="oid"><span class="org-dot" style="background:${o.rayHex};"></span>№${o.no} · ${o.short}</div>
+      <span class="osub">${o.isPure ? 'Луч' : 'Обол.'} · ${o.kto} · «${o.slovo}»</span>
+      <div class="mini-spec">${o.colorsHex.map(c => `<span style="background:${c};"></span>`).join("")}</div>
+    </button>
+  `).join("");
+}
+
+function renderRightPanel() {
+  const panel = document.getElementById("rightPanel");
+  if (!panel) return;
+  const o = getOrgan(selectedOrganId);
+
+  if (mode === "atlas") {
+    const antiOrg = getOrgan(o.antidoteOrganId);
+    const stateHtml = systemState === "norma" ? `
+      <div class="pr-card" style="border-left-color:#10b981;">
+        <div class="pr-name">✨ 8.1 Норма (+) — Световое предназначение органа</div>
+        <div class="pr-meta">Тело общности: ${o.telo} · Проекция: ${o.proj}</div>
+        <div>${o.norma}</div>
+      </div>
+    ` : (systemState === "modern" ? `
+      <div class="pr-card warn">
+        <div class="pr-name">⚖️ 8.2 Современное понимание (±) — Переходная зона</div>
+        <div class="pr-meta">ХОЧУ: ${o.hochu} · ЗАПОВЕДЬ: ${o.zapoved} · Персона: ${o.personaMod || '—'}</div>
+        <div>${o.modern}</div>
+      </div>
+    ` : `
+      <div class="pr-card danger">
+        <div class="pr-name">⚠️ 9 Отказ / Приведение к смерти (−) — Сбой и распад лучей</div>
+        <div class="pr-meta">Стресс-сдвиг: Δr = +${o.stressShift.toFixed(2)} · Ось Отказа: ${o.otkazHormones.map(h => h.name.split(' ')[0] + ' (' + (h.r >= 0 ? '+' : '') + h.r.toFixed(2) + ')').join(', ')}</div>
+        <div>${o.otkaz}</div>
+        <div class="meta-grid" style="margin-top:8px;">
+          <div class="meta-pill"><b>Функция отказа</b>${o.sub9['Функция'] || '—'}</div>
+          <div class="meta-pill"><b>Замена (подмена)</b>${o.sub9['Замена'] || '—'}</div>
+          <div class="meta-pill"><b>Страх</b>${o.sub9['Страх'] || '—'}</div>
+          <div class="meta-pill"><b>Грех / Искажение</b>${o.sub9['Грех'] || '—'}</div>
+          <div class="meta-pill"><b>Запах / Маркер</b>${o.sub9['Запах'] || '—'}</div>
+          <div class="meta-pill"><b>Формы распада</b>${o.sub10['Формы распада'] || o.sub10['Форма распада'] || '—'}</div>
+        </div>
+      </div>
+      <div class="pr-card info" style="margin-top:8px;">
+        <div class="pr-name">🌌 Явления Света (кол. 10)</div>
+        <div>${o.svet}</div>
+      </div>
+    `);
+
+    panel.innerHTML = `
+      <div>
+        <span class="pill" style="color:#fff; border-color:${o.rayHex}; background:${hexToRgba(o.rayHex, 0.25)};">
+          ${o.isPure ? '🌈 Чистый («текучий») луч' : '🛡 Составная («костная») оболочка'} · ${o.stihiya}
+        </span>
+        <h2 style="margin:9px 0 3px; font-size:21px; font-weight:800; color:var(--gold); display:flex; align-items:center; gap:9px;">
+          <span style="width:15px;height:15px;border-radius:50%;background:${o.rayHex};box-shadow:0 0 12px ${o.rayHex};display:inline-block;"></span>
+          №${o.no} · ${o.name}
+        </h2>
+        <div class="spec-strip" title="Спектральная последовательность из колонки 3 таблицы: ${o.colorSeq}">
+          ${o.colorsHex.map(c => `<span style="background:${c};"></span>`).join("")}
+        </div>
+        <div class="meta-grid">
+          <div class="meta-pill"><b>Роль «КТО» · Месяц</b>${o.kto} · ${o.month}</div>
+          <div class="meta-pill"><b>Слово-якорь · Музыка</b>«${o.slovo}» · ${o.music}</div>
+          <div class="meta-pill"><b>ХОЧУ · Заповедь</b>${o.hochu} · ${o.zapoved}</div>
+          <div class="meta-pill"><b>Миф / Установки</b>${o.mif}</div>
+        </div>
+      </div>
+
+      <div class="sec-title">Состояние органа (переключатель под схемой)</div>
+      ${stateHtml}
+
+      <div class="sec-title">Практический протокол регулирования (из Отказа → в Норму)</div>
+      ${o.steps.map(([st, sb], idx) => `
+        <div class="pr-card">
+          <div class="pr-name">${idx + 1}. ${st}</div>
+          <div>${sb}</div>
+        </div>
+      `).join("")}
+
+      <div class="pair-banner">
+        <div style="flex:1;">
+          <div style="font-size:10.5px; color:var(--gold); font-weight:800; text-transform:uppercase;">Органный антидот · Парный аспект ИДП (${o.antidotePair})</div>
+          <div style="margin-top:3px; line-height:1.42;">${o.antidoteText}</div>
+        </div>
+        <button class="btn sm gold" onclick="selectOrgan('${antiOrg.id}')">→ №${antiOrg.no} ${antiOrg.short}</button>
+      </div>
+
+      <div class="sec-title">Срез корреляции с ИДП и гормонами</div>
+      <div class="kv-box">
+        <div><b>Топ-3 роли ИДП:</b> ${o.topRoles.map(r => `<b>${r.num}.${r.name}</b> (${r.r >= 0 ? '+' : ''}${r.r.toFixed(2)}${r.q < 0.05 ? '*' : ''})`).join(' · ')}</div>
+        <div style="margin-top:5px;"><b>ФБМ Лурия:</b> I Энергия <b>${o.fbm[0]}%</b> · II Информация <b>${o.fbm[1]}%</b> · III Контроль <b>${o.fbm[2]}%</b></div>
+        <div style="margin-top:6px;">
+          ${o.topHormones.map(h => `
+            <div class="bar-row">
+              <span class="bar-lbl">+ ${h.name}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, Math.round(h.r * 100))}%; background:linear-gradient(90deg,#10b981,#38bdf8);"></div></div>
+              <span class="bar-val" style="color:#6ee7b7;">+${h.r.toFixed(2)}${h.q < 0.05 ? '*' : ''}</span>
+            </div>
+          `).join("")}
+          <div class="bar-row">
+            <span class="bar-lbl">− ${o.antiHormone.name}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, Math.round(Math.abs(o.antiHormone.r) * 100))}%; background:#f43f5e;"></div></div>
+            <span class="bar-val" style="color:#fda4af;">${o.antiHormone.r.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (mode === "glossary") {
+    panel.innerHTML = `
+      <span class="pill" style="color:var(--gold); border-color:rgba(255,208,123,0.4);">@lekcii_evgenii_sergeevny · Понятийный аппарат</span>
+      <h2 style="margin:9px 0 4px; font-size:20px; color:var(--gold);">Философия и механика лекций</h2>
+      <div style="font-size:12.2px; color:var(--muted); margin-bottom:10px;">
+        «Абсолютно всё: печень, почки, сердце, кожа — всё есть отношения. Управлять как минимум телом, а как максимум — тем, что у тебя получается радоваться».
+      </div>
+
+      <div class="sec-title">Триада устройства человека против «Анализатора»</div>
+      ${LECTURE_APPARATUS.map(a => `
+        <div class="pr-card" style="border-left-color:${a.color};">
+          <div class="pr-name" style="color:${a.color};">${a.title}</div>
+          <div class="pr-meta">Органы: ${a.organs}</div>
+          <div>${a.desc}</div>
+          <div style="margin-top:5px; font-size:11.2px; color:var(--muted);"><b>Нейро-ИДП мост:</b> ${a.neuro}</div>
+        </div>
+      `).join("")}
+
+      <div class="sec-title">Тренажёр дыхания без «Анализатора» (лекция 25.11.2026)</div>
+      <div class="breath-box">
+        <div style="font-size:11.8px; color:var(--muted); line-height:1.45;">
+          Вдох приносит «картинку» из мира, выдох отправляет её в реализацию. Дышите без оценки, уговоров и спешки — через тихую радость.
+        </div>
+        <div class="breath-orb" id="breathOrb">
+          <div class="breath-phase" id="breathPhase">Готов</div>
+          <div class="breath-sec" id="breathSec">5 сек / 7 сек</div>
+        </div>
+        <button id="breathToggleBtn" class="btn sm active" onclick="toggleBreathing()">▶ Запустить цикл дыхания</button>
+      </div>
+
+      <div class="sec-title">3 качества энергии и 4 параметра взаимодействия</div>
+      ${THREE_ENERGIES.map(e => `
+        <div class="pr-card" style="border-left-color:${e.color};">
+          <div class="pr-name">${e.name}</div>
+          <div class="pr-meta">Биохимия: ${e.hormones}</div>
+          <div>${e.text}</div>
+        </div>
+      `).join("")}
+      <div class="meta-grid">
+        ${FOUR_PARAMS.map(p => `<div class="meta-pill"><b>${p.name}</b>${p.desc}</div>`).join("")}
+      </div>
+
+      <div class="sec-title">Хронология ключевых лекций канала (2026)</div>
+      <table class="cmp-table">
+        <thead><tr><th>Дата</th><th>Тема лекции</th><th>Ключевая идея и практика</th></tr></thead>
+        <tbody>
+          ${LECTURE_TIMELINE.map(l => `<tr><td><b>${l.date}</b></td><td><b>${l.title}</b></td><td>${l.key}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    `;
+    return;
+  }
+
+  if (mode === "idp") {
+    panel.innerHTML = `
+      <span class="pill" style="color:var(--cyan);">Корреляционный мост · 13 Органов × 22 Роли ИДП × 14 Гормонов</span>
+      <h2 style="margin:9px 0 4px; font-size:20px; color:var(--gold);">Статистическая валидация и Антидоты ИДП</h2>
+      <div class="meta-grid">
+        <div class="meta-pill"><b>Триангуляция Мантеля</b>r = ${METRICS.tri_r} (p = ${METRICS.tri_p_perm})</div>
+        <div class="meta-pill"><b>TF-IDF валидация</b>r = ${METRICS.tfidf_oh_r} (12/13 Топ-3/5)</div>
+        <div class="meta-pill"><b>Оболочки vs Лучи (стресс)</b>Δr = +${METRICS.M1a_diff} (p = ${METRICS.M1a_p}**)</div>
+        <div class="meta-pill"><b>Сдвиг Норма → Отказ</b>Стресс +${METRICS.M5a_stress_diff} · Ресурс ${METRICS.M5b_res_diff}</div>
+      </div>
+
+      <div class="sec-title">Особый хаб: №9 Эндокринная система («ЧЕЛОВЕК = совмещение»)</div>
+      <div class="pr-card info">
+        <div class="pr-name">Две клинические ветви сбоя из таблицы Евгении Сергеевны (макс. сдвиг Δr = +1.00!)</div>
+        <div style="margin-top:4px;"><b>1) Щитовидная железа (ось HPT · T3/T4 +0.60*):</b> «отказ от себя — быть как все», двойные стандарты → апатия, потеря темпа и «Я».</div>
+        <div style="margin-top:4px;"><b>2) Поджелудочная железа (ось HPA · Кортизол −0.57 / NE +0.64):</b> «отказ от себя ради власти, науки, славы, веры» → тоска, стресс, инсулинорезистентность.</div>
+        <div style="margin-top:6px;"><button class="btn sm gold" onclick="selectOrgan('endocrine'); setMode('atlas');">Открыть паспорт №9 Эндокринная →</button></div>
+      </div>
+
+      <div class="sec-title">Матрица «Органных антидотов» (Парные аспекты ИДП = 22)</div>
+      <table class="cmp-table">
+        <thead><tr><th>Аспект</th><th>Перегружен (Орган А)</th><th>Включить антидот (Орган Б)</th></tr></thead>
+        <tbody>
+          ${ANTIDOTE_PAIRS.map(p => `
+            <tr>
+              <td><b>${p.pair}</b><br/><span style="font-size:9.8px;color:var(--muted);">${p.roles}</span></td>
+              <td style="cursor:pointer;color:#fda4af;" onclick="selectOrgan('${p.fromId}')">${p.fromLbl}</td>
+              <td style="cursor:pointer;color:#6ee7b7;" onclick="selectOrgan('${p.toId}')"><b>${p.toLbl}</b><br/><span style="font-size:10px;color:var(--muted);">${p.mech}</span></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <div class="sec-title">Эволюционный градиент 7 чистых лучей (К → Ф)</div>
+      <div class="kv-box">
+        От Красного (№12(3) Печень · I ФБМ 62%) к Фиолетовому (№11 Глаза/уши · II+III ФБМ 62%, Мозг №5 · 66%) наблюдается монотонный рост корковой зрелости (<b>ρ = +${METRICS.M2a_rho}</b>) — прямой аналог онтогенетического градиента А.В. Семенович в ИДП.
+      </div>
+    `;
+    return;
+  }
+
+  if (mode === "matrix") {
+    const defName = (personalMatrix && personalMatrix.name) || (authUserDiag && authUserDiag.name) || "";
+    const defDate = (personalMatrix && personalMatrix.birthDate) || (authUserDiag && authUserDiag.birthDate) || "14.07.1988";
+    const defGen  = (personalMatrix && personalMatrix.gender) || (authUserDiag && authUserDiag.gender) || "Ж";
+
+    let bodyHtml = `<div class="kv-box">Введите дату рождения, чтобы спроецировать 14 позиций вашей матрицы ИДП на 13 органных систем Евгении Сергеевны: на схеме слева алым подсветятся <b>органы зоны стресса (num12)</b>, а изумрудным — <b>органы ресурса и баланса (num13 / num14)</b>.</div>`;
+    if (personalMatrix) {
+      const m = personalMatrix;
+      const stOrg = getOrgan(m.stressRole.primaryOrganId);
+      const balOrg = getOrgan(m.balanceRole.primaryOrganId);
+      const baseOrg = getOrgan(m.baseRole.primaryOrganId);
+      bodyHtml = `
+        <div class="pr-card danger">
+          <div class="pr-name">⚠️ Зона стресса и риска «Отказа» (num12 = ${m.num12} · ${m.stressRole.name})</div>
+          <div class="pr-meta">Уязвимый орган: №${stOrg.no} ${stOrg.name} (r = +${m.stressRole.primaryR})</div>
+          <div><b>Что запускает сбой:</b> ${stOrg.sub9['Функция'] || 'стресс-перегруз'} · Страх: ${stOrg.sub9['Страх'] || '—'} · Ось: ${stOrg.otkazHormones[0].name}.</div>
+          <div style="margin-top:6px;"><button class="btn sm danger" onclick="selectOrgan('${stOrg.id}'); setSystemState('otkaz'); setMode('atlas');">Открыть протокол №${stOrg.no} ${stOrg.short} →</button></div>
+        </div>
+        <div class="pr-card">
+          <div class="pr-name">✨ Главный орган-антидот и выход из кризиса (num13 = ${m.num13} · ${m.balanceRole.name})</div>
+          <div class="pr-meta">Ресурсный орган: №${balOrg.no} ${balOrg.name} (r = +${m.balanceRole.primaryR}) · Слово: «${balOrg.slovo}»</div>
+          <div><b>Первое действие:</b> ${balOrg.steps[0][1]}</div>
+          <div style="margin-top:6px;"><button class="btn sm ok" onclick="selectOrgan('${balOrg.id}'); setSystemState('norma'); setMode('atlas');">Открыть ресурс №${balOrg.no} ${balOrg.short} →</button></div>
+        </div>
+        <div class="pr-card info">
+          <div class="pr-name">🌈 Базовый потенциал матрицы (num4 = ${m.num4} · ${m.baseRole.name})</div>
+          <div class="pr-meta">Ведущий орган опоры: №${baseOrg.no} ${baseOrg.name} (${baseOrg.isPure ? 'Чистый луч' : 'Оболочка'} · ${baseOrg.stihiya})</div>
+          <div><b>Антидот матрицы:</b> ${baseOrg.antidoteText}</div>
+        </div>
+        <div class="sec-title">Все ключевые позиции матрицы ИДП → Органы</div>
+        <div class="pos-chip-list">
+          ${m.positions.map(p => `
+            <span class="pos-chip ${p.cls || ''}" onclick="selectOrgan('${p.orgId}')">
+              <b>${p.label}:</b> ${p.num}.${p.rname} → <i>${p.orgShort}</i>
+            </span>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    panel.innerHTML = `
+      <span class="pill" style="color:var(--gold);">Персональная проекция ИДП → 13 органов</span>
+      <h2 style="margin:9px 0 8px; font-size:20px; color:var(--gold);">Моя матрица и органы-мишени</h2>
+      <form class="matrix-form" onsubmit="handleMatrixSubmit(event)">
+        <input class="inp" id="mName" placeholder="Имя" value="${defName}" />
+        <input class="inp" id="mDate" placeholder="ДД.ММ.ГГГГ" value="${defDate}" required />
+        <select class="inp" id="mGender">
+          <option value="Ж" ${defGen === 'Ж' ? 'selected' : ''}>Ж</option>
+          <option value="М" ${defGen === 'М' ? 'selected' : ''}>М</option>
+        </select>
+        <button type="submit" class="btn active">Рассчитать</button>
+      </form>
+      ${bodyHtml}
+    `;
+  }
+}
+
+// ============================================================================
+// 7. КАЛЬКУЛЯТОР 14 ЧИСЕЛ ИДП (ПО СКИЛЛУ idp-interpreter)
+// ============================================================================
+function reduce22(n) {
+  let x = Math.abs(Math.round(n));
+  while (x > 22) x -= 22;
+  return x === 0 ? 22 : x;
+}
+
+function calculatePersonalIDP(dateStr, name, gender) {
+  const m = String(dateStr || "").trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
+  if (!m) return null;
+  const day = parseInt(m[1], 10), month = parseInt(m[2], 10), yearStr = m[3];
+  if (day < 1 || day > 31 || month < 1 || month > 12) return null;
+  const yearSum = yearStr.split("").reduce((a, c) => a + parseInt(c, 10), 0);
+
+  const num1 = reduce22(day);
+  const num2 = reduce22(month);
+  const num3 = reduce22(yearSum);
+  const num4 = reduce22(num1 + num2 + num3);
+  const num6 = reduce22(num1 + num2);
+  const num5 = reduce22(22 - (num6 === 22 ? 0 : num6));
+  const num7 = reduce22(num2 + num3);
+  const num8 = reduce22(22 - (num7 === 22 ? 0 : num7));
+  const num9 = reduce22(num6 + num7);
+  const num10 = reduce22(Math.abs(num6 - num7) + num9);
+  const num11 = reduce22(num9 + num10);
+  const num12 = reduce22(num4 + (gender === "М" ? num8 : num5) + num11);
+  const num13 = reduce22(num1 + num3 + num10);
+  const num14 = reduce22(num12 + num13);
+
+  const rInfo = (n) => ROLE_TO_ORGAN[String(n)] || ROLE_TO_ORGAN["22"];
+  const posList = [
+    { label: "0–30 лет", num: num1 }, { label: "30–60 лет", num: num2 }, { label: "60+ лет", num: num3 },
+    { label: "Потенциал (4)", num: num4, cls: "resource" }, { label: "Точка сборки (9)", num: num9 },
+    { label: "Кармич. узел (10)", num: num10, cls: "stress" }, { label: "Сила (11)", num: num11 },
+    { label: "Стресс (12)", num: num12, cls: "stress" }, { label: "Баланс (13)", num: num13, cls: "resource" },
+    { label: "Гармония (14)", num: num14, cls: "resource" }
+  ].map(p => {
+    const ri = rInfo(p.num);
+    return { ...p, rname: ri.name, orgId: ri.primaryOrganId, orgShort: ri.primaryOrganName };
+  });
+
+  return {
+    name: name || "Клиент", birthDate: dateStr, gender,
+    num4, num10, num12, num13, num14,
+    baseRole: rInfo(num4), stressRole: rInfo(num12), balanceRole: rInfo(num13),
+    stressOrgans: [rInfo(num12).primaryOrganId, rInfo(num10).primaryOrganId],
+    resourceOrgans: [rInfo(num13).primaryOrganId, rInfo(num4).primaryOrganId],
+    positions: posList
+  };
+}
+
+function handleMatrixSubmit(ev) {
+  ev.preventDefault();
+  const name = document.getElementById("mName").value.trim();
+  const date = document.getElementById("mDate").value.trim();
+  const gender = document.getElementById("mGender").value;
+  const resM = calculatePersonalIDP(date, name, gender);
+  if (!resM) {
+    alert("Введите дату в формате ДД.ММ.ГГГГ (например, 14.07.1988)");
+    return;
+  }
+  personalMatrix = resM;
+  selectedOrganId = resM.stressRole.primaryOrganId;
+  renderOrgansGrid();
+  renderRightPanel();
+  drawAllMini();
+}
+
+// ============================================================================
+// 8. УПРАВЛЕНИЕ РЕЖИМАМИ, СОСТОЯНИЯМИ И ДЫХАНИЕМ
+// ============================================================================
+function setMode(m) {
+  mode = m;
+  ["tabAtlas", "tabGlossary", "tabIdp", "tabMatrix"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active");
+  });
+  const map = { atlas: "tabAtlas", glossary: "tabGlossary", idp: "tabIdp", matrix: "tabMatrix" };
+  const btn = document.getElementById(map[m]);
+  if (btn) btn.classList.add("active");
+  renderRightPanel();
+  drawAllMini();
+}
+
+function setFilter(f) {
+  filterKind = f;
+  renderOrganFilters();
+  renderOrgansGrid();
+  drawAllMini();
+}
+
+function selectOrgan(id) {
+  selectedOrganId = id;
+  const o = getOrgan(id);
+  const cp = document.getElementById("coordPill");
+  if (cp) cp.textContent = `№${o.no} ${o.name} · ${o.stihiya} · Слово: «${o.slovo}»`;
+  renderOrgansGrid();
+  renderRightPanel();
+  drawAllMini();
+}
+
+function setSystemState(st) {
+  systemState = st;
+  ["stNorma", "stModern", "stOtkaz"].forEach(id => document.getElementById(id).classList.remove("active"));
+  const sp = document.getElementById("statePill");
+  if (st === "norma") {
+    document.getElementById("stNorma").classList.add("active");
+    analyzerLevel = 12;
+    if (sp) { sp.textContent = "Режим: 8.1 Норма (Свет и радость)"; sp.style.color = "#6ee7b7"; }
+  } else if (st === "modern") {
+    document.getElementById("stModern").classList.add("active");
+    analyzerLevel = 50;
+    if (sp) { sp.textContent = "Режим: 8.2 Современное понимание (±)"; sp.style.color = "#fcd34d"; }
+  } else {
+    document.getElementById("stOtkaz").classList.add("active");
+    analyzerLevel = 88;
+    if (sp) { sp.textContent = "Режим: 9 Отказ · Анализатор / Распад (−)"; sp.style.color = "#fda4af"; }
+  }
+  const sl = document.getElementById("analyzerSlider");
+  if (sl) sl.value = analyzerLevel;
+  document.getElementById("lblAn").textContent = `${analyzerLevel}%`;
+  document.getElementById("lblJoy").textContent = `${100 - analyzerLevel}%`;
+  renderRightPanel();
+  drawAllMini();
+}
+
+function onAnalyzerSlide(val) {
+  analyzerLevel = Number(val);
+  document.getElementById("lblAn").textContent = `${analyzerLevel}%`;
+  document.getElementById("lblJoy").textContent = `${100 - analyzerLevel}%`;
+  const nextState = analyzerLevel < 35 ? "norma" : (analyzerLevel < 68 ? "modern" : "otkaz");
+  if (nextState !== systemState) {
+    systemState = nextState;
+    ["stNorma", "stModern", "stOtkaz"].forEach(id => document.getElementById(id).classList.remove("active"));
+    document.getElementById(nextState === "norma" ? "stNorma" : (nextState === "modern" ? "stModern" : "stOtkaz")).classList.add("active");
+    renderRightPanel();
+  }
+  drawAllMini();
+}
+
+function toggleBreathing() {
+  const btn = document.getElementById("breathToggleBtn");
+  const orb = document.getElementById("breathOrb");
+  const ph = document.getElementById("breathPhase");
+  const sec = document.getElementById("breathSec");
+  if (breathTimer) {
+    clearInterval(breathTimer);
+    breathTimer = null;
+    if (btn) btn.textContent = "▶ Запустить цикл дыхания";
+    if (orb) orb.style.transform = "scale(1)";
+    if (ph) ph.textContent = "Пауза";
+    if (sec) sec.textContent = "5 сек / 7 сек";
+    return;
+  }
+  breathTick = 0;
+  if (btn) btn.textContent = "⏹ Остановить";
+  const inDur = 5.0, outDur = 7.0, total = 12.0;
+  breathTimer = setInterval(() => {
+    breathTick += 0.25;
+    const t = breathTick % total;
+    const orbEl = document.getElementById("breathOrb");
+    const phEl = document.getElementById("breathPhase");
+    const secEl = document.getElementById("breathSec");
+    if (!orbEl) { clearInterval(breathTimer); breathTimer = null; return; }
+    if (t < inDur) {
+      const k = t / inDur;
+      orbEl.style.transform = `scale(${(0.86 + k * 0.28).toFixed(3)})`;
+      phEl.textContent = "Вдох · Картинка";
+      secEl.textContent = `${(inDur - t).toFixed(1)} сек`;
+    } else {
+      const k = (t - inDur) / outDur;
+      orbEl.style.transform = `scale(${(1.14 - k * 0.28).toFixed(3)})`;
+      phEl.textContent = "Выдох · Радость";
+      secEl.textContent = `${(outDur - (t - inDur)).toFixed(1)} сек`;
+    }
+  }, 250);
+}
+
+function animate() {
+  animPhase = (animPhase + 0.0065) % 1.0;
+  drawBioWave();
+  requestAnimationFrame(animate);
+}
+
+// ============================================================================
+// 9. АВТОРИЗАЦИЯ FIREBASE И ПРОВЕРКА ПРАВ АДМИНИСТРАТОРА (ADMIN_ONLY)
+// ============================================================================
+let appStarted = false;
+let fbAuth = null;
+let fbDb = null;
+
+function evaluateAccess(userDoc) {
+  const role = String(userDoc.role || "user").toLowerCase();
+  const pgmd = Number(userDoc.pgmd || 1);
+  const isAdmin = role === "admin" || pgmd >= ACCESS_POLICY.adminPgmdThreshold;
+
+  const hasExplicitMarker = userDoc[ACCESS_POLICY.requiredMarkerField] === true;
+  const accessTags = Array.isArray(userDoc.access_markers)
+    ? userDoc.access_markers
+    : (Array.isArray(userDoc.accessLevels) ? userDoc.accessLevels : []);
+  const hasTagMarker = accessTags.includes(ACCESS_POLICY.requiredAccessTag);
+  const hasMarker = hasExplicitMarker || hasTagMarker;
+  const meetsTier = pgmd >= ACCESS_POLICY.minPgmdLevel;
+
+  let allowed = false;
+  let reason = "";
+  if (ACCESS_POLICY.mode === "public") {
+    allowed = true; reason = "public";
+  } else if (ACCESS_POLICY.mode === "admin_only") {
+    allowed = isAdmin; reason = isAdmin ? "admin" : "admin_only_required";
+  } else if (ACCESS_POLICY.mode === "marker_or_admin") {
+    allowed = isAdmin || hasMarker; reason = isAdmin ? "admin" : (hasMarker ? "marker" : "marker_required");
+  } else if (ACCESS_POLICY.mode === "tier_or_admin") {
+    allowed = isAdmin || hasMarker || meetsTier; reason = isAdmin ? "admin" : (hasMarker ? "marker" : (meetsTier ? "tier" : "tier_required"));
+  }
+  return { allowed, isAdmin, hasMarker, pgmd, role, reason };
+}
+
+function startLekciiApp() {
+  if (appStarted) { drawAllMini(); return; }
+  appStarted = true;
+  renderOrganFilters();
+  renderOrgansGrid();
+  const qp = new URLSearchParams(window.location.search);
+  const qDate = qp.get("date");
+  if (qDate) {
+    const resM = calculatePersonalIDP(qDate, qp.get("name") || "Клиент", qp.get("gender") || "Ж");
+    if (resM) {
+      personalMatrix = resM;
+      selectOrgan(resM.stressRole.primaryOrganId);
+      setMode("matrix");
+    } else {
+      selectOrgan("endocrine");
+    }
+  } else {
+    selectOrgan("endocrine");
+  }
+  window.addEventListener("resize", drawAllMini);
+  animate();
+}
+
+function showGateState(stateName, msg) {
+  const gate = document.getElementById("authGate");
+  const shell = document.getElementById("appShell");
+  if (stateName === "granted") {
+    gate.style.display = "none";
+    shell.style.display = "block";
+    startLekciiApp();
+    return;
+  }
+  shell.style.display = "none";
+  gate.style.display = "flex";
+  document.getElementById("authChecking").style.display = stateName === "checking" ? "block" : "none";
+  document.getElementById("authLogin").style.display = stateName === "login" ? "block" : "none";
+  document.getElementById("authDenied").style.display = stateName === "denied" ? "block" : "none";
+  if (stateName === "denied" && msg) {
+    document.getElementById("authDeniedText").innerHTML = msg;
+  }
+}
+
+function showAuthError(text) {
+  const box = document.getElementById("authErrBox");
+  if (!box) return;
+  if (!text) { box.style.display = "none"; return; }
+  box.textContent = text;
+  box.style.display = "block";
+}
+
+async function handleEmailLogin(ev) {
+  ev.preventDefault();
+  showAuthError("");
+  const email = document.getElementById("authEmail").value.trim();
+  const pass = document.getElementById("authPass").value;
+  const btn = document.getElementById("authSubmitBtn");
+  btn.disabled = true; btn.textContent = "Вход...";
+  try {
+    await fbAuth.signInWithEmailAndPassword(email, pass);
+  } catch (err) {
+    showAuthError("Ошибка входа: " + (err && err.message ? err.message : "неверный email или пароль"));
+  } finally {
+    btn.disabled = false; btn.textContent = "Войти по Email и паролю";
+  }
+}
+
+async function handleGoogleLogin() {
+  showAuthError("");
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await fbAuth.signInWithPopup(provider);
+  } catch (err) {
+    showAuthError("Не удалось войти через Google: " + (err && err.message ? err.message : "повторите попытку"));
+  }
+}
+
+async function handleSignOut() {
+  if (!fbAuth) return;
+  try { await fbAuth.signOut(); } catch (_) {}
+  showGateState("login");
+}
+
+(function bootstrapAuth() {
+  const levelBadge = document.getElementById("accessLevelBadge");
+  if (levelBadge) {
+    levelBadge.textContent = `🔒 ${ACCESS_POLICY.mode} · ${ACCESS_POLICY.requiredMarkerField}`;
+  }
+  if (!ACCESS_POLICY.requireAuth || ACCESS_POLICY.mode === "public") {
+    showGateState("granted");
+    return;
+  }
+  if (typeof firebase === "undefined") {
+    showGateState("denied", "Не удалось загрузить модуль авторизации Firebase. Обновите страницу или проверьте подключение к интернету.");
+    return;
+  }
+  const firebaseConfig = {
+    apiKey: "AIzaSyBFkAON3s4BazPkQoz-sBJs9bIjSagJB80",
+    authDomain: "id-potential.firebaseapp.com",
+    projectId: "id-potential",
+    storageBucket: "id-potential.firebasestorage.app",
+    messagingSenderId: "583337444864",
+    appId: "1:583337444864:web:0d704e03712d3411d2fae5",
+  };
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  fbAuth = firebase.auth();
+  fbDb = firebase.firestore();
+
+  showGateState("checking");
+  fbAuth.onAuthStateChanged(async (user) => {
+    if (!user) { showGateState("login"); return; }
+    showGateState("checking");
+    try {
+      const snap = await fbDb.collection("users").doc(user.uid).get();
+      let d = snap.exists ? (snap.data() || {}) : {};
+      const canonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
+        ? String(d.linked_uid).trim()
+        : user.uid;
+      if (canonicalUid !== user.uid) {
+        const lSnap = await fbDb.collection("users").doc(canonicalUid).get();
+        if (lSnap.exists) d = { ...d, ...(lSnap.data() || {}) };
+      }
+
+      const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";
+      const md = d.my_diagnostic || d.game_profile || {};
+      const mdDate = md.birth_date || md.birthDate || md.date || d.birthDate || d.birth_date || "";
+      const mdGender = String(md.gender || d.gender || "Ж").toUpperCase().startsWith("М") ? "М" : "Ж";
+      authUserDiag = { birthDate: mdDate, name: md.name || displayName, gender: mdGender };
+
+      if (window.trSetLogUser) window.trSetLogUser(user.uid, displayName);
+
+      const access = evaluateAccess(d);
+      if (access.allowed) {
+        const badge = document.getElementById("userAccessBadge");
+        const signOutBtn = document.getElementById("signOutHeaderBtn");
+        if (badge) {
+          badge.textContent = access.isAdmin
+            ? `👑 Админ: ${displayName}`
+            : `🌈 Доступ (${access.reason}): ${displayName}`;
+          badge.style.display = "inline-flex";
+        }
+        if (signOutBtn) signOutBtn.style.display = "inline-block";
+        showGateState("granted");
+      } else {
+        const safeLabel = String(displayName).replace(/[<>&]/g, "");
+        showGateState(
+          "denied",
+          `Вы вошли как <b>${safeLabel}</b> (роль: <code>${access.role}</code>, уровень: <code>${access.pgmd}</code>).<br/><br/>` +
+          `Сейчас раздел <b>«Световой Атлас · Лекции»</b> находится в режиме <code>${ACCESS_POLICY.mode}</code> и открыт только авторизованным администраторам.`
+        );
+      }
+    } catch (err) {
+      showGateState(
+        "denied",
+        "Не удалось проверить права доступа в базе Firestore. Убедитесь, что вы вошли в аккаунт администратора, и обновите страницу."
+      );
+    }
+  });
+})();
+</script>
+</body>
+</html>

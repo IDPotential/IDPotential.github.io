@@ -270,6 +270,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="/js/activity_tracker.js" defer></script>
 </head>
 <body>
 
@@ -345,6 +346,7 @@
         <button class="btn" id="tabEvents" onclick="switchTab('events')">📌 Событийные точки</button>
         <button class="btn" id="tabIdeas" onclick="switchTab('ideas')">💡 Копилка идей</button>
         <button class="btn" id="tabTasks" onclick="switchTab('tasks')">🤖 Задачи для ИИ</button>
+        <button class="btn" id="tabLogs" onclick="switchTab('logs')">📊 Активность</button>
       </div>
       <div class="tabs-right">
         <button class="btn gold" onclick="openEditorModal()">➕ Добавить пост / событие</button>
@@ -355,20 +357,24 @@
     <!-- TAB 1: PLAN -->
     <section id="viewPlan">
       <div class="filter-bar">
+        <div class="chips" id="projectChips">
+          <span class="chip active" data-pr="all" onclick="setProject('all')">🌐 Все проекты</span>
+          <span class="chip" data-pr="territory" onclick="setProject('territory')">🌌 Территория</span>
+          <span class="chip" data-pr="nataliya" onclick="setProject('nataliya')">🎯 Наталия</span>
+        </div>
+        <div class="chips" id="networkChips">
+          <span class="chip active" data-n="all" onclick="setNetwork('all')">Все соцсети</span>
+          <span class="chip" data-n="telegram" onclick="setNetwork('telegram')">✈️ Telegram</span>
+          <span class="chip" data-n="instagram" onclick="setNetwork('instagram')">📸 Instagram</span>
+          <span class="chip" data-n="vk" onclick="setNetwork('vk')">💙 VK</span>
+          <span class="chip" data-n="youtube" onclick="setNetwork('youtube')">▶️ YouTube</span>
+        </div>
         <div class="chips" id="periodChips">
           <span class="chip active" data-p="all" onclick="setPeriod('all')">Все даты</span>
           <span class="chip" data-p="today" onclick="setPeriod('today')">Сегодня</span>
           <span class="chip" data-p="tomorrow" onclick="setPeriod('tomorrow')">Завтра</span>
           <span class="chip" data-p="dayafter" onclick="setPeriod('dayafter')">Через день</span>
           <span class="chip" data-p="week" onclick="setPeriod('week')">7 дней</span>
-        </div>
-        <div class="chips" id="channelChips">
-          <span class="chip active" data-c="all" onclick="setChannel('all')">Все каналы</span>
-          <span class="chip" data-c="@id_territory" onclick="setChannel('@id_territory')">📣 @id_territory</span>
-          <span class="chip" data-c="@baranetsinfo" onclick="setChannel('@baranetsinfo')">🎯 @baranetsinfo</span>
-          <span class="chip" data-c="instagram" onclick="setChannel('instagram')">📸 Instagram</span>
-          <span class="chip" data-c="youtube" onclick="setChannel('youtube')">▶️ YouTube</span>
-          <span class="chip" data-c="vk" onclick="setChannel('vk')">💙 VK</span>
         </div>
         <input type="text" class="search-inp" id="searchInput" placeholder="🔍 Поиск по теме или тексту…" oninput="renderPlan()" />
       </div>
@@ -405,6 +411,21 @@
       </div>
       <div id="tasksContainer" class="simple-list"></div>
     </section>
+
+    <!-- TAB 5: ACTIVITY LOGS -->
+    <section id="viewLogs" style="display:none;">
+      <div class="filter-bar">
+        <div class="chips" id="logEventChips">
+          <span class="chip active" data-le="all" onclick="setLogEvent('all')">Все события</span>
+          <span class="chip" data-le="presentation_view" onclick="setLogEvent('presentation_view')">📑 Презентации</span>
+          <span class="chip" data-le="page_view" onclick="setLogEvent('page_view')">🌐 Страницы</span>
+          <span class="chip" data-le="calc_idp" onclick="setLogEvent('calc_idp')">🧬 Расчёты ИДП</span>
+          <span class="chip" data-le="neuro_view" onclick="setLogEvent('neuro_view')">🧠 3D-Нейрокарта</span>
+        </div>
+        <input type="text" class="search-inp" id="logSearchInput" placeholder="🔍 Поиск по имени, странице, расчёту…" oninput="renderLogs()" />
+      </div>
+      <div id="logsContainer" class="simple-list"></div>
+    </section>
   </main>
 </div>
 
@@ -415,6 +436,23 @@
     <input type="hidden" id="editId" />
     <div class="form-grid">
       <div class="field">
+        <label>Направление (Проект)</label>
+        <select id="editProject">
+          <option value="territory">🌌 Территория (Развития / Себя)</option>
+          <option value="nataliya">🎯 Наталия Баранец</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Соцсеть</label>
+        <select id="editNetwork">
+          <option value="telegram">✈️ Telegram</option>
+          <option value="instagram">📸 Instagram</option>
+          <option value="vk">💙 VK</option>
+          <option value="youtube">▶️ YouTube</option>
+          <option value="all">🌐 Все соцсети</option>
+        </select>
+      </div>
+      <div class="field">
         <label>Тип записи</label>
         <select id="editType">
           <option value="post">📄 Публикация (пост / ролик / карусель)</option>
@@ -422,7 +460,7 @@
         </select>
       </div>
       <div class="field">
-        <label>Канал / площадка</label>
+        <label>Канал (метка для бота)</label>
         <select id="editChannel">
           <option value="@id_territory">📣 @id_territory</option>
           <option value="@baranetsinfo">🎯 @baranetsinfo</option>
@@ -496,10 +534,41 @@ let currentAdminName = "Admin";
 let allItems = [];
 let allIdeas = [];
 let allTasks = [];
+let allLogs = [];
 let activeTab = "plan";
 let filterPeriod = "all";
-let filterChannel = "all";
+let filterProject = "all";
+let filterNetwork = "all";
+let filterLogEvent = "all";
 let listenersStarted = false;
+
+const PROJECT_META = {
+  territory: { label: "🌌 Территория", cls: "ch-tg" },
+  nataliya:  { label: "🎯 Наталия", cls: "ch-bar" },
+};
+const NETWORK_META = {
+  telegram:  { label: "✈️ Telegram", cls: "ch-tg" },
+  instagram: { label: "📸 Instagram", cls: "ch-ig" },
+  vk:        { label: "💙 VK", cls: "ch-tg" },
+  youtube:   { label: "▶️ YouTube", cls: "ch-yt" },
+  all:       { label: "🌐 Все сети", cls: "" },
+};
+
+function inferProject(it) {
+  if (it.project) return it.project;
+  const ch = (it.channel || "").toLowerCase();
+  const title = (it.title || "").toLowerCase();
+  if (ch === "@baranetsinfo" || title.includes("натали") || title.includes("baranets") || title.includes("карусель №")) return "nataliya";
+  return "territory";
+}
+
+function inferNetwork(it) {
+  if (it.network) return it.network;
+  const ch = (it.channel || "").toLowerCase();
+  if (ch === "@id_territory" || ch === "@baranetsinfo" || ch === "telegram") return "telegram";
+  if (ch === "instagram" || ch === "vk" || ch === "youtube") return ch;
+  return "all";
+}
 
 const CHANNEL_META = {
   "@id_territory": { label: "📣 @id_territory", cls: "ch-tg" },
@@ -618,6 +687,7 @@ fbAuth.onAuthStateChanged(async (user) => {
 
     if (isAdmin) {
       document.getElementById("userAccessBadge").textContent = `👑 Админ: ${currentAdminName}`;
+      if (window.trSetLogUser) window.trSetLogUser(user.uid, currentAdminName);
       showGateState("granted");
     } else {
       showGateState("denied", `Вы вошли как <b>${esc(currentAdminName)}</b>, но раздел <b>/plan</b> доступен только администраторам (pgmd ≥ 100).`);
@@ -655,6 +725,12 @@ function startLiveListeners() {
     updateStats();
     renderTasks();
   });
+
+  fbDb.collection("activity_logs").limit(250).onSnapshot(snap => {
+    allLogs = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
+      .sort((a, b) => String(b.ts_iso || "").localeCompare(String(a.ts_iso || "")));
+    renderLogs();
+  });
 }
 
 function updateStats() {
@@ -669,7 +745,7 @@ function updateStats() {
 /* ===== TABS & FILTERS ===== */
 function switchTab(tab) {
   activeTab = tab;
-  ["plan","events","ideas","tasks"].forEach(t => {
+  ["plan","events","ideas","tasks","logs"].forEach(t => {
     document.getElementById("view" + t[0].toUpperCase() + t.slice(1)).style.display = (t === tab) ? "block" : "none";
     document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
   });
@@ -681,10 +757,22 @@ function setPeriod(p) {
   renderPlan();
 }
 
-function setChannel(c) {
-  filterChannel = c;
-  document.querySelectorAll("#channelChips .chip").forEach(el => el.classList.toggle("active", el.dataset.c === c));
+function setProject(pr) {
+  filterProject = pr;
+  document.querySelectorAll("#projectChips .chip").forEach(el => el.classList.toggle("active", el.dataset.pr === pr));
   renderPlan();
+}
+
+function setNetwork(n) {
+  filterNetwork = n;
+  document.querySelectorAll("#networkChips .chip").forEach(el => el.classList.toggle("active", el.dataset.n === n));
+  renderPlan();
+}
+
+function setLogEvent(ev) {
+  filterLogEvent = ev;
+  document.querySelectorAll("#logEventChips .chip").forEach(el => el.classList.toggle("active", el.dataset.le === ev));
+  renderLogs();
 }
 
 function getFilteredPlanItems() {
@@ -696,7 +784,9 @@ function getFilteredPlanItems() {
     if (filterPeriod === "tomorrow" && d !== t1) return false;
     if (filterPeriod === "dayafter" && d !== t2) return false;
     if (filterPeriod === "week" && (d < t0 || d > t6)) return false;
-    if (filterChannel !== "all" && it.channel !== filterChannel && it.channel !== "all") return false;
+    if (filterProject !== "all" && inferProject(it) !== filterProject) return false;
+    const net = inferNetwork(it);
+    if (filterNetwork !== "all" && net !== filterNetwork && net !== "all") return false;
     if (q) {
       const hay = `${it.title || ""} ${it.details || ""} ${it.post_text || ""} ${it.channel || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -707,7 +797,10 @@ function getFilteredPlanItems() {
 
 /* ===== RENDER PLAN ===== */
 function renderItemCard(it) {
-  const ch = CHANNEL_META[it.channel] || { label: it.channel || "—", cls: "" };
+  const prKey = inferProject(it);
+  const netKey = inferNetwork(it);
+  const pr = PROJECT_META[prKey] || PROJECT_META.territory;
+  const net = NETWORK_META[netKey] || NETWORK_META.all;
   const isEvent = it.item_type === "event";
   const isPub = it.status === "published";
   const postText = (it.post_text || "").trim();
@@ -731,7 +824,8 @@ function renderItemCard(it) {
     <article class="item-card ${isEvent ? 'is-event' : ''} ${isPub ? 'is-published' : ''}">
       <div class="item-top">
         <div class="badges">
-          <span class="tag ${ch.cls}">${esc(ch.label)}</span>
+          <span class="tag ${pr.cls}">${esc(pr.label)}</span>
+          <span class="tag ${net.cls}">${esc(net.label)}</span>
           ${it.date ? `<span class="tag">📅 ${esc(fmtDateRu(it.date))}</span>` : ""}
           ${it.time ? `<span class="tag">⏰ ${esc(it.time)}</span>` : ""}
           ${isEvent ? `<span class="tag ev">📌 Событие</span>` : ""}
@@ -858,6 +952,47 @@ function renderTasks() {
   }).join("");
 }
 
+function renderLogs() {
+  const container = document.getElementById("logsContainer");
+  if (!container) return;
+  const q = (document.getElementById("logSearchInput")?.value || "").trim().toLowerCase();
+  const rows = allLogs.filter(lg => {
+    if (filterLogEvent !== "all" && lg.event !== filterLogEvent) return false;
+    if (q) {
+      const hay = `${lg.user_name || ""} ${lg.page || ""} ${lg.details || ""} ${lg.event || ""} ${lg.uid || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!rows.length) {
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:28px; color:var(--muted);">Событий активности пока нет. Как только кто-то откроет сайт, презентацию или рассчитает матрицу — записи появятся здесь в реальном времени.</div>`;
+    return;
+  }
+  const evMeta = {
+    presentation_view: { lbl: "📑 Презентация", cls: "ev" },
+    page_view:         { lbl: "🌐 Страница", cls: "ch-tg" },
+    calc_idp:          { lbl: "🧬 Расчёт ИДП", cls: "pub" },
+    neuro_view:        { lbl: "🧠 3D-Нейрокарта", cls: "ch-bar" },
+  };
+  container.innerHTML = rows.slice(0, 120).map(lg => {
+    const em = evMeta[lg.event] || { lbl: lg.event || "Событие", cls: "" };
+    const ts = lg.ts_iso ? new Date(lg.ts_iso).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" }) : "";
+    return `
+      <div class="row-card">
+        <div class="row-card-main">
+          <div class="badges">
+            <span class="tag ${em.cls}">${esc(em.lbl)}</span>
+            <span class="tag">🕒 ${esc(ts)} МСК</span>
+            <span class="tag">👤 ${esc(lg.user_name || "Гость")}</span>
+            <span class="tag">📍 ${esc(lg.page || "/")}</span>
+            ${lg.device ? `<span class="tag">${esc(lg.device)}</span>` : ""}
+          </div>
+          ${lg.details ? `<div class="row-card-text" style="font-size:13px;">${esc(lg.details)}</div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
 /* ===== ACTIONS ===== */
 function copyPostText(id) {
   const it = allItems.find(x => x.id === id);
@@ -940,6 +1075,8 @@ function openEditorModal(id = null, prefill = null) {
   const it = id ? allItems.find(x => x.id === id) : null;
   document.getElementById("modalTitle").textContent = it ? "✏️ Редактирование записи" : "➕ Новая запись в контент-плане";
   document.getElementById("editId").value = it ? it.id : "";
+  document.getElementById("editProject").value = it ? inferProject(it) : (prefill?.project || "territory");
+  document.getElementById("editNetwork").value = it ? inferNetwork(it) : (prefill?.network || "telegram");
   document.getElementById("editType").value = it?.item_type || prefill?.item_type || "post";
   document.getElementById("editChannel").value = it?.channel || prefill?.channel || "@id_territory";
   document.getElementById("editDate").value = it?.date || prefill?.date || mskDateStr(1);
@@ -964,6 +1101,8 @@ async function saveEditorItem() {
   if (!title || !date) { alert("Укажите дату и заголовок!"); return; }
 
   const payload = {
+    project: document.getElementById("editProject").value,
+    network: document.getElementById("editNetwork").value,
     item_type: document.getElementById("editType").value,
     channel: document.getElementById("editChannel").value,
     date,
