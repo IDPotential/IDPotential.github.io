@@ -300,6 +300,19 @@
     border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* МОБИЛЬНАЯ АДАПТАЦИЯ: шапка скроллится вместе со страницей и не перекрывает контент */
+  @media (max-width: 1100px) {
+    .detail-scroll { max-height: none !important; overflow-y: visible !important; padding-right: 0 !important; }
+  }
+  @media (max-width: 900px) {
+    header { position: static !important; padding: 10px 12px !important; gap: 8px !important; }
+    header .brand h1 { font-size: 14.5px !important; line-height: 1.25; }
+    header .brand p { font-size: 10.5px !important; line-height: 1.25; }
+    .mode-tabs { gap: 5px !important; width: 100%; }
+    .mode-tabs .btn { padding: 6px 9px !important; font-size: 11px !important; }
+    .auth-user-badge, .access-marker-pill { font-size: 10px !important; padding: 4px 8px !important; }
+  }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1231,11 +1244,91 @@ function renderRightPanel() {
   `;
 }
 
+let authCanonicalUid = null;
+let authUserDiag = null;
+let userCalcHistory = null;
+let historyPickerOpen = false;
+let historySearchQuery = "";
+
+async function toggleHistoryPicker() {
+  historyPickerOpen = !historyPickerOpen;
+  renderRightPanel();
+  if (historyPickerOpen && userCalcHistory === null && fbDb && authCanonicalUid) {
+    try {
+      let snap;
+      try {
+        snap = await fbDb.collection("users").doc(authCanonicalUid).collection("calculations")
+          .orderBy("createdAt", "desc").limit(300).get();
+      } catch (_) {
+        snap = await fbDb.collection("users").doc(authCanonicalUid).collection("calculations").limit(300).get();
+      }
+      userCalcHistory = snap.docs.map(doc => {
+        const d = doc.data() || {};
+        return {
+          id: doc.id,
+          name: d.name || d.clientName || d.title || "Без имени",
+          birthDate: d.birthDate || d.birth_date || d.date || "",
+          gender: d.gender || "М",
+          group: d.group || d.folder || ""
+        };
+      }).filter(x => x.birthDate);
+    } catch (_) {
+      userCalcHistory = [];
+    }
+    renderRightPanel();
+  }
+}
+
+function updateHistorySearch(val) {
+  historySearchQuery = val || "";
+  const listEl = document.getElementById("chakraHistoryList");
+  if (listEl) listEl.innerHTML = buildHistoryRowsHtml();
+}
+
+function buildHistoryRowsHtml() {
+  if (userCalcHistory === null) {
+    return `<div style="padding:10px; font-size:12px; color:var(--muted);">Загрузка истории расчётов из базы…</div>`;
+  }
+  const q = historySearchQuery.trim().toLowerCase();
+  const filtered = userCalcHistory.filter(h => {
+    if (!q) return true;
+    return `${h.name} ${h.birthDate} ${h.group}`.toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    return `<div style="padding:10px; font-size:12px; color:var(--muted);">Ничего не найдено в истории расчётов.</div>`;
+  }
+  return filtered.slice(0, 60).map(h => {
+    const safeName = String(h.name).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    const safeDate = String(h.birthDate).replace(/'/g, "\\'");
+    const safeGender = String(h.gender || "М").toUpperCase().startsWith("Ж") ? "Ж" : "М";
+    const grp = h.group ? ` <span style="color:var(--cyan);">[${h.group}]</span>` : "";
+    return `<div onclick="pickHistoryCalc('${safeDate}', '${safeName}', '${safeGender}')" style="padding:8px 10px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;" onmouseover="this.style.background='#13224a'" onmouseout="this.style.background='transparent'">
+      <span><b>${h.name}</b>${grp}</span>
+      <span style="color:var(--gold);">${h.birthDate} · ${safeGender}</span>
+    </div>`;
+  }).join("");
+}
+
+function pickHistoryCalc(dateStr, name, gender) {
+  historyPickerOpen = false;
+  const res = calculateIDP(dateStr, name, gender);
+  if (!res) { alert("Некорректная дата в записи истории: " + dateStr); return; }
+  personalState = res;
+  mode = "personal";
+  selectedChakraCode = res.stressChakra;
+  setBreathMode(CHAKRA_DETAILS[res.stressChakra].breath.mode);
+  document.getElementById("stagePill").textContent =
+    `Из истории: ${res.name} (${res.birthDate}, ${res.gender}) · Стресс X: ${res.stressChakra}·${CHAKRA_DETAILS[res.stressChakra].name} · Ресурс Y: ${res.resourceChakra}·${CHAKRA_DETAILS[res.resourceChakra].name}`;
+  if (window.trLogActivity) window.trLogActivity("calc_idp", `Чакра-карта из истории: ${res.name} (${res.birthDate}, ${res.gender})`);
+  updateModeTabs();
+  renderAll();
+}
+
 function renderPersonalPanel(panel) {
   const st = personalState;
-  const curName = st ? st.name : "Олег";
-  const curDate = st ? st.birthDate : "29.03.1988";
-  const curGender = st ? st.gender : "М";
+  const curName = st ? st.name : (authUserDiag?.name || "Олег");
+  const curDate = st ? st.birthDate : (authUserDiag?.birthDate || "29.03.1988");
+  const curGender = st ? st.gender : (authUserDiag?.gender || "М");
 
   let bodyHtml = "";
   if (st) {
@@ -1354,6 +1447,19 @@ function renderPersonalPanel(panel) {
     bodyHtml = `<div class="kv-box" style="margin-top:10px; color:var(--muted);">Введите дату рождения (ДД.ММ.ГГГГ), чтобы увидеть персональные активации 7 чакр, 3 контуров N–0–Ni, активные органы, гормоны и 4-шаговый план гармонизации.</div>`;
   }
 
+  const historyDrawerHtml = historyPickerOpen ? `
+    <div class="kv-box" style="margin-top:10px; margin-bottom:10px; border-color:var(--cyan);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b style="color:var(--gold);">📜 Поиск матрицы в истории расчётов</b>
+        <button type="button" class="btn sm" onclick="toggleHistoryPicker()">✕</button>
+      </div>
+      <input value="${historySearchQuery.replace(/"/g, '&quot;')}" placeholder="🔍 Поиск по имени, дате или папке…" oninput="updateHistorySearch(this.value)" style="width:100%; margin-bottom:8px;" />
+      <div id="chakraHistoryList" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; background:#060c1d;">
+        ${buildHistoryRowsHtml()}
+      </div>
+    </div>
+  ` : "";
+
   panel.innerHTML = `
     <div class="sec-title" style="margin-top:2px;">Персональный расчёт чакр и контуров по матрице ИДП</div>
     <form class="form-grid" onsubmit="runPersonalCalc(event)">
@@ -1367,6 +1473,11 @@ function renderPersonalPanel(panel) {
       </label>
       <button type="submit" class="btn active">Показать</button>
     </form>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; margin-bottom:6px;">
+      <button type="button" class="btn sm gold" onclick="toggleHistoryPicker()">📜 Выбрать матрицу из истории</button>
+      ${authUserDiag?.birthDate ? `<button type="button" class="btn sm" onclick="pickHistoryCalc('${authUserDiag.birthDate}', '${String(authUserDiag.name).replace(/'/g, "\\'")}', '${authUserDiag.gender}')">👤 Моя матрица (${authUserDiag.name})</button>` : ""}
+    </div>
+    ${historyDrawerHtml}
     ${bodyHtml}
   `;
 }
@@ -1393,7 +1504,10 @@ function updateModeTabs() {
 function setMode(m) {
   mode = m;
   if (mode === "personal" && !personalState) {
-    personalState = calculateIDP("29.03.1988", "Пример (Олег)", "М");
+    const d0 = authUserDiag?.birthDate || "29.03.1988";
+    const n0 = authUserDiag?.name || "Пример (Олег)";
+    const g0 = authUserDiag?.gender || "М";
+    personalState = calculateIDP(d0, n0, g0) || calculateIDP("29.03.1988", "Пример (Олег)", "М");
     selectedChakraCode = personalState.stressChakra;
     setBreathMode(CHAKRA_DETAILS[personalState.stressChakra].breath.mode);
   }
@@ -1607,6 +1721,9 @@ async function handleSignOut() {
           accessMarkers: Array.from(new Set([...m1, ...m2].map(x => String(x).toLowerCase()))),
         };
       };
+      authCanonicalUid = (d.linked_uid && String(d.linked_uid).trim() && String(d.linked_uid).trim() !== user.uid)
+        ? String(d.linked_uid).trim()
+        : user.uid;
       const candidateIds = [d.linked_uid, d.telegram_id]
         .map(v => (v ? String(v).trim() : ""))
         .filter(v => v && v !== user.uid);
@@ -1620,6 +1737,10 @@ async function handleSignOut() {
       }
 
       const displayName = d.name || d.first_name || user.displayName || user.email || "Пользователь";
+      const md = d.my_diagnostic || d.game_profile || {};
+      const mdDate = md.birth_date || md.birthDate || md.date || d.birthDate || d.birth_date || "";
+      const mdGender = String(md.gender || d.gender || "М").toUpperCase().startsWith("Ж") ? "Ж" : "М";
+      authUserDiag = { birthDate: mdDate, name: md.name || displayName, gender: mdGender };
       if (window.trSetLogUser) window.trSetLogUser(user.uid, displayName);
 
       const access = evaluateAccess(d);

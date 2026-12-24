@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Духовный гид · Курс-тренажёр и Ченнелинг — Территория Развития</title>
+  <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+  <link rel="stylesheet" href="styles.css?v=2.0" />
+  <!-- Firebase Compat SDK (как на /neuro и /introsfera) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <!-- AUTH GATE -->
+  <div id="authGate" class="auth-gate" style="display:flex;">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <div class="brand-title">Духовный гид</div>
+          <div class="brand-sub">Территория Развития · territory.website/duh</div>
+        </div>
+      </div>
+
+      <div id="authChecking" class="auth-state">
+        <div class="spinner"></div>
+        <p class="auth-muted">Проверяем авторизацию и открытые блоки курса…</p>
+      </div>
+
+      <div id="authLogin" class="auth-state" style="display:none;">
+        <h2>Вход в личный кабинет курса</h2>
+        <p class="auth-muted">
+          Войдите в свой аккаунт <strong>territory.website</strong>, чтобы открыть доступные блоки курса и синхронизировать личный прогресс между телефоном и компьютером.
+        </p>
+        <div id="authErrBox" class="auth-error" style="display:none;"></div>
+
+        <button type="button" id="googleLoginBtn" class="btn btn-primary btn-full" style="margin-bottom:12px;">
+          <span>Войти через Google</span>
+        </button>
+
+        <div class="auth-divider"><span>или по Email и паролю</span></div>
+
+        <form id="emailLoginForm" class="auth-form">
+          <input type="email" id="authEmail" class="auth-input" placeholder="Email" autocomplete="email" required />
+          <input type="password" id="authPass" class="auth-input" placeholder="Пароль" autocomplete="current-password" required />
+          <button type="submit" id="authSubmitBtn" class="btn btn-teal btn-full">Войти по Email и паролю</button>
+        </form>
+
+        <div class="auth-foot">
+          <a href="/" class="auth-link">← На главную territory.website</a>
+        </div>
+      </div>
+
+      <div id="authDenied" class="auth-state" style="display:none;">
+        <h2>Доступ к курсу закрыт</h2>
+        <p id="authDeniedText" class="auth-muted"></p>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" id="deniedSignOutBtn" class="btn">Сменить аккаунт</button>
+          <a href="/" class="btn btn-primary" style="text-decoration:none;">На главную</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="app-shell" style="display:none;">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Навигация по курсу">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✦</div>
+          <div>
+            <div class="brand-title">Духовный гид</div>
+            <div class="brand-sub" id="sidebarUserLabel">Личный тренажёр</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Закрыть меню">✕</button>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-row">
+          <span>Ваш прогресс</span>
+          <strong id="overallPct">0%</strong>
+        </div>
+        <div class="progress-bar">
+          <div id="overallBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="overallCount">0 из 38 уроков</span>
+          <span id="streakBadge" title="Серия дней по чек-листу">🔥 0 дн.</span>
+        </div>
+      </div>
+
+      <nav class="nav-scroll">
+        <div class="nav-group-label">Тренажёры и разделы</div>
+        <button class="nav-item" data-view="home">
+          <span class="nav-ico">🏠</span><span>Обзор и блоки курса</span>
+        </button>
+        <button class="nav-item" data-view="diagnostic">
+          <span class="nav-ico">🧭</span><span>Диагностика 4 каналов</span>
+        </button>
+        <button class="nav-item" data-view="breath">
+          <span class="nav-ico">🫁</span><span>Дыхательный тренажёр</span>
+        </button>
+        <button class="nav-item" data-view="lab">
+          <span class="nav-ico">🎯</span><span>Лаборатория и Ченнелинг</span>
+        </button>
+        <button class="nav-item" data-view="checklist">
+          <span class="nav-ico">✅</span><span>Чек-лист практик</span>
+        </button>
+        <button class="nav-item" data-view="journal">
+          <span class="nav-ico">📓</span><span>Дневник ощущений</span>
+        </button>
+        <button class="nav-item" data-view="parting">
+          <span class="nav-ico">🌟</span><span>Напутствие</span>
+        </button>
+
+        <div class="nav-group-label">Блоки и модули курса</div>
+        <div id="moduleNavList" class="module-nav-list"></div>
+
+        <div class="sidebar-footer-actions">
+          <a href="/" class="nav-item" style="text-decoration:none;">
+            <span class="nav-ico">🌐</span><span>На сайт territory.website</span>
+          </a>
+          <button id="signOutBtn" class="nav-item" style="color:var(--danger);">
+            <span class="nav-ico">🚪</span><span>Выйти из аккаунта</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Открыть меню">☰</button>
+          <div id="breadcrumb" class="breadcrumb">Обзор курса</div>
+        </div>
+        <div class="topbar-actions">
+          <span id="syncStatus" class="sync-pill" title="Синхронизация прогресса с облаком">☁️ Синхр.</span>
+          <button id="quickBreathBtn" class="pill-btn desktop-only" title="Быстро открыть дыхательный тренажёр">
+            🫁 <span>Дыхание</span>
+          </button>
+          <button id="soundToggleBtn" class="icon-btn" title="Звук поющей чаши в таймерах">🔔</button>
+          <button id="themeToggleBtn" class="icon-btn" title="Переключить светлую/тёмную тему">☀️</button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="main-content" tabindex="-1"></main>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="mobile-bottom-nav" aria-label="Быстрая навигация">
+        <button class="mbn-item" data-mbn="home">
+          <span class="mbn-ico">🏠</span><span>Курс</span>
+        </button>
+        <button class="mbn-item" data-mbn="currentLesson">
+          <span class="mbn-ico">📖</span><span>Урок</span>
+        </button>
+        <button class="mbn-item" data-mbn="breath">
+          <span class="mbn-ico">🫁</span><span>Дыхание</span>
+        </button>
+        <button class="mbn-item" data-mbn="lab">
+          <span class="mbn-ico">🎯</span><span>Лаб</span>
+        </button>
+        <button class="mbn-item" data-mbn="checklist">
+          <span class="mbn-ico">✅</span><span>Чек-лист</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/modules-1-2.js?v=2.0"></script>
+  <script src="data/modules-3-4.js?v=2.0"></script>
+  <script src="data/modules-5-6.js?v=2.0"></script>
+  <script src="data/modules-7-8.js?v=2.0"></script>
+  <script src="data/module-9-channeling.js?v=2.0"></script>
+  <script src="app.js?v=2.0"></script>
+</body>
+</html>
