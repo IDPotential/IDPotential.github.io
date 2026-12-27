@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Интросфера · Интерактивная 3D-карта чакр и контуров — Территория Себя</title>
+<title>Интросфера · Интерактивная карта чакр, контуров и поля — Территория Себя</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -426,6 +426,7 @@
     <button id="tabChakras" class="btn active" onclick="setMode('chakras')">🌀 Контуры и чакры</button>
     <button id="tabFlows" class="btn" onclick="setMode('flows')">⚖️ Принцип 50/50</button>
     <button id="tabSkills" class="btn" onclick="setMode('skills')">🌬 5 навыков</button>
+    <button id="tabLeader" class="btn" onclick="setMode('leader')">👑 Лидерство и ИИ</button>
     <button id="tabCompare" class="btn" onclick="setMode('compare')">🔍 Отличия</button>
     <a class="btn gold" href="/" style="text-decoration:none;">← На платформу</a>
     <button id="signOutHeaderBtn" class="btn sm" style="display:none;" onclick="handleSignOut()">Выйти</button>
@@ -438,36 +439,51 @@
     <div class="canvas-wrap" id="canvasWrap">
       <svg id="stage2d" viewBox="0 0 760 620" preserveAspectRatio="xMidYMid meet" aria-label="Схема чакр и потоков Интросферы"></svg>
       <div class="overlay-top">
-        <span class="pill" id="coordPill">Кликните на чакру или выберите контур ниже — подсветятся активные органы и потоки</span>
-        <span class="pill" id="statePill" style="color:#1e6b34; background:rgba(155,228,145,0.35); border-color:rgba(46,158,79,0.35);">Режим: Резонанс 50/50</span>
+        <span class="pill" id="coordPill">Кликните на чакру или выберите контур — подсветятся органы и каналы</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button id="mentalLayerBtn" class="btn sm active" onclick="toggleMentalLayer()" title="Включить/выключить слой Неокортекса (Ум + Разум)">🧠 Неокортекс: ВКЛ</button>
+          <span class="pill" id="statePill" style="color:#1e6b34; background:rgba(155,228,145,0.35); border-color:rgba(46,158,79,0.35);">⚡ Поток и синергия</span>
+        </div>
       </div>
     </div>
 
-    <!-- СИМУЛЯТОР РЕЖИМА СИСТЕМЫ -->
+    <!-- СИМУЛЯТОР РЕЖИМА СИСТЕМЫ (4 СЦЕНАРИЯ ИЗ ОБСУЖДЕНИЯ) -->
     <div class="state-bar">
-      <span class="state-bar-label">Режим системы:</span>
+      <span class="state-bar-label">Состояние поля:</span>
       <div class="state-btns">
-        <button id="stBalance" class="btn sm ok active" onclick="setSystemState('balance')">⚡ Резонанс 50/50</button>
-        <button id="stStress" class="btn sm danger" onclick="setSystemState('stress')">🧠 Дисфункция неокортекса</button>
-        <button id="stInward" class="btn sm" onclick="setSystemState('inward')">🧘 Только «коврик» (вовнутрь)</button>
+        <button id="stFlow" class="btn sm ok active" onclick="setSystemState('flow')">⚡ Поток и синергия</button>
+        <button id="stDepleted" class="btn sm danger" onclick="setSystemState('depleted')">💨 Опустошение поля</button>
+        <button id="stConflict" class="btn sm danger" onclick="setSystemState('conflict')">⚠ Конфликт воли с полем</button>
+        <button id="stBrahman" class="btn sm" onclick="setSystemState('brahman')">🧘 Браминское общение</button>
       </div>
     </div>
 
-    <!-- 2 СИНХРОНИЗИРОВАННЫЕ ПАНЕЛИ: БАЛАНС 50/50 И ВСР -->
+    <!-- 2 СИНХРОНИЗИРОВАННЫЕ ПАНЕЛИ: 2 ФАКТОРА ПОЛЯ (КОЛИЧЕСТВО + КАЧЕСТВО + 50/50) И ВСР -->
     <div class="slices-grid">
-      <div class="slice-box">
-        <div class="slice-title">БАЛАНС ПОТОКОВ 50/50 (ВНУТРЬ / ВОВНЕ)</div>
-        <canvas id="diagBalance" class="slice-canvas" style="height:98px;"></canvas>
-        <div class="slider-wrap">
-          <input type="range" id="attentionSlider" min="10" max="90" value="50" oninput="onAttentionSlide(this.value)" />
-          <div class="slider-labels">
-            <span>Информационный / Внутрь: <b id="lblIn">50%</b></span>
-            <span>Материальный / Вовне: <b id="lblOut">50%</b></span>
+      <div class="slice-box" style="text-align:left;">
+        <div class="slice-title" style="text-align:center;">ДВА ФАКТОРА ПОЛЯ И БАЛАНС 50/50</div>
+        <div class="slider-wrap" style="padding-top:2px;">
+          <div class="slider-labels" style="margin-bottom:2px;">
+            <span style="color:#48129A;">1. Количество энергии (Внимание + Дыхание)</span>
+            <b id="lblQty" style="color:#1e6b34;">85%</b>
           </div>
+          <input type="range" id="qtySlider" min="10" max="100" value="85" oninput="onFactorSlide()" />
+
+          <div class="slider-labels" style="margin-top:6px; margin-bottom:2px;">
+            <span style="color:#48129A;">2. Качество поля (Воля в согласии с 3 модерациями)</span>
+            <b id="lblQual" style="color:#1e6b34;">90%</b>
+          </div>
+          <input type="range" id="qualSlider" min="10" max="100" value="90" oninput="onFactorSlide()" />
+
+          <div class="slider-labels" style="margin-top:6px; margin-bottom:2px;">
+            <span>Баланс 50/50 · Внутрь: <b id="lblIn">50%</b></span>
+            <span>Вовне: <b id="lblOut">50%</b></span>
+          </div>
+          <input type="range" id="attentionSlider" min="10" max="90" value="50" oninput="onAttentionSlide(this.value)" />
         </div>
       </div>
       <div class="slice-box">
-        <div class="slice-title">КОГЕРЕНТНОСТЬ СЕРДЦА (ВСР)</div>
+        <div class="slice-title">КОГЕРЕНТНОСТЬ СЕРДЦА (ВСР) И ПОТОК</div>
         <canvas id="diagHRV" class="slice-canvas" style="height:142px;"></canvas>
       </div>
     </div>
@@ -797,11 +813,14 @@ const SKILLS = [
 // ============================================================================
 // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
 // ============================================================================
-let mode = "chakras";          // chakras | flows | skills | compare
+let mode = "chakras";          // chakras | flows | skills | leader | compare
 let selectedChakraId = "anahata";
 let filterContour = "all";     // all | 0 | 1 | 2 | 3
-let systemState = "balance";   // balance | stress | inward
+let systemState = "flow";      // flow | depleted | conflict | brahman
 let attentionOutPct = 50;      // 10 (всё внутрь) ... 50 (баланс) ... 90 (всё вовне)
+let energyQtyPct = 85;         // 10..100: Фактор 1 — Количество энергии (внимание + дыхание)
+let energyQualPct = 90;        // 10..100: Фактор 2 — Качество энергии (согласие воли с 3 модерациями)
+let showMentalLayer = true;    // Включённый Неокортекс (Ум/Эго + Разум/Альтер-эго) vs Базовое поле (сон)
 let animPhase = 0;
 
 // Дыхательный тренажёр
@@ -842,7 +861,11 @@ function render2DStage() {
     return Math.max(fx0 + 8, Math.min(fx1 - 8, xTop + (xBot - xTop) * t));
   };
 
-  const isStress = systemState === "stress" || attentionOutPct > 68;
+  const isDepleted = energyQtyPct < 45 || attentionOutPct > 72;
+  const isConflict = energyQualPct < 45;
+  const isStress = isDepleted || isConflict;
+  const fieldIntensity = (0.28 + (energyQtyPct / 100) * 0.72).toFixed(2);
+  const distortShift = isConflict ? Math.round((50 - energyQualPct) * 0.35) : 0;
   const organClass = (cId) => {
     if (showAll) return "svg-organ";
     if (activeContour === 0) return cId === 0 ? "svg-organ active" : "svg-organ dimmed";
@@ -929,23 +952,35 @@ function render2DStage() {
       </marker>
     </defs>
 
-    <!-- СЛОЙ 1: ПОЛЕ ПОТОКОВ 50/50 (СЛАЙД 5) -->
-    <polygon points="${fx0},${fy0} ${xTop.toFixed(1)},${fy0} ${xBot.toFixed(1)},${fy1} ${fx0},${fy1}" fill="#FCE9E3" opacity="0.92"/>
-    <polygon points="${xTop.toFixed(1)},${fy0} ${fx1},${fy0} ${fx1},${fy1} ${xBot.toFixed(1)},${fy1}" fill="#ECE6FE" opacity="0.92"/>
-    <line x1="${xTop.toFixed(1)}" y1="${fy0}" x2="${xBot.toFixed(1)}" y2="${fy1}" stroke="#8D61F5" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.55"/>
+    <!-- СЛОЙ 1: ПОЛЕ ПОТОКОВ 50/50 (СЛАЙД 5) — ИНТЕНСИВНОСТЬ ЗАВИСИТ ОТ КОЛИЧЕСТВА ЭНЕРГИИ -->
+    <polygon points="${fx0},${fy0} ${xTop.toFixed(1)},${fy0} ${xBot.toFixed(1)},${fy1} ${fx0},${fy1}" fill="#FCE9E3" opacity="${fieldIntensity}"/>
+    <polygon points="${xTop.toFixed(1)},${fy0} ${fx1},${fy0} ${fx1},${fy1} ${xBot.toFixed(1)},${fy1}" fill="#ECE6FE" opacity="${fieldIntensity}"/>
+    <line x1="${xTop.toFixed(1)}" y1="${fy0}" x2="${xBot.toFixed(1)}" y2="${fy1}" stroke="${isConflict ? '#DD0879' : '#8D61F5'}" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.6"/>
 
-    <!-- Анимированные векторы потоков (Восходящий слева / Нисходящий справа) -->
-    <line x1="${fx0 + 18}" y1="${fy1 - 14}" x2="${fx0 + 18}" y2="${fy0 + 22}" stroke="#F04141" stroke-width="2.6" class="flow-up-anim" marker-end="url(#arrUp)" opacity="0.72"/>
-    <line x1="${fx1 - 18}" y1="${fy0 + 16}" x2="${fx1 - 18}" y2="${fy1 - 22}" stroke="#8D61F5" stroke-width="2.6" class="flow-down-anim" marker-end="url(#arrDown)" opacity="0.72"/>
-
-    <!-- Подписи факторов на уровне 0 (как на слайде 5) -->
-    <text x="${fx0 + 30}" y="278" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="700" fill="#a8432d">Энергетический фактор</text>
-    <text x="${fx0 + 30}" y="303" font-family="Montserrat,sans-serif" font-size="9.5" font-weight="600" fill="#a8432d" opacity="0.85">Восходящий · «Я-желания» (${attentionOutPct}%)</text>
-    <text x="${fx1 - 30}" y="278" text-anchor="end" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="700" fill="#48129A">Информационный фактор</text>
-    <text x="${fx1 - 30}" y="303" text-anchor="end" font-family="Montserrat,sans-serif" font-size="9.5" font-weight="600" fill="#48129A" opacity="0.85">Нисходящий · «Мы» (${100 - attentionOutPct}%)</text>
+    <!-- ПОДПИСИ ФАКТОРОВ В ЧИСТЫХ УГЛАХ ПОЛЯ (БЕЗ НАЛОЖЕНИЯ НА СИЛУЭТ И АНАХАТУ) -->
+    <text x="${fx0 + 10}" y="${fy1 - 20}" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#a8432d">Энергетический фактор</text>
+    <text x="${fx0 + 10}" y="${fy1 - 7}" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="#a8432d" opacity="0.9">Восходящий · «Я» (${attentionOutPct}%)</text>
+    <text x="${fx1 - 10}" y="${fy0 + 16}" text-anchor="end" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#48129A">Информационный фактор</text>
+    <text x="${fx1 - 10}" y="${fy0 + 29}" text-anchor="end" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="#48129A" opacity="0.9">Нисходящий · «Мы» (${100 - attentionOutPct}%)</text>
 
     <!-- Горизонтальные полосы соотношения потоков -->
     ${levelBars}
+
+    <!-- ВТОРОЙ СЛОЙ (ПО ПЛАКАТУ СЛАЙДА 8): МЕНТАЛЬНАЯ НАКЛАДКА (НЕОКОРТЕКС: УМ/ЭГО ↔ РАЗУМ/АЛЬТЕР-ЭГО) -->
+    ${showMentalLayer ? `
+      <g opacity="${isDepleted ? 0.45 : 0.92}">
+        <ellipse cx="${cx + distortShift}" cy="288" rx="${Math.round(145 * (0.65 + energyQtyPct / 280))}" ry="${Math.round(230 * (0.78 + energyQtyPct / 450))}"
+          fill="none" stroke="${isConflict ? '#DD0879' : (isDepleted ? '#F04141' : '#48129A')}" stroke-width="${isConflict ? 2.6 : 1.8}"
+          stroke-dasharray="${isConflict ? '7 5' : '10 4'}" opacity="0.65"/>
+        <rect x="${fx0 + 8}" y="${fy0 + 4}" width="174" height="22" rx="11" fill="rgba(253,253,253,0.9)" stroke="${isConflict ? '#DD0879' : '#8D61F5'}" stroke-width="1.2"/>
+        <text x="${fx0 + 95}" y="${fy0 + 18.5}" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="9.5" font-weight="800" fill="${isConflict ? '#DD0879' : '#48129A'}">
+          ${isConflict ? '⚠ Конфликт воли и поля' : (isDepleted ? '💨 Поле опустошено вовне' : '🧠 Накладка: Ум ↔ Разум')}
+        </text>
+      </g>
+    ` : `
+      <rect x="${fx0 + 8}" y="${fy0 + 4}" width="172" height="22" rx="11" fill="rgba(253,253,253,0.88)" stroke="#9BE491" stroke-width="1.2"/>
+      <text x="${fx0 + 94}" y="${fy0 + 18.5}" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="9.5" font-weight="700" fill="#1e6b34">🌙 Базовое поле (без неокортекса)</text>
+    `}
 
     <!-- ЛЕВЫЕ СКОБКИ 3 ИНСТИНКТОВ (СЛАЙД 5) -->
     <g opacity="${brOp(1)}" style="cursor:pointer;" onclick="setFilter('1')">
@@ -961,14 +996,14 @@ function render2DStage() {
       <text x="110" y="287" text-anchor="middle" transform="rotate(-90 110 287)" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="800" fill="#9a7d0a">3–0–3i · Самосохранение</text>
     </g>
 
-    <!-- СЛОЙ 2: АНАТОМИЧЕСКИЙ СИЛУЭТ ЧЕЛОВЕКА (СЛАЙД 4) -->
-    <g id="humanSilhouette" stroke="#7c7596" stroke-width="2.2" fill="rgba(253,253,253,0.45)" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Голова и шея -->
-      <path d="M 360 66 C 392 66, 405 92, 403 122 C 401 146, 387 166, 378 172 L 378 194 L 342 194 L 342 172 C 333 166, 319 146, 317 122 C 315 92, 328 66, 360 66 Z"/>
-      <!-- Плечи, руки и торс -->
-      <path d="M 342 194 C 314 202, 266 212, 252 246 C 238 282, 232 365, 224 446 C 221 472, 236 476, 246 456 C 256 410, 266 335, 278 292 L 284 366 C 282 406, 266 446, 268 492 L 274 554 L 336 554 L 352 518 L 368 518 L 384 554 L 446 554 L 452 492 C 454 446, 438 406, 436 366 L 442 292 C 454 335, 464 410, 474 456 C 484 476, 499 472, 496 446 C 488 365, 482 282, 468 246 C 454 212, 406 202, 378 194 Z"/>
-      <!-- Ключицы и лёгкая анатомическая разметка -->
-      <path d="M 304 222 Q 332 232 356 226 M 416 222 Q 388 232 364 226" fill="none" opacity="0.45" stroke-width="1.5"/>
+    <!-- СЛОЙ 2: ИЗЯЩНЫЙ АНАТОМИЧЕСКИЙ СИЛУЭТ ЧЕЛОВЕКА (ОБНОВЛЁН ПО ОТЗЫВУ) -->
+    <g id="humanSilhouette" stroke="#7c7596" stroke-width="2" fill="rgba(253,253,253,0.54)" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Голова и изящная шея -->
+      <path d="M 360 66 C 386 66, 398 88, 396 116 C 394 139, 382 158, 374 166 C 373 176, 374 188, 379 196 L 341 196 C 346 188, 347 176, 346 166 C 338 158, 326 139, 324 116 C 322 88, 334 66, 360 66 Z"/>
+      <!-- Плавные плечи, руки с кистями, талия и бёдра -->
+      <path d="M 341 196 C 316 202, 279 212, 268 238 C 256 268, 249 342, 238 424 C 235 446, 230 462, 236 476 C 242 484, 250 478, 252 462 C 259 412, 271 334, 286 286 C 292 316, 297 348, 292 384 C 287 418, 272 456, 276 502 L 284 552 L 340 552 L 354 522 L 366 522 L 380 552 L 436 552 L 444 502 C 448 456, 433 418, 428 384 C 423 348, 428 316, 434 286 C 449 334, 461 412, 468 462 C 470 478, 478 484, 484 476 C 490 462, 485 446, 482 424 C 471 342, 464 268, 452 238 C 441 212, 404 202, 379 196 Z"/>
+      <!-- Ключицы и мягкая линия талии -->
+      <path d="M 308 218 Q 334 227 356 222 M 412 218 Q 386 227 364 222" fill="none" opacity="0.42" stroke-width="1.4"/>
     </g>
 
     <!-- СЛОЙ 3: АКТИВНЫЕ ОРГАНЫ КОНТУРОВ (ПОДСВЕТКА КАК НА 4 СЛАЙДЕ) -->
@@ -1028,8 +1063,22 @@ function render2DStage() {
       </g>
     ` : ""}
 
-    <!-- Центральная зелёная ось (как на слайде 4) -->
-    <line x1="${cx}" y1="84" x2="${cx}" y2="530" stroke="#9BE491" stroke-width="4.5" opacity="0.9"/>
+    <!-- ТРИ КАНАЛА ПОЗВОНОЧНОГО СТОЛБА: СУШУМНА (ЦЕНТР), ИДА (ЛЕВЫЙ) И ПИНГАЛА (ПРАВЫЙ) -->
+    <!-- Оба боковых канала доходят до Сахасрары (1i, y=84) и сходятся внизу у Муладхары (1, y=530) -->
+    <g opacity="${(0.45 + (energyQtyPct / 100) * 0.55).toFixed(2)}">
+      <!-- Центральный канал: Сушумна -->
+      <line x1="${cx}" y1="84" x2="${cx}" y2="530" stroke="#9BE491" stroke-width="4.8" opacity="0.92"/>
+      <!-- Левый канал: Ида (поднимается к Сахасраре и спускается к основанию позвоночника) -->
+      <path d="M ${cx} 84 C ${cx - 56} 118, ${cx - 58} 200, ${cx - 32} 288 C ${cx - 56} 376, ${cx - 52} 472, ${cx} 530"
+        fill="none" stroke="#366BF0" stroke-width="2.4" class="flow-down-anim" opacity="0.78"/>
+      <!-- Правый канал: Пингала (поднимается от основания к Сахасраре и замыкается на единый столб) -->
+      <path d="M ${cx} 530 C ${cx + 52} 472, ${cx + 56} 376, ${cx + 32} 288 C ${cx + 58} 200, ${cx + 56} 118, ${cx} 84"
+        fill="none" stroke="#F04141" stroke-width="2.4" class="flow-up-anim" opacity="0.78"/>
+      <!-- Деликатные подписи каналов Ида / Пингала / Сушумна -->
+      <text x="${cx - 64}" y="164" text-anchor="end" font-family="Montserrat,sans-serif" font-size="9.5" font-weight="800" fill="#366BF0">Ида ↓</text>
+      <text x="${cx + 64}" y="164" text-anchor="start" font-family="Montserrat,sans-serif" font-size="9.5" font-weight="800" fill="#F04141">↑ Пингала</text>
+      <text x="${cx}" y="564" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="9" font-weight="700" fill="#1e6b34">Сушумна · единый позвоночный столб (Ида ↔ Пингала сходятся в 1)</text>
+    </g>
 
     <!-- Цветок Анахаты (0) из слайда 5 -->
     ${lotusPetals}
@@ -1085,7 +1134,7 @@ function drawHRVWave() {
   ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
   ctx.stroke();
 
-  const isStress = systemState === "stress" || attentionOutPct > 74;
+  const isStress = energyQtyPct < 45 || energyQualPct < 45 || attentionOutPct > 72;
   ctx.strokeStyle = isStress ? "#DD0879" : "#2e9e4f";
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -1161,7 +1210,6 @@ function drawBalanceGauge() {
 function drawAllMini() {
   render2DStage();
   drawHRVWave();
-  drawBalanceGauge();
 }
 
 // ============================================================================
@@ -1298,9 +1346,68 @@ function renderRightPanel() {
         <div><b style="color:#48129A;">▼ Нисходящий поток (1i → 2i → 3i · Апана · Интеграция):</b> информационно-упорядочивающий поток, отвечает за целостность, смыслы, «мы-возможности» и групповой разум. Нарастает со зрелостью.</div>
       </div>
 
+      <div class="sec-title">Два фактора управления полем (Количество и Качество)</div>
+      <div class="pr-card">
+        <div class="pr-name">1. Количество энергии — Внимание + Дыхание</div>
+        <div>Когда неокортекс включён, он распоряжается восходящим потоком. Если мы напрягаемся и «выдавливаем» энергию вовне — поле опустошается, сердце недополучает питание, и мы пытаемся преодолеть внешнее через <b>пустоту внутреннего</b>. Возврат внимания на дыхание и расслабление снова наполняет поле.</div>
+      </div>
+      <div class="pr-card info">
+        <div class="pr-name">2. Качество энергии — Воля в согласии с 3 модерациями</div>
+        <div>В систему эволюционно вшиты три базовые модерации: <b>Радость</b> (1-й контур), <b>Эмпатия</b> (2-й контур) и <b>Удовольствие / групповая синергия</b> (3-й контур). Если воля действует в согласии с ними — включается поток и интуиция. Если в противоход — поле деформируется, рождается чувство <b>совести</b>, сопротивление и страдание.</div>
+      </div>
+      <div class="pr-card warn">
+        <div class="pr-name">🧘 «Браминское общение» vs бытовая речь</div>
+        <div>Когда мы говорим без пауз и вдоха — мы мгновенно теряем полевую форму, и возникает скрытая готовность к конфликту. В «браминском разговоре» каждая фраза строится через <b>паузу и вдох</b> — речь остаётся ясной, а контакт с полем не разрывается.</div>
+      </div>
+
+      <div class="sec-title">Ментальная накладка (Ум/Эго ↔ Разум/Альтер-эго)</div>
+      <div class="kv-box">
+        Чакральная система сама по себе — это базовый режим «во сне», без неокортекса. В бодрствовании поверх неё накладывается <b>ментальная конструкция</b> (Ум · Эго и Разум · Альтер-эго). Весь смысл «Интросферы» — не бороться с ней, а удерживать связь с полем в игре «внешнее ↔ внутреннее».
+      </div>
+
       <div class="sec-title">Закон питания контуров</div>
       <div class="kv-box">
         Питание всех трёх контуров идёт через <b>1-й контур (1–0–1i)</b>. Попытка выжать максимальную эффективность из 3-го контура (бизнес, статус) при истощённом 1-м приводит к хроническому кортизолу, подавлению половых гормонов (2-й контур) и выгоранию.
+      </div>
+    `;
+  } else if (mode === "leader") {
+    panel.innerHTML = `
+      <h2 style="margin:0 0 6px; font-size:19px; color:var(--gold);">👑 Лидерство, роли-аватары и эпоха ИИ</h2>
+      <div class="kv-box">
+        Сильная полевая форма открывает принципиально иной уровень управления собой, командой и жизненными ролями — без выгорания и потери внутренней опоры.
+      </div>
+
+      <div class="sec-title">Роли как защитные «аватары»</div>
+      <div class="pr-card info">
+        <div class="pr-name">Дистанция между «Я» и ролью</div>
+        <div>В организации и семье роли неизбежны (руководитель, предприниматель, мама, отец). При сильном поле человек может осознанно брать <b>роль более высокого качества</b> и ставить её «впереди себя» как защитный аватар.</div>
+      </div>
+      <div class="pr-card">
+        <div class="pr-name">Как это работает в конфликте</div>
+        <div>В сложной ситуации под удар попадает роль, а не ваша сущность: возникает внутренняя дистанция, а выбранный образ более высокого качества сам начинает вести вас, как «водитель», и решает задачу точнее.</div>
+      </div>
+
+      <div class="sec-title">Зона высших смыслов (1i · Сахасрара)</div>
+      <div class="kv-box">
+        На уровне <b>1i</b> включаются коллективистские установки — действие <b>«за коллектив / за общее дело»</b>. Когда лидер выходит за рамки личного эго и опирается на высшие смыслы, система выделяет дополнительную энергию и устойчивость даже в условиях сильного внешнего давления.
+      </div>
+
+      <div class="sec-title">Интросфера в эпоху искусственного интеллекта</div>
+      <div class="pr-card warn">
+        <div class="pr-name">Видение «от ума» vs видение «от поля»</div>
+        <div>Технологии и ИИ многократно усиливают логический анализ и «видение от ума». Но разучившись чувствовать, присутствовать и считывать своё поле, человек всё равно остаётся в конфликте с собой и несчастен — потому что интуитивно видит глубже любых алгоритмов.</div>
+      </div>
+      <div class="kv-box">
+        <b>Миссия «Интросферы» сегодня:</b> сохранить и усилить природные человеческие ресурсы (тело, дыхание, интуицию, резонанс) рядом с ИИ, чтобы технологии оставались инструментом, а не заменой живого присутствия.
+      </div>
+
+      <div class="sec-title">Связка с архетипами и ролями подсознания (ИДП)</div>
+      <div class="pair-banner">
+        <div>
+          <div style="font-size:11px; color:var(--muted); text-transform:uppercase;">Следующий уровень глубины</div>
+          <div><b>22 архетипические роли подсознания</b> в контурах Интросферы — какие роли-аватары живут в каждом контуре вашей матрицы ИДП.</div>
+        </div>
+        <a class="btn sm active" href="/chakra/" style="text-decoration:none;">Открыть «Чакры × ИДП» →</a>
       </div>
     `;
   } else if (mode === "skills") {
@@ -1409,12 +1516,22 @@ function renderRightPanel() {
 // ============================================================================
 function setMode(m) {
   mode = m;
-  ["Chakras", "Flows", "Skills", "Compare"].forEach(k => {
+  ["Chakras", "Flows", "Skills", "Leader", "Compare"].forEach(k => {
     const btn = document.getElementById("tab" + k);
     if (btn) btn.classList.toggle("active", k.toLowerCase() === m);
   });
   if (m !== "skills" && breathTimer) toggleBreathing();
   renderRightPanel();
+}
+
+function toggleMentalLayer() {
+  showMentalLayer = !showMentalLayer;
+  const btn = document.getElementById("mentalLayerBtn");
+  if (btn) {
+    btn.classList.toggle("active", showMentalLayer);
+    btn.textContent = showMentalLayer ? "🧠 Неокортекс: ВКЛ" : "🌙 Сон (без неокортекса)";
+  }
+  drawAllMini();
 }
 
 function setFilter(f) {
@@ -1437,55 +1554,98 @@ function selectChakra(id) {
   }
 }
 
-function setSystemState(st) {
-  systemState = st;
-  document.getElementById("stBalance").classList.toggle("active", st === "balance");
-  document.getElementById("stStress").classList.toggle("active", st === "stress");
-  document.getElementById("stInward").classList.toggle("active", st === "inward");
+function syncFactorUI() {
+  const qEl = document.getElementById("qtySlider");
+  const qualEl = document.getElementById("qualSlider");
+  const attEl = document.getElementById("attentionSlider");
+  if (qEl) qEl.value = energyQtyPct;
+  if (qualEl) qualEl.value = energyQualPct;
+  if (attEl) attEl.value = attentionOutPct;
 
-  const slider = document.getElementById("attentionSlider");
-  const pill = document.getElementById("statePill");
-  if (st === "balance") {
-    attentionOutPct = 50;
-    pill.textContent = "Режим: Резонанс 50/50";
-    pill.style.color = "#1e6b34";
-    pill.style.background = "rgba(155,228,145,0.35)";
-  } else if (st === "stress") {
-    attentionOutPct = 90;
-    pill.textContent = "Режим: Дисфункция неокортекса (перекос вовне)";
-    pill.style.color = "#DD0879";
-    pill.style.background = "rgba(221,8,121,0.12)";
-  } else {
-    attentionOutPct = 15;
-    pill.textContent = "Режим: Только внутренний центр («коврик»)";
-    pill.style.color = "#48129A";
-    pill.style.background = "rgba(141,97,245,0.16)";
+  const lblQty = document.getElementById("lblQty");
+  const lblQual = document.getElementById("lblQual");
+  if (lblQty) {
+    lblQty.textContent = energyQtyPct + "%";
+    lblQty.style.color = energyQtyPct >= 60 ? "#1e6b34" : (energyQtyPct >= 40 ? "#c78d00" : "#DD0879");
   }
-  if (slider) slider.value = attentionOutPct;
+  if (lblQual) {
+    lblQual.textContent = energyQualPct + "%";
+    lblQual.style.color = energyQualPct >= 60 ? "#1e6b34" : (energyQualPct >= 40 ? "#c78d00" : "#DD0879");
+  }
   document.getElementById("lblIn").textContent = (100 - attentionOutPct) + "%";
   document.getElementById("lblOut").textContent = attentionOutPct + "%";
+
+  ["stFlow", "stDepleted", "stConflict", "stBrahman"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active");
+  });
+  const activeBtnId = systemState === "flow" ? "stFlow"
+    : (systemState === "depleted" ? "stDepleted"
+    : (systemState === "conflict" ? "stConflict" : "stBrahman"));
+  const ab = document.getElementById(activeBtnId);
+  if (ab) ab.classList.add("active");
+
+  const pill = document.getElementById("statePill");
+  if (pill) {
+    if (systemState === "flow") {
+      pill.textContent = "⚡ Поток и синергия";
+      pill.style.color = "#1e6b34";
+      pill.style.background = "rgba(155,228,145,0.35)";
+    } else if (systemState === "depleted") {
+      pill.textContent = "💨 Опустошение поля (дефицит энергии)";
+      pill.style.color = "#DD0879";
+      pill.style.background = "rgba(221,8,121,0.12)";
+    } else if (systemState === "conflict") {
+      pill.textContent = "⚠ Конфликт воли с 3 модерациями";
+      pill.style.color = "#DD0879";
+      pill.style.background = "rgba(221,8,121,0.12)";
+    } else {
+      pill.textContent = "🧘 Браминское общение (пауза + вдох)";
+      pill.style.color = "#48129A";
+      pill.style.background = "rgba(141,97,245,0.16)";
+    }
+  }
   drawAllMini();
+}
+
+function setSystemState(st) {
+  systemState = st;
+  if (st === "flow") {
+    energyQtyPct = 88; energyQualPct = 92; attentionOutPct = 50; showMentalLayer = true;
+  } else if (st === "depleted") {
+    energyQtyPct = 24; energyQualPct = 65; attentionOutPct = 86; showMentalLayer = true;
+  } else if (st === "conflict") {
+    energyQtyPct = 64; energyQualPct = 18; attentionOutPct = 68; showMentalLayer = true;
+  } else {
+    energyQtyPct = 84; energyQualPct = 88; attentionOutPct = 46; showMentalLayer = true;
+  }
+  const mlBtn = document.getElementById("mentalLayerBtn");
+  if (mlBtn) {
+    mlBtn.classList.toggle("active", showMentalLayer);
+    mlBtn.textContent = showMentalLayer ? "🧠 Неокортекс: ВКЛ" : "🌙 Сон (без неокортекса)";
+  }
+  syncFactorUI();
+}
+
+function onFactorSlide() {
+  energyQtyPct = Number(document.getElementById("qtySlider").value);
+  energyQualPct = Number(document.getElementById("qualSlider").value);
+  if (energyQualPct < 45) systemState = "conflict";
+  else if (energyQtyPct < 45) systemState = "depleted";
+  else systemState = "flow";
+  syncFactorUI();
 }
 
 function onAttentionSlide(val) {
   attentionOutPct = Number(val);
-  document.getElementById("lblIn").textContent = (100 - attentionOutPct) + "%";
-  document.getElementById("lblOut").textContent = attentionOutPct + "%";
-  if (attentionOutPct >= 38 && attentionOutPct <= 62) {
-    systemState = "balance";
-  } else if (attentionOutPct > 62) {
-    systemState = "stress";
-  } else {
-    systemState = "inward";
+  if (attentionOutPct > 72) {
+    energyQtyPct = Math.min(energyQtyPct, 35);
+    systemState = "depleted";
+  } else if (attentionOutPct >= 38 && attentionOutPct <= 62 && energyQualPct >= 50) {
+    energyQtyPct = Math.max(energyQtyPct, 75);
+    systemState = "flow";
   }
-  document.getElementById("stBalance").classList.toggle("active", systemState === "balance");
-  document.getElementById("stStress").classList.toggle("active", systemState === "stress");
-  document.getElementById("stInward").classList.toggle("active", systemState === "inward");
-  const pill = document.getElementById("statePill");
-  pill.textContent = systemState === "balance"
-    ? "Режим: Резонанс 50/50"
-    : (systemState === "stress" ? "Режим: Перекос в Неокортекс" : "Режим: Уход вовнутрь");
-  drawAllMini();
+  syncFactorUI();
 }
 
 // Дыхательный тренажёр
