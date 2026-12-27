@@ -980,14 +980,16 @@ function render2DStage() {
     <polygon points="${xTop.toFixed(1)},${fy0} ${fx1},${fy0} ${fx1},${fy1} ${xBot.toFixed(1)},${fy1}" fill="#ECE6FE" opacity="${fieldIntensity}"/>
     <line x1="${xTop.toFixed(1)}" y1="${fy0}" x2="${xBot.toFixed(1)}" y2="${fy1}" stroke="${isConflict ? '#DD0879' : '#8D61F5'}" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.6"/>
 
-    <!-- ПОДПИСИ ФАКТОРОВ В ЧИСТЫХ УГЛАХ ПОЛЯ (БЕЗ НАЛОЖЕНИЯ НА СИЛУЭТ И АНАХАТУ) -->
-    <text x="${fx0 + 10}" y="${fy1 - 20}" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#a8432d">Энергетический фактор</text>
-    <text x="${fx0 + 10}" y="${fy1 - 7}" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="#a8432d" opacity="0.9">Восходящий · «Я» (${attentionOutPct}%)</text>
-    <text x="${fx1 - 10}" y="${fy0 + 16}" text-anchor="end" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#48129A">Информационный фактор</text>
-    <text x="${fx1 - 10}" y="${fy0 + 29}" text-anchor="end" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="#48129A" opacity="0.9">Нисходящий · «Мы» (${100 - attentionOutPct}%)</text>
-
     <!-- Горизонтальные полосы соотношения потоков -->
     ${levelBars}
+
+    <!-- ПОДПИСИ ФАКТОРОВ В СВОБОДНЫХ ПРОМЕЖУТКАХ МЕЖДУ ПОЛОСАМИ (БЕЗ ПЕРЕКРЫТИЙ) -->
+    <!-- Слева: свободный коридор 74px между Свадхистаной (456) и Муладхарой (530) -->
+    <text x="${fx0 + 10}" y="486" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#a8432d">Энергетический фактор</text>
+    <text x="${fx0 + 10}" y="499" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="#a8432d" opacity="0.92">Восходящий · «Я» (${attentionOutPct}%)</text>
+    <!-- Справа: свободный коридор 48px между Сахасрарой (84) и Аджной (132) -->
+    <text x="${fx1 - 10}" y="104" text-anchor="end" font-family="Montserrat,sans-serif" font-size="10" font-weight="800" fill="#48129A">Информационный фактор</text>
+    <text x="${fx1 - 10}" y="117" text-anchor="end" font-family="Montserrat,sans-serif" font-size="9" font-weight="600" fill="#48129A" opacity="0.92">Нисходящий · «Мы» (${100 - attentionOutPct}%)</text>
 
     <!-- Схема полей вынесена отдельно ниже (как на слайде 8 презентации) -->
 
