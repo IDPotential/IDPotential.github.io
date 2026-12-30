@@ -525,9 +525,13 @@ const firebaseConfig = {
   messagingSenderId: "583337444864",
   appId: "1:583337444864:web:0d704e03712d3411d2fae5",
 };
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-const fbAuth = firebase.auth();
-const fbDb = firebase.firestore();
+if (typeof firebase === "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    showGateState("denied", "Не удалось загрузить модуль авторизации Firebase. Проверьте интернет и обновите страницу.");
+  });
+}
+const fbAuth = typeof firebase !== "undefined" ? (firebase.apps.length ? firebase.auth() : (firebase.initializeApp(firebaseConfig), firebase.auth())) : null;
+const fbDb = typeof firebase !== "undefined" ? firebase.firestore() : null;
 
 let currentUser = null;
 let currentAdminName = "Admin";
@@ -657,10 +661,26 @@ async function handleEmailLogin(ev) {
 
 async function handleGoogleLogin() {
   showAuthError("");
+  const provider = new firebase.auth.GoogleAuthProvider();
+  const isMobileWebView = /wv|WebView|Android.*Mobile/i.test(navigator.userAgent || "");
   try {
-    await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    if (isMobileWebView) {
+      await fbAuth.signInWithRedirect(provider);
+      return;
+    }
+    await fbAuth.signInWithPopup(provider);
   } catch (err) {
-    showAuthError("Не удалось войти через Google: " + (err?.message || "повторите"));
+    const code = err?.code || "";
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/popup-closed-by-user") {
+      try {
+        await fbAuth.signInWithRedirect(provider);
+        return;
+      } catch (e2) {
+        showAuthError("Не удалось войти через Google: " + (e2?.message || "повторите или войдите по Email/паролю"));
+        return;
+      }
+    }
+    showAuthError("Не удалось войти через Google: " + (err?.message || "повторите или войдите по Email/паролю"));
   }
 }
 
@@ -669,38 +689,68 @@ async function handleSignOut() {
   showGateState("login");
 }
 
-fbAuth.onAuthStateChanged(async (user) => {
-  if (!user) { currentUser = null; showGateState("login"); return; }
-  currentUser = user;
-  showGateState("checking");
-  try {
-    const snap = await fbDb.collection("users").doc(user.uid).get();
-    let d = snap.exists ? (snap.data() || {}) : {};
-    if (d.linked_uid && d.linked_uid !== user.uid) {
-      const linkedSnap = await fbDb.collection("users").doc(String(d.linked_uid)).get();
-      if (linkedSnap.exists) d = { ...d, ...(linkedSnap.data() || {}) };
-    }
-    const role = String(d.role || "user").toLowerCase();
-    const pgmd = Number(d.pgmd || 1);
-    const isAdmin = role === "admin" || pgmd >= 100;
-    currentAdminName = d.name || d.first_name || user.displayName || user.email || "Админ";
+if (fbAuth && fbDb) {
+  fbAuth.getRedirectResult().catch((err) => {
+    if (err && err.message) showAuthError("Ошибка входа: " + err.message);
+  });
 
-    if (isAdmin) {
-      document.getElementById("userAccessBadge").textContent = `👑 Админ: ${currentAdminName}`;
-      if (window.trSetLogUser) window.trSetLogUser(user.uid, currentAdminName);
-      showGateState("granted");
-    } else {
-      showGateState("denied", `Вы вошли как <b>${esc(currentAdminName)}</b>, но раздел <b>/plan</b> доступен только администраторам (pgmd ≥ 100).`);
+  fbAuth.onAuthStateChanged(async (user) => {
+    if (!user) { currentUser = null; showGateState("login"); return; }
+    currentUser = user;
+    showGateState("checking");
+    try {
+      const snap = await fbDb.collection("users").doc(user.uid).get();
+      let d = snap.exists ? (snap.data() || {}) : {};
+      const mergeAdminDoc = (base, extra) => {
+        if (!extra) return base;
+        const r1 = String(base.role || "").toLowerCase();
+        const r2 = String(extra.role || "").toLowerCase();
+        const bestRole = (r1 === "admin" || r2 === "admin")
+          ? "admin"
+          : ((r1 === "diagnost" || r2 === "diagnost") ? "diagnost" : (extra.role || base.role || "user"));
+        return {
+          ...base,
+          ...extra,
+          role: bestRole,
+          pgmd: Math.max(Number(base.pgmd || 1), Number(extra.pgmd || 1)),
+        };
+      };
+      const candidateIds = [d.linked_uid, d.telegram_id]
+        .map(v => (v ? String(v).trim() : ""))
+        .filter(v => v && v !== user.uid);
+      for (const cid of Array.from(new Set(candidateIds))) {
+        try {
+          const linkedSnap = await fbDb.collection("users").doc(cid).get();
+          if (linkedSnap.exists) d = mergeAdminDoc(d, linkedSnap.data() || {});
+        } catch (_) {}
+      }
+      const role = String(d.role || "user").toLowerCase();
+      const pgmd = Number(d.pgmd || 1);
+      const isAdmin = role === "admin" || role === "diagnost" || pgmd >= 100;
+      currentAdminName = d.name || d.first_name || user.displayName || user.email || "Админ";
+
+      if (isAdmin) {
+        document.getElementById("userAccessBadge").textContent = `👑 Админ: ${currentAdminName}`;
+        if (window.trSetLogUser) window.trSetLogUser(user.uid, currentAdminName);
+        showGateState("granted");
+      } else {
+        showGateState("denied", `Вы вошли как <b>${esc(currentAdminName)}</b>, но раздел <b>/plan</b> доступен только администраторам (pgmd ≥ 100).`);
+      }
+    } catch (err) {
+      showGateState("denied", "Не удалось проверить права доступа в Firestore: " + esc(err?.message || "обновите страницу."));
     }
-  } catch (err) {
-    showGateState("denied", "Не удалось проверить права доступа в Firestore. Обновите страницу.");
-  }
-});
+  });
+}
 
 /* ===== REAL-TIME FIRESTORE LISTENERS ===== */
 function startLiveListeners() {
-  if (listenersStarted) return;
+  if (listenersStarted || !fbDb) return;
   listenersStarted = true;
+
+  const onErr = (name) => (err) => {
+    console.warn("Firestore listener error (" + name + "):", err);
+    toast("⚠️ Ошибка загрузки " + name + ": " + (err?.code || err?.message || "нет доступа"));
+  };
 
   fbDb.collection("content_plan_items").onSnapshot(snap => {
     allItems = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
@@ -709,14 +759,14 @@ function startLiveListeners() {
     updateStats();
     renderPlan();
     renderEvents();
-  });
+  }, onErr("контент-плана"));
 
   fbDb.collection("content_ideas").onSnapshot(snap => {
     allIdeas = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
       .sort((a, b) => (b.created_at?.seconds || 0) - (a.created_at?.seconds || 0));
     updateStats();
     renderIdeas();
-  });
+  }, onErr("идей"));
 
   fbDb.collection("ai_content_tasks").onSnapshot(snap => {
     const order = { in_progress: 0, pending: 1, done: 2, cancelled: 3 };
@@ -724,13 +774,13 @@ function startLiveListeners() {
       .sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.created_at?.seconds || 0) - (a.created_at?.seconds || 0));
     updateStats();
     renderTasks();
-  });
+  }, onErr("задач ИИ"));
 
   fbDb.collection("activity_logs").limit(250).onSnapshot(snap => {
     allLogs = snap.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }))
       .sort((a, b) => String(b.ts_iso || "").localeCompare(String(a.ts_iso || "")));
     renderLogs();
-  });
+  }, onErr("активности"));
 }
 
 function updateStats() {
