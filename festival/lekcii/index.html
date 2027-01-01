@@ -340,6 +340,136 @@
     border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SEARCH & AI KNOWLEDGE BASE TAB */
+  .ai-shell {
+    display: none;
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 16px 20px 26px;
+    grid-template-columns: 0.92fr 1.28fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .ai-shell.active { display: grid; }
+  .ai-shell > * { min-width: 0; max-width: 100%; }
+  @media (max-width: 1080px) {
+    .ai-shell { grid-template-columns: 1fr; padding: 10px 10px 22px; gap: 12px; }
+    .ai-main-col { order: 1; }
+    .ai-struct-col { order: 2; }
+  }
+  .ai-mode-switch {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .ai-input-box {
+    background: rgba(7, 13, 30, 0.92);
+    border: 1px solid rgba(94, 234, 212, 0.32);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ai-textarea {
+    width: 100%; min-height: 62px; max-height: 180px; resize: vertical;
+    background: transparent; border: none; outline: none; color: #f8fafc;
+    font-family: inherit; font-size: 13px; line-height: 1.45;
+  }
+  .ai-textarea::placeholder { color: #64748b; }
+  .ai-input-bar {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 8px;
+  }
+  .ai-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ai-sel {
+    background: #0a1430; color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600;
+    font-family: inherit; outline: none; max-width: 210px;
+  }
+  .ai-sel:focus { border-color: var(--cyan); }
+  .ai-quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .ai-quick {
+    font-size: 10.8px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255, 208, 123, 0.28); background: rgba(255, 208, 123, 0.08);
+    color: #fde68a; font-family: inherit; font-weight: 600; transition: all .15s; text-align: left;
+  }
+  .ai-quick:hover { background: rgba(255, 208, 123, 0.2); border-color: var(--gold); color: #fff; }
+  .ai-feed {
+    margin-top: 12px; display: flex; flex-direction: column; gap: 12px;
+    max-height: 760px; overflow-y: auto; padding-right: 4px;
+  }
+  @media (max-width: 1080px) { .ai-feed { max-height: none; overflow-y: visible; padding-right: 0; } }
+  .ai-feed::-webkit-scrollbar { width: 6px; }
+  .ai-feed::-webkit-scrollbar-thumb { background: rgba(94, 234, 212, 0.3); border-radius: 6px; }
+
+  .ai-msg-user {
+    align-self: flex-end; max-width: 92%;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(124, 58, 237, 0.35));
+    border: 1px solid rgba(167, 139, 250, 0.42);
+    border-radius: 16px 16px 4px 16px; padding: 10px 14px; font-size: 12.6px; line-height: 1.48;
+  }
+  .ai-msg-bot {
+    background: rgba(7, 13, 30, 0.92);
+    border: 1px solid rgba(94, 234, 212, 0.26);
+    border-radius: 16px 16px 16px 4px; padding: 13px 15px; font-size: 12.6px; line-height: 1.56;
+  }
+  .ai-msg-bot h3, .ai-msg-bot h4 { margin: 10px 0 5px; color: var(--gold); font-size: 13.4px; }
+  .ai-msg-bot ul, .ai-msg-bot ol { margin: 5px 0 8px 18px; padding: 0; }
+  .ai-msg-bot li { margin-bottom: 4px; }
+  .ai-msg-bot p { margin: 0 0 8px; }
+  .ai-msg-bot p:last-child { margin-bottom: 0; }
+  .ai-msg-bot strong { color: #fff; }
+  .ai-msg-bot code { background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 5px; font-size: 11.5px; color: var(--cyan); }
+  .ai-msg-meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 10.4px; color: var(--muted); margin-bottom: 8px;
+    padding-bottom: 6px; border-bottom: 1px solid rgba(148,163,184,0.14);
+  }
+  .ai-cite-badge {
+    display: inline-block; padding: 0 5px; margin: 0 1px; border-radius: 5px;
+    background: rgba(255, 208, 123, 0.16); border: 1px solid rgba(255, 208, 123, 0.42);
+    color: var(--gold); font-size: 10.5px; font-weight: 800; text-decoration: none; cursor: pointer;
+  }
+  .ai-sources-det {
+    margin-top: 10px; border-top: 1px solid rgba(148,163,184,0.15); padding-top: 8px;
+  }
+  .ai-sources-det summary {
+    cursor: pointer; font-size: 11.2px; font-weight: 700; color: var(--cyan); user-select: none;
+  }
+  .ai-src-card {
+    margin-top: 7px; padding: 9px 11px; border-radius: 12px;
+    background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border); font-size: 11.4px; line-height: 1.45;
+  }
+  .ai-src-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .ai-src-badge {
+    display: inline-block; font-size: 9.8px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    margin-right: 5px; vertical-align: middle;
+  }
+  .ai-src-badge.tg { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+  .ai-src-badge.yt { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.38); }
+  .ai-src-badge.tbl { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.42); }
+  .ai-src-badge.qa { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56,189,248,0.4); }
+
+  .struct-card {
+    background: rgba(7, 13, 30, 0.88); border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 8px; transition: border-color .15s;
+  }
+  .struct-card:hover { border-color: rgba(94, 234, 212, 0.45); }
+  .struct-card.open { border-color: var(--gold); background: rgba(15, 26, 56, 0.92); }
+  .struct-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; cursor: pointer; }
+  .struct-title { font-weight: 800; font-size: 12.2px; color: #fff; line-height: 1.32; }
+  .struct-sub { font-size: 10.4px; color: var(--cyan); margin-top: 2px; font-weight: 600; }
+  .struct-body { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.16); font-size: 11.4px; color: #cbd5e1; line-height: 1.46; }
+  .struct-lec-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 5px 7px; border-radius: 9px; background: rgba(15, 23, 42, 0.72); margin-top: 5px; font-size: 11px;
+  }
+  .struct-lec-item a { color: #fde68a; text-decoration: none; font-weight: 700; flex-shrink: 0; }
+  .struct-lec-item a:hover { text-decoration: underline; }
+  .ai-settings-box {
+    margin-top: 8px; padding: 10px 12px; border-radius: 13px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); font-size: 11.2px;
+  }
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -394,13 +524,14 @@
     <div class="prism-badge"><div class="prism-inner">🌈</div></div>
     <div class="brand">
       <h1>Световой Атлас · 13 органных систем и 82 лекции</h1>
-      <p>Е. С. Ванчикова · 7 чистых лучей + 6 оболочек · 82 трансляции YouTube (104.6 ч) · Корреляция с ИДП и гормонами</p>
+      <p>Е. С. Ванчикова · 7 лучей + 6 оболочек · 83 лекции (Telegraph + YouTube) · Смысловой поиск и ИИ</p>
     </div>
   </div>
   <div class="mode-tabs">
     <span id="userAccessBadge" class="auth-user-badge" style="display:none;"></span>
     <span id="accessLevelBadge" class="access-marker-pill" title="Текущая политика доступа к разделу">🔒 admin_only</span>
     <button id="tabAtlas" class="btn active" onclick="setMode('atlas')">🌈 13 систем</button>
+    <button id="tabSearchAi" class="btn" onclick="setMode('search_ai')">🔍 Поиск и ИИ</button>
     <button id="tabArchive" class="btn" onclick="setMode('archive')">📺 82 лекции</button>
     <button id="tabGlossary" class="btn" onclick="setMode('glossary')">🧭 Аппарат</button>
     <button id="tabIdp" class="btn" onclick="setMode('idp')">🧬 ИДП и Гормоны</button>
@@ -410,7 +541,7 @@
   </div>
 </header>
 
-<main class="layout">
+<main class="layout" id="mainLayout">
   <!-- ЛЕВАЯ КОЛОНКА: ИНТЕРАКТИВНЫЙ 2D-АТЛАС 13 ОРГАНОВ + СПЕКТР + РЕЖИМ НОРМА/ОТКАЗ + ОСЦИЛЛОГРАММЫ -->
   <section class="card">
     <div class="canvas-wrap" id="canvasWrap">
@@ -461,6 +592,86 @@
   <!-- ПРАВАЯ КОЛОНКА: ПАСПОРТ ОРГАНА / АРХИВ 82 ЛЕКЦИЙ / АППАРАТ / ИДП / МАТРИЦА -->
   <aside class="card detail-scroll" id="rightPanel"></aside>
 </main>
+
+<!-- ВКЛАДКА «ПОИСК И ИИ ПО ЛЕКЦИЯМ» (ЕДИНАЯ СТРУКТУРА + СМЫСЛОВОЙ ПОИСК + RAG ИИ) -->
+<section class="ai-shell" id="searchAiShell" aria-label="Единый справочник, смысловой поиск и ИИ по лекциям">
+  <!-- ЛЕВАЯ КОЛОНКА: ЕДИНАЯ СТРУКТУРА ВСЕХ ЛЕКЦИЙ -->
+  <aside class="card ai-struct-col">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span class="pill" style="color:var(--gold); border-color:rgba(255,208,123,0.4);">📚 Единый структурный справочник</span>
+      <span id="aiKbStatsPill" style="font-size:10.4px; color:var(--cyan); font-weight:700;">83 лекции · 1 801 фрагмент</span>
+    </div>
+    <h2 style="margin:8px 0 4px; font-size:17.5px; color:var(--gold);">Единая структура всех лекций</h2>
+    <p style="margin:0 0 10px; font-size:11.2px; color:var(--muted); line-height:1.42;">
+      Объединены 14 вычитанных статей Telegraph (7 лекций канала @lekcii_evgenii_sergeevny), 44 уникальные транскрипции и 82 конспекта YouTube (@yesmen7396), посты Вопрос–Ответ и Таблица 13 органов.
+    </p>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+      <button id="stTabThemes" class="chip active" onclick="setStructSubTab('themes')">🗂️ 8 разделов</button>
+      <button id="stTabTelegraph" class="chip" onclick="setStructSubTab('telegraph')">📄 Telegraph (7)</button>
+      <button id="stTabQa" class="chip" onclick="setStructSubTab('qa')">💬 Вопрос–Ответ (6)</button>
+    </div>
+    <div id="structContainer" style="max-height:760px; overflow-y:auto; padding-right:4px;"></div>
+  </aside>
+
+  <!-- ПРАВАЯ КОЛОНКА: СМЫСЛОВОЙ ПОИСК И ВОПРОС В ИИ -->
+  <div class="card ai-main-col">
+    <div class="ai-mode-switch">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="aiSubAsk" class="btn active" onclick="setAiSubMode('ask')">🤖 Вопрос в ИИ по лекциям</button>
+        <button id="aiSubSearch" class="btn" onclick="setAiSubMode('search')">🔎 Смысловой поиск цитат</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn sm" onclick="toggleAiSettings()" title="Настройки Gemini / прокси-URL">⚙️ ИИ</button>
+        <button class="btn sm" onclick="clearAiHistory()" title="Очистить диалог">🧹 Сброс</button>
+      </div>
+    </div>
+
+    <div id="aiSettingsBox" class="ai-settings-box" style="display:none;">
+      <div style="font-weight:800; color:var(--gold); margin-bottom:6px;">⚙️ Настройки ИИ-синтеза (Gemini / Прокси)</div>
+      <div style="color:var(--muted); margin-bottom:7px; line-height:1.4;">
+        Ключ Gemini автоматически подгружается из <code>Firestore → config/gemini</code> (как в приложении). Если вы в РФ без VPN — укажите адрес своего Gemini-прокси (например Cloudflare Worker) или свой ключ. Смысловой поиск по 404 076 словам работает на сервере Selectel всегда без VPN.
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+        <input class="inp" id="aiCfgBaseUrl" placeholder="Base URL (по умолч. generativelanguage.googleapis.com)" oninput="saveAiCfg()" />
+        <input class="inp" id="aiCfgModel" placeholder="Модель (по умолч. gemini-3.1-flash-lite)" oninput="saveAiCfg()" />
+      </div>
+      <div style="margin-top:7px;">
+        <input class="inp" type="password" id="aiCfgKey" placeholder="Свой Gemini API Key (необязательно — иначе берётся из Firestore)" oninput="saveAiCfg()" />
+      </div>
+    </div>
+
+    <div class="ai-input-box" style="margin-top:8px;">
+      <textarea id="aiQueryInput" class="ai-textarea" placeholder="Задайте вопрос по лекциям Евгении Сергеевны, например: «Что значит антенность для Девы, Овна и Рыб?», «Как отключить анализатор?», «В чём смысл дыхания и радуги?» (Ctrl+Enter или Enter — отправить)"></textarea>
+      <div class="ai-input-bar">
+        <div class="ai-filters">
+          <select id="aiThemeFilter" class="ai-sel" title="Фильтр по разделу единой структуры">
+            <option value="ALL">Все 8 разделов</option>
+          </select>
+          <select id="aiSourceFilter" class="ai-sel" title="Фильтр по источнику">
+            <option value="ALL">Все источники</option>
+            <option value="telegraph">📄 Только Telegraph + TG</option>
+            <option value="youtube">🎙️ Только YouTube</option>
+            <option value="table">📊 Только Таблица 13 органов</option>
+          </select>
+        </div>
+        <button id="aiSendBtn" class="btn active" onclick="submitAiOrSearch()">🤖 Спросить ИИ</button>
+      </div>
+    </div>
+
+    <div class="ai-quick-row" id="aiQuickRow">
+      <button class="ai-quick" onclick="askQuick('Что такое фильтр, антенна и приёмник-передатчик в человеке?')">📡 Фильтр и антенна</button>
+      <button class="ai-quick" onclick="askQuick('Как отключить анализатор и выйти из страдания и мотивации?')">🧠 Отключить анализатор</button>
+      <button class="ai-quick" onclick="askQuick('Что Евгения Сергеевна говорит про дыхание, вдох-картинку и выдох-радость?')">🌬️ Дыхание и радость</button>
+      <button class="ai-quick" onclick="askQuick('Как устроена геометрия чисел от 1 до 9 и что такое Свобода Явления?')">🔢 Свобода Явления (30.12)</button>
+      <button class="ai-quick" onclick="askQuick('Что такое карма, прощение и система беру-даю в отношениях?')">💞 Беру–даю и прощение</button>
+      <button class="ai-quick" onclick="askQuick('Что значит антенность для знаков Дева, Овен и Рыбы по таблице и лекциям?')">♈ Дева · Овен · Рыбы</button>
+    </div>
+
+    <div id="aiStatusLine" style="font-size:11px; color:var(--cyan); margin-top:8px; min-height:16px;"></div>
+    <div id="aiFeed" class="ai-feed"></div>
+  </div>
+</section>
+
 
 <footer>
   Визуализация построена по таблице «Таблица_общая_1(1).xls», архиву 82 трансляций YouTube-канала @yesmen7396 (индолог Е. С. Ванчикова · 104.6 часов эфира, окт 2024 – ноя 2026 · 314 547 слов расшифровок), каналу @lekcii_evgenii_sergeevny и корреляционному анализу с нейроэндокринной моделью ИДП (триангуляция Мантеля r = 0.947, p = 0.0001).
@@ -1398,11 +1609,24 @@ function handleMatrixSubmit(ev) {
 // ============================================================================
 function setMode(m) {
   mode = m;
-  ["tabAtlas", "tabArchive", "tabGlossary", "tabIdp", "tabMatrix"].forEach(id => {
+  ["tabAtlas", "tabSearchAi", "tabArchive", "tabGlossary", "tabIdp", "tabMatrix"].forEach(id => {
     const el = document.getElementById(id); if (el) el.classList.remove("active");
   });
-  const map = { atlas: "tabAtlas", archive: "tabArchive", glossary: "tabGlossary", idp: "tabIdp", matrix: "tabMatrix" };
+  const map = { atlas: "tabAtlas", search_ai: "tabSearchAi", archive: "tabArchive", glossary: "tabGlossary", idp: "tabIdp", matrix: "tabMatrix" };
   const btn = document.getElementById(map[m]); if (btn) btn.classList.add("active");
+
+  const mainL = document.getElementById("mainLayout");
+  const aiShell = document.getElementById("searchAiShell");
+  if (m === "search_ai") {
+    if (mainL) mainL.style.display = "none";
+    if (aiShell) aiShell.classList.add("active");
+    initSearchAiTab();
+    return;
+  } else {
+    if (aiShell) aiShell.classList.remove("active");
+    if (mainL) mainL.style.display = "";
+  }
+
   renderRightPanel(); drawAllMini();
   if (window.innerWidth <= 1120 && m !== "atlas") {
     const rp = document.getElementById("rightPanel");
@@ -1537,6 +1761,7 @@ function startLekciiApp() {
     else { selectOrgan("endocrine"); }
   } else {
     selectOrgan("endocrine");
+    if (qp.get("tab") === "search_ai" || qp.get("tab") === "ai") setMode("search_ai");
   }
   window.addEventListener("resize", drawAllMini);
   animate();
@@ -1636,6 +1861,538 @@ async function handleSignOut() {
     }
   });
 })();
+
+// ============================================================================
+// 10. ЕДИНЫЙ СПРАВОЧНИК, СМЫСЛОВОЙ ПОИСК И ВОПРОС В ИИ (/lekcii-api/)
+// ============================================================================
+const LEKCII_API_BASE = "/lekcii-api";
+const LOCAL_STRUCTURE_FALLBACK = {"version":"2027-01-01","stats":{"total_unique_lectures":83,"telegraph_articles":14,"telegraph_lectures":7,"telegraph_words":60400,"youtube_transcripts_unique":44,"youtube_descs_indexed":59,"tg_qa_posts":6,"table_organs":13,"total_chunks":1801,"total_words_indexed":404076},"themes":[{"id":"T1","icon":"🌈","title":"Онтология Света, Тела и Человека-Механизма","subtitle":"Фильтр · Антенна · Приёмник-передатчик · Тюбик · 13 органных систем","description":"Устройство человека как светового и звукового механизма: триада «фильтр (химреакция/звук) — антенна (кожа, волосы, память, поле притяжения) — приёмник-передатчик (воля)», образ «тюбика и давления», 7 чистых лучей и 6 составных оболочек.","lecture_count":29,"chunk_count":440,"telegraph_lectures":[{"date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","urls":["https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","https://telegra.ph/Svoboda-YAvleniya-chast-2-30122026-12-31"],"word_count":11255},{"date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","urls":["https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","https://telegra.ph/04112026-chast-2-11-05"],"word_count":7846},{"date":"2026-10-21","title":"Что мы изучаем на этих лекциях","urls":["https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","https://telegra.ph/21102026-chto-my-izuchaem-na-ehtih-lekciyah-chast-2-10-23"],"word_count":9379}],"top_lectures":[{"id":"TG_52","date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","source":"telegraph","url":"https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","has_full_text":true},{"id":"TG_20","date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","source":"telegraph","url":"https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","has_full_text":true},{"id":"TG_5","date":"2026-10-21","title":"Что мы изучаем на этих лекциях","source":"telegraph","url":"https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","has_full_text":true},{"id":"YT_728d8aaTI7E","date":"2026-06-10","title":"Лекция от 10.06.2026 «Горизонт Восприятия»","source":"youtube","url":"https://www.youtube.com/watch?v=728d8aaTI7E","has_full_text":true},{"id":"YT_My2LBEkKCs8","date":"2026-03-19","title":"Лекция по теме  «Тюбик» 18.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=My2LBEkKCs8","has_full_text":true},{"id":"YT_7lcv7c50oqw","date":"2026-02-25","title":"Лекция по теме « Дальше» 25.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=7lcv7c50oqw","has_full_text":true},{"id":"YT_BplR7TInsBY","date":"2026-02-18","title":"Лекция по теме «Начало-Конец-Начало» 18.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=BplR7TInsBY","has_full_text":true},{"id":"YT_obEPILXX8lg","date":"2025-10-15","title":"Лекция от 15.10.2025 Любовь","source":"youtube","url":"https://www.youtube.com/watch?v=obEPILXX8lg","has_full_text":true},{"id":"YT_SVSPpdGVuFc","date":"2025-09-12","title":"Лекция от 10.09.2025 Две жизни, продолжение.","source":"youtube","url":"https://www.youtube.com/watch?v=SVSPpdGVuFc","has_full_text":true},{"id":"YT_2NHR8C1ZwUg","date":"2025-09-03","title":"Лекция от 03.09.2025 Две Жизни, продолжение!","source":"youtube","url":"https://www.youtube.com/watch?v=2NHR8C1ZwUg","has_full_text":true},{"id":"YT_f_Cgd6fPc3E","date":"2025-08-27","title":"Лекция от 27.08.2025 Две жизни.","source":"youtube","url":"https://www.youtube.com/watch?v=f_Cgd6fPc3E","has_full_text":true},{"id":"YT_PbN1fTitIKg","date":"2025-07-09","title":"Лекция по теме « Люди Тромбы и как из этого выйти» от 09.07.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=PbN1fTitIKg","has_full_text":false},{"id":"YT_7-VdOkzxk5k","date":"2025-07-02","title":"Лекция по теме «Фиксация» от 02.07.2025","source":"youtube","url":"https://www.youtube.com/watch?v=7-VdOkzxk5k","has_full_text":true},{"id":"YT_WtyMYK5ePL0","date":"2025-04-16","title":"Лекция  «Как выйти из коридора страха и вспомнить, кто ты есть»   от 16.04.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=WtyMYK5ePL0","has_full_text":false},{"id":"YT_PZvXw5o-IsY","date":"2025-03-05","title":"Лекция от 05.03.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=PZvXw5o-IsY","has_full_text":false},{"id":"YT_qNL-SNyutEE","date":"2025-02-26","title":"Лекция от 26.02.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=qNL-SNyutEE","has_full_text":false},{"id":"YT_S1p0ugtLEy0","date":"2025-02-19","title":"Лекция от 19.02.2025 Тема Единение","source":"youtube_meta","url":"https://www.youtube.com/watch?v=S1p0ugtLEy0","has_full_text":false},{"id":"YT_KQI0hvqTy1s","date":"2025-02-05","title":"Лекция от 05.02.2025 Как изменить свою жизнь квадрат Пифагора","source":"youtube_meta","url":"https://www.youtube.com/watch?v=KQI0hvqTy1s","has_full_text":false}]},{"id":"T2","icon":"⏳","title":"Время, Пространство, Свиток и Кристалл Времени","subtitle":"Время = страх / искупление / сила · Апокалиптический свиток · «Это только сейчас»","description":"Время не как внешний фон, а как параметр замедления света и фиксации в прошлом/ожидании; апокалиптический свиток, спирали, стык времени, кристалл времени и выход из линейного времени в момент «сейчас».","lecture_count":31,"chunk_count":672,"telegraph_lectures":[{"date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","urls":["https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","https://telegra.ph/Dyhanie-CHast-2-25112026-11-26"],"word_count":8404},{"date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","urls":["https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-chast-2-11-12"],"word_count":6722},{"date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","urls":["https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","https://telegra.ph/28102026-chast-2-10-29"],"word_count":7289},{"date":"2026-10-21","title":"Что мы изучаем на этих лекциях","urls":["https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","https://telegra.ph/21102026-chto-my-izuchaem-na-ehtih-lekciyah-chast-2-10-23"],"word_count":9379}],"top_lectures":[{"id":"TG_34","date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","source":"telegraph","url":"https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","has_full_text":true},{"id":"TG_27","date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","source":"telegraph","url":"https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","has_full_text":true},{"id":"TG_13","date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","source":"telegraph","url":"https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","has_full_text":true},{"id":"TG_5","date":"2026-10-21","title":"Что мы изучаем на этих лекциях","source":"telegraph","url":"https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","has_full_text":true},{"id":"YT_JazS-pbUZ8M","date":"2026-10-07","title":"07.10.2026, Тема лекции \"Добуквенное управление личным личным сознанием» часть 1","source":"youtube","url":"https://www.youtube.com/watch?v=JazS-pbUZ8M","has_full_text":true},{"id":"YT_zUI-0aU61xM","date":"2026-09-30","title":"Лекция от 30.09.3026 , «Мужское и Женское как фундамент плотного Мира»","source":"youtube","url":"https://www.youtube.com/watch?v=zUI-0aU61xM","has_full_text":true},{"id":"YT_nVqjVrYodH4","date":"2026-09-09","title":"Лекция от 09.09.2026 тема лекции « Кто живет вместо тебя»","source":"youtube","url":"https://www.youtube.com/watch?v=nVqjVrYodH4","has_full_text":true},{"id":"YT_POVoRrbLgkQ","date":"2026-07-08","title":"Что такое действие? Как отличить истинное действие от страданий и желаний.  08.07.2026  «Действие»","source":"youtube","url":"https://www.youtube.com/watch?v=POVoRrbLgkQ","has_full_text":true},{"id":"YT_SZc7rSCS0BE","date":"2026-07-01","title":"Лекция от 01.07.2026 продолжение темы \"Сознание\" «0 желаний».","source":"youtube","url":"https://www.youtube.com/watch?v=SZc7rSCS0BE","has_full_text":true},{"id":"YT_osWVJcm3s1g","date":"2026-06-24","title":"Лекция от 24.06.2026 продолжение темы \"Сознание\"","source":"youtube","url":"https://www.youtube.com/watch?v=osWVJcm3s1g","has_full_text":true},{"id":"YT_hIJeqD16c-U","date":"2026-06-17","title":"Лекция от 17.06.2026 тема лекции «Сознание»","source":"youtube","url":"https://www.youtube.com/watch?v=hIJeqD16c-U","has_full_text":true},{"id":"YT_728d8aaTI7E","date":"2026-06-10","title":"Лекция от 10.06.2026 «Горизонт Восприятия»","source":"youtube","url":"https://www.youtube.com/watch?v=728d8aaTI7E","has_full_text":true},{"id":"YT_VCbfz3vjHhk","date":"2026-06-03","title":"Лекция от 03 июня 2026 Тема лекциии «Деяния»","source":"youtube","url":"https://www.youtube.com/watch?v=VCbfz3vjHhk","has_full_text":true},{"id":"YT_qy_4SxdpbBY","date":"2026-05-20","title":"Лекция  “Постоянство. Закрытие программ» от 20.05.2026","source":"youtube","url":"https://www.youtube.com/watch?v=qy_4SxdpbBY","has_full_text":true},{"id":"YT_m4IeT1d6QJI","date":"2026-05-13","title":"Лекция от 13.05.2026 Как появляются программы.","source":"youtube","url":"https://www.youtube.com/watch?v=m4IeT1d6QJI","has_full_text":true},{"id":"YT_MQVMl-x_ze4","date":"2026-04-15","title":"Лекция от 15.04.2026 «Вклад»","source":"youtube","url":"https://www.youtube.com/watch?v=MQVMl-x_ze4","has_full_text":true},{"id":"YT_rxm43nIxsuk","date":"2026-04-01","title":"Лекция «Программы» от 01.04.2026","source":"youtube","url":"https://www.youtube.com/watch?v=rxm43nIxsuk","has_full_text":true},{"id":"YT_8t4aN_DGP-M","date":"2026-03-25","title":"Лекция по теме « Программы» от 25.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=8t4aN_DGP-M","has_full_text":true}]},{"id":"T3","icon":"🧠","title":"Анализатор, Ложь, Мотивация и «Заставление себя жить»","subtitle":"Древо добра и зла · Демоны · Откуп · Потребитель vs Наблюдатель","description":"Механизм «анализатора» (суд, ложь, сравнение «лучше–хуже», покупка, потребительство), природа мотивации как насилия над собой, «демоны» как комплексы обиды и поиска виноватых, три стадии эмоциональности и отключение анализатора.","lecture_count":19,"chunk_count":587,"telegraph_lectures":[{"date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","urls":["https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","https://telegra.ph/Dyhanie-CHast-2-25112026-11-26"],"word_count":8404},{"date":"2026-11-18","title":"Заставление себя жить — мотивация","urls":["https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya18112026-11-19"],"word_count":9505}],"top_lectures":[{"id":"TG_34","date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","source":"telegraph","url":"https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","has_full_text":true},{"id":"TG_33","date":"2026-11-18","title":"Заставление себя жить — мотивация","source":"telegraph","url":"https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","has_full_text":true},{"id":"YT_P3BFHARhxkc","date":"2026-09-16","title":"Лекция от 16.09.2026 тема лекции \"Присутствие\"   Что такое Присутствие, Действие и рождение Духа.","source":"youtube","url":"https://www.youtube.com/watch?v=P3BFHARhxkc","has_full_text":true},{"id":"YT_nVqjVrYodH4","date":"2026-09-09","title":"Лекция от 09.09.2026 тема лекции « Кто живет вместо тебя»","source":"youtube","url":"https://www.youtube.com/watch?v=nVqjVrYodH4","has_full_text":true},{"id":"YT__iXg1Ei7qf8","date":"2026-09-02","title":"Лекция от 02.09.2026 тема лекции « Крюки»","source":"youtube","url":"https://www.youtube.com/watch?v=_iXg1Ei7qf8","has_full_text":true},{"id":"YT_osWVJcm3s1g","date":"2026-06-24","title":"Лекция от 24.06.2026 продолжение темы \"Сознание\"","source":"youtube","url":"https://www.youtube.com/watch?v=osWVJcm3s1g","has_full_text":true},{"id":"YT_PPIfqJ61N4U","date":"2025-12-26","title":"Лекция \"Невещественные основы мира\"          26.12.2025","source":"youtube","url":"https://www.youtube.com/watch?v=PPIfqJ61N4U","has_full_text":true},{"id":"YT_BMJi-tFF2Nw","date":"2025-12-10","title":"Лекция от 10.12.2025 «Наблюдатель»","source":"youtube","url":"https://www.youtube.com/watch?v=BMJi-tFF2Nw","has_full_text":true},{"id":"YT_FCxbOGHY7zM","date":"2025-11-26","title":"Любовь как свобода. 26.11.2025","source":"youtube","url":"https://www.youtube.com/watch?v=FCxbOGHY7zM","has_full_text":true},{"id":"YT_SVSPpdGVuFc","date":"2025-09-12","title":"Лекция от 10.09.2025 Две жизни, продолжение.","source":"youtube","url":"https://www.youtube.com/watch?v=SVSPpdGVuFc","has_full_text":true},{"id":"YT_7-VdOkzxk5k","date":"2025-07-02","title":"Лекция по теме «Фиксация» от 02.07.2025","source":"youtube","url":"https://www.youtube.com/watch?v=7-VdOkzxk5k","has_full_text":true},{"id":"YT_4VDoO7_m5Fg","date":"2025-06-25","title":"Лекция  по теме «Внутри/Снаружи» картина мира, мужчины и женщины от 25.06.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=4VDoO7_m5Fg","has_full_text":false},{"id":"YT_rmNRXOPOxZs","date":"2025-04-09","title":"Лекция по теме « Миссия Пустота» от 09.04.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=rmNRXOPOxZs","has_full_text":false},{"id":"YT_t4FW51nRluE","date":"2025-04-02","title":"Лекция «Хмара» от 02.04.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=t4FW51nRluE","has_full_text":false},{"id":"YT_t49vXVs_oJ0","date":"2025-03-26","title":"Лекция по теме « Образ.  Душа» от 26.03.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=t49vXVs_oJ0","has_full_text":false},{"id":"YT_m6W0h7-p0w0","date":"2025-03-19","title":"Лекция от 19.03.2025 «Мыслить без Слов»","source":"youtube_meta","url":"https://www.youtube.com/watch?v=m6W0h7-p0w0","has_full_text":false},{"id":"YT_Ccm-3tzrw2w","date":"2025-03-12","title":"Лекция по теме «Проекции»от 12.03.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=Ccm-3tzrw2w","has_full_text":false},{"id":"YT_KQI0hvqTy1s","date":"2025-02-05","title":"Лекция от 05.02.2025 Как изменить свою жизнь квадрат Пифагора","source":"youtube_meta","url":"https://www.youtube.com/watch?v=KQI0hvqTy1s","has_full_text":false}]},{"id":"T4","icon":"✨","title":"Радость, Действие, Со-творение и Свобода Явления","subtitle":"Действие как бытие · Жизнь как разбег · Присутствие · «Я здесь, я есть»","description":"Радость как единственный безошибочный критерий истины; отличие истинного действия от суеты и желаний; со-творение, «жизнь как разбег», рождение духа, присутствие и свобода явления своей природы.","lecture_count":34,"chunk_count":773,"telegraph_lectures":[{"date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","urls":["https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-chast-2-11-12"],"word_count":6722}],"top_lectures":[{"id":"TG_27","date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","source":"telegraph","url":"https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","has_full_text":true},{"id":"YT_JazS-pbUZ8M","date":"2026-10-07","title":"07.10.2026, Тема лекции \"Добуквенное управление личным личным сознанием» часть 1","source":"youtube","url":"https://www.youtube.com/watch?v=JazS-pbUZ8M","has_full_text":true},{"id":"YT_2eF34VMAABY","date":"2026-09-23","title":"Лекция от 23.09.2026, тема лекции  \"продолжение темы Присутсвие\"","source":"youtube","url":"https://www.youtube.com/watch?v=2eF34VMAABY","has_full_text":true},{"id":"YT_P3BFHARhxkc","date":"2026-09-16","title":"Лекция от 16.09.2026 тема лекции \"Присутствие\"   Что такое Присутствие, Действие и рождение Духа.","source":"youtube","url":"https://www.youtube.com/watch?v=P3BFHARhxkc","has_full_text":true},{"id":"YT_nVqjVrYodH4","date":"2026-09-09","title":"Лекция от 09.09.2026 тема лекции « Кто живет вместо тебя»","source":"youtube","url":"https://www.youtube.com/watch?v=nVqjVrYodH4","has_full_text":true},{"id":"YT__iXg1Ei7qf8","date":"2026-09-02","title":"Лекция от 02.09.2026 тема лекции « Крюки»","source":"youtube","url":"https://www.youtube.com/watch?v=_iXg1Ei7qf8","has_full_text":true},{"id":"YT_POVoRrbLgkQ","date":"2026-07-08","title":"Что такое действие? Как отличить истинное действие от страданий и желаний.  08.07.2026  «Действие»","source":"youtube","url":"https://www.youtube.com/watch?v=POVoRrbLgkQ","has_full_text":true},{"id":"YT_SZc7rSCS0BE","date":"2026-07-01","title":"Лекция от 01.07.2026 продолжение темы \"Сознание\" «0 желаний».","source":"youtube","url":"https://www.youtube.com/watch?v=SZc7rSCS0BE","has_full_text":true},{"id":"YT_hIJeqD16c-U","date":"2026-06-17","title":"Лекция от 17.06.2026 тема лекции «Сознание»","source":"youtube","url":"https://www.youtube.com/watch?v=hIJeqD16c-U","has_full_text":true},{"id":"YT_VCbfz3vjHhk","date":"2026-06-03","title":"Лекция от 03 июня 2026 Тема лекциии «Деяния»","source":"youtube","url":"https://www.youtube.com/watch?v=VCbfz3vjHhk","has_full_text":true},{"id":"YT_SzfSFP4ximc","date":"2026-05-27","title":"Лекция от 27.05.2026 «Деяния»","source":"youtube","url":"https://www.youtube.com/watch?v=SzfSFP4ximc","has_full_text":true},{"id":"YT_qy_4SxdpbBY","date":"2026-05-20","title":"Лекция  “Постоянство. Закрытие программ» от 20.05.2026","source":"youtube","url":"https://www.youtube.com/watch?v=qy_4SxdpbBY","has_full_text":true},{"id":"YT_DcEE0tGs7A0","date":"2026-03-11","title":"Лекция «Поток» 11.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=DcEE0tGs7A0","has_full_text":true},{"id":"YT_gS-fSfw6kAw","date":"2026-02-04","title":"Лекция по теме «Любовь вне Добра и Зла»  от 04.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=gS-fSfw6kAw","has_full_text":true},{"id":"YT_TR0q973GP0E","date":"2026-01-21","title":"Лекция по теме « Мечта» от 21.01.2026","source":"youtube","url":"https://www.youtube.com/watch?v=TR0q973GP0E","has_full_text":true},{"id":"YT_yGALVDQK3pE","date":"2026-01-14","title":"Лекция по теме «Отношения» 14.01.2026","source":"youtube","url":"https://www.youtube.com/watch?v=yGALVDQK3pE","has_full_text":true},{"id":"YT_PPIfqJ61N4U","date":"2025-12-26","title":"Лекция \"Невещественные основы мира\"          26.12.2025","source":"youtube","url":"https://www.youtube.com/watch?v=PPIfqJ61N4U","has_full_text":true},{"id":"YT_8Ruuwqc-dzk","date":"2025-12-17","title":"Лекция от 17.12.2025 «Наблюдатель» часть 2","source":"youtube","url":"https://www.youtube.com/watch?v=8Ruuwqc-dzk","has_full_text":true}]},{"id":"T5","icon":"🌬️","title":"Дыхание, Звук, Слово и Добуквенное управление","subtitle":"Вдох–картинка / Выдох–радость · Речь · Музыка · Коды органов","description":"Дыхание как непрерывный цикл смерти и творчества (вдох приносит картинку, выдох отправляет её в реализацию); химическая реакция звука, музыка, добуквенное управление сознанием и словесные коды.","lecture_count":6,"chunk_count":411,"telegraph_lectures":[{"date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","urls":["https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","https://telegra.ph/Dyhanie-CHast-2-25112026-11-26"],"word_count":8404}],"top_lectures":[{"id":"TG_34","date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","source":"telegraph","url":"https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","has_full_text":true},{"id":"YT_7lcv7c50oqw","date":"2026-02-25","title":"Лекция по теме « Дальше» 25.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=7lcv7c50oqw","has_full_text":true},{"id":"YT_ySQ9eCYTqf4","date":"2025-11-05","title":"Лекция  Стяжание Духа от 05.11.2025","source":"youtube","url":"https://www.youtube.com/watch?v=ySQ9eCYTqf4","has_full_text":true},{"id":"YT_f_Cgd6fPc3E","date":"2025-08-27","title":"Лекция от 27.08.2025 Две жизни.","source":"youtube","url":"https://www.youtube.com/watch?v=f_Cgd6fPc3E","has_full_text":true},{"id":"YT_I74cI0oARr0","date":"2025-05-28","title":"Лекция от 28.05.2025 Медитация лекция третья. Отказ от собственного «Я». Объяснение что такое «Тьма»","source":"youtube_meta","url":"https://www.youtube.com/watch?v=I74cI0oARr0","has_full_text":false},{"id":"YT_XBN3DMyJQEA","date":"2025-05-21","title":"Лекция от 21.05.2025 «Медитация» ,  «Что такое Любовь»","source":"youtube_meta","url":"https://www.youtube.com/watch?v=XBN3DMyJQEA","has_full_text":false}]},{"id":"T6","icon":"💞","title":"Отношения, Карма, Семья и Мужское / Женское","subtitle":"«Беру — даю» · Прощение («проще») · Карма как незаконченное единение · Роли КТО","description":"Система «беру — даю» как умножение любви (и 9 подмен), карма как незаконченное единение, прощение от слова «проще», мужское и женское как фундамент плотного мира, семейные роли таблицы (отец, мать, сын, дочь, муж, жена, друг, враг).","lecture_count":49,"chunk_count":1264,"telegraph_lectures":[{"date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","urls":["https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","https://telegra.ph/Svoboda-YAvleniya-chast-2-30122026-12-31"],"word_count":11255},{"date":"2026-11-18","title":"Заставление себя жить — мотивация","urls":["https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya18112026-11-19"],"word_count":9505},{"date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","urls":["https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-chast-2-11-12"],"word_count":6722},{"date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","urls":["https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","https://telegra.ph/04112026-chast-2-11-05"],"word_count":7846},{"date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","urls":["https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","https://telegra.ph/28102026-chast-2-10-29"],"word_count":7289},{"date":"2026-10-21","title":"Что мы изучаем на этих лекциях","urls":["https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","https://telegra.ph/21102026-chto-my-izuchaem-na-ehtih-lekciyah-chast-2-10-23"],"word_count":9379}],"top_lectures":[{"id":"TG_52","date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","source":"telegraph","url":"https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","has_full_text":true},{"id":"TG_33","date":"2026-11-18","title":"Заставление себя жить — мотивация","source":"telegraph","url":"https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","has_full_text":true},{"id":"TG_27","date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","source":"telegraph","url":"https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","has_full_text":true},{"id":"TG_20","date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","source":"telegraph","url":"https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","has_full_text":true},{"id":"TG_13","date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","source":"telegraph","url":"https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","has_full_text":true},{"id":"TG_5","date":"2026-10-21","title":"Что мы изучаем на этих лекциях","source":"telegraph","url":"https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","has_full_text":true},{"id":"YT_zUI-0aU61xM","date":"2026-09-30","title":"Лекция от 30.09.3026 , «Мужское и Женское как фундамент плотного Мира»","source":"youtube","url":"https://www.youtube.com/watch?v=zUI-0aU61xM","has_full_text":true},{"id":"YT_2eF34VMAABY","date":"2026-09-23","title":"Лекция от 23.09.2026, тема лекции  \"продолжение темы Присутсвие\"","source":"youtube","url":"https://www.youtube.com/watch?v=2eF34VMAABY","has_full_text":true},{"id":"YT_P3BFHARhxkc","date":"2026-09-16","title":"Лекция от 16.09.2026 тема лекции \"Присутствие\"   Что такое Присутствие, Действие и рождение Духа.","source":"youtube","url":"https://www.youtube.com/watch?v=P3BFHARhxkc","has_full_text":true},{"id":"YT__iXg1Ei7qf8","date":"2026-09-02","title":"Лекция от 02.09.2026 тема лекции « Крюки»","source":"youtube","url":"https://www.youtube.com/watch?v=_iXg1Ei7qf8","has_full_text":true},{"id":"YT_POVoRrbLgkQ","date":"2026-07-08","title":"Что такое действие? Как отличить истинное действие от страданий и желаний.  08.07.2026  «Действие»","source":"youtube","url":"https://www.youtube.com/watch?v=POVoRrbLgkQ","has_full_text":true},{"id":"YT_SZc7rSCS0BE","date":"2026-07-01","title":"Лекция от 01.07.2026 продолжение темы \"Сознание\" «0 желаний».","source":"youtube","url":"https://www.youtube.com/watch?v=SZc7rSCS0BE","has_full_text":true},{"id":"YT_osWVJcm3s1g","date":"2026-06-24","title":"Лекция от 24.06.2026 продолжение темы \"Сознание\"","source":"youtube","url":"https://www.youtube.com/watch?v=osWVJcm3s1g","has_full_text":true},{"id":"YT_hIJeqD16c-U","date":"2026-06-17","title":"Лекция от 17.06.2026 тема лекции «Сознание»","source":"youtube","url":"https://www.youtube.com/watch?v=hIJeqD16c-U","has_full_text":true},{"id":"YT_728d8aaTI7E","date":"2026-06-10","title":"Лекция от 10.06.2026 «Горизонт Восприятия»","source":"youtube","url":"https://www.youtube.com/watch?v=728d8aaTI7E","has_full_text":true},{"id":"YT_VCbfz3vjHhk","date":"2026-06-03","title":"Лекция от 03 июня 2026 Тема лекциии «Деяния»","source":"youtube","url":"https://www.youtube.com/watch?v=VCbfz3vjHhk","has_full_text":true},{"id":"YT_SzfSFP4ximc","date":"2026-05-27","title":"Лекция от 27.05.2026 «Деяния»","source":"youtube","url":"https://www.youtube.com/watch?v=SzfSFP4ximc","has_full_text":true},{"id":"YT_qy_4SxdpbBY","date":"2026-05-20","title":"Лекция  “Постоянство. Закрытие программ» от 20.05.2026","source":"youtube","url":"https://www.youtube.com/watch?v=qy_4SxdpbBY","has_full_text":true}]},{"id":"T7","icon":"🔢","title":"Энергия Плотного и Бесплотного, Числа, Программы и Матрица","subtitle":"Геометрия чисел 1–9 · Счисление · Программы и ДНК · Выход из шаблонов","description":"Взаимодействие плотного и бесплотного миров, происхождение и преодоление родовых и социальных программ, геометрия чисел 1–9 (точка, линия, треугольник, квадрат, звезда, круг, защита), счисление и матрица сознания.","lecture_count":19,"chunk_count":587,"telegraph_lectures":[{"date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","urls":["https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","https://telegra.ph/Svoboda-YAvleniya-chast-2-30122026-12-31"],"word_count":11255},{"date":"2026-11-18","title":"Заставление себя жить — мотивация","urls":["https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya18112026-11-19"],"word_count":9505},{"date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","urls":["https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","https://telegra.ph/04112026-chast-2-11-05"],"word_count":7846},{"date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","urls":["https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","https://telegra.ph/28102026-chast-2-10-29"],"word_count":7289}],"top_lectures":[{"id":"TG_52","date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","source":"telegraph","url":"https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","has_full_text":true},{"id":"TG_33","date":"2026-11-18","title":"Заставление себя жить — мотивация","source":"telegraph","url":"https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","has_full_text":true},{"id":"TG_20","date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","source":"telegraph","url":"https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","has_full_text":true},{"id":"TG_13","date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","source":"telegraph","url":"https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","has_full_text":true},{"id":"YT_zUI-0aU61xM","date":"2026-09-30","title":"Лекция от 30.09.3026 , «Мужское и Женское как фундамент плотного Мира»","source":"youtube","url":"https://www.youtube.com/watch?v=zUI-0aU61xM","has_full_text":true},{"id":"YT_SzfSFP4ximc","date":"2026-05-27","title":"Лекция от 27.05.2026 «Деяния»","source":"youtube","url":"https://www.youtube.com/watch?v=SzfSFP4ximc","has_full_text":true},{"id":"YT_MQVMl-x_ze4","date":"2026-04-15","title":"Лекция от 15.04.2026 «Вклад»","source":"youtube","url":"https://www.youtube.com/watch?v=MQVMl-x_ze4","has_full_text":true},{"id":"YT_rxm43nIxsuk","date":"2026-04-01","title":"Лекция «Программы» от 01.04.2026","source":"youtube","url":"https://www.youtube.com/watch?v=rxm43nIxsuk","has_full_text":true},{"id":"YT_8t4aN_DGP-M","date":"2026-03-25","title":"Лекция по теме « Программы» от 25.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=8t4aN_DGP-M","has_full_text":true},{"id":"YT_My2LBEkKCs8","date":"2026-03-19","title":"Лекция по теме  «Тюбик» 18.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=My2LBEkKCs8","has_full_text":true},{"id":"YT_DcEE0tGs7A0","date":"2026-03-11","title":"Лекция «Поток» 11.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=DcEE0tGs7A0","has_full_text":true},{"id":"YT_0Vjm1JXJMdg","date":"2026-03-04","title":"04.03.2025 «Прииди Господи»","source":"youtube","url":"https://www.youtube.com/watch?v=0Vjm1JXJMdg","has_full_text":true},{"id":"YT_P-ASgFvH_8w","date":"2026-02-11","title":"Лекция по теме «Освоение» От 11.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=P-ASgFvH_8w","has_full_text":true},{"id":"YT_PPIfqJ61N4U","date":"2025-12-26","title":"Лекция \"Невещественные основы мира\"          26.12.2025","source":"youtube","url":"https://www.youtube.com/watch?v=PPIfqJ61N4U","has_full_text":true},{"id":"YT_obEPILXX8lg","date":"2025-10-15","title":"Лекция от 15.10.2025 Любовь","source":"youtube","url":"https://www.youtube.com/watch?v=obEPILXX8lg","has_full_text":true},{"id":"YT_PbN1fTitIKg","date":"2025-07-09","title":"Лекция по теме « Люди Тромбы и как из этого выйти» от 09.07.2025","source":"youtube_meta","url":"https://www.youtube.com/watch?v=PbN1fTitIKg","has_full_text":false},{"id":"YT_0SNuTly-MBc","date":"2025-06-04","title":"Лекция от 04.05.2025  Стать «Я» Отказ от собственного «Я»","source":"youtube_meta","url":"https://www.youtube.com/watch?v=0SNuTly-MBc","has_full_text":false},{"id":"YT_KQI0hvqTy1s","date":"2025-02-05","title":"Лекция от 05.02.2025 Как изменить свою жизнь квадрат Пифагора","source":"youtube_meta","url":"https://www.youtube.com/watch?v=KQI0hvqTy1s","has_full_text":false}]},{"id":"T8","icon":"🌙","title":"Астрологические узлы и Прикладные практики","subtitle":"Новолуния и Полнолуния (Дева, Овен, Рыбы, Весы, Скорпион…) · Гигиена сна и сознания","description":"Практические настройки в астрологические узлы (новолуния, полнолуния, затмения, 23-й лунный день), «сброс мути на хвосте», вечерняя настройка образа желаемого, практика с радугой, ритм танцующего Шивы и телесная регуляция.","lecture_count":23,"chunk_count":522,"telegraph_lectures":[],"top_lectures":[{"id":"YT_JazS-pbUZ8M","date":"2026-10-07","title":"07.10.2026, Тема лекции \"Добуквенное управление личным личным сознанием» часть 1","source":"youtube","url":"https://www.youtube.com/watch?v=JazS-pbUZ8M","has_full_text":true},{"id":"YT_2eF34VMAABY","date":"2026-09-23","title":"Лекция от 23.09.2026, тема лекции  \"продолжение темы Присутсвие\"","source":"youtube","url":"https://www.youtube.com/watch?v=2eF34VMAABY","has_full_text":true},{"id":"YT_m4IeT1d6QJI","date":"2026-05-13","title":"Лекция от 13.05.2026 Как появляются программы.","source":"youtube","url":"https://www.youtube.com/watch?v=m4IeT1d6QJI","has_full_text":true},{"id":"YT_MQVMl-x_ze4","date":"2026-04-15","title":"Лекция от 15.04.2026 «Вклад»","source":"youtube","url":"https://www.youtube.com/watch?v=MQVMl-x_ze4","has_full_text":true},{"id":"YT_rxm43nIxsuk","date":"2026-04-01","title":"Лекция «Программы» от 01.04.2026","source":"youtube","url":"https://www.youtube.com/watch?v=rxm43nIxsuk","has_full_text":true},{"id":"YT_My2LBEkKCs8","date":"2026-03-19","title":"Лекция по теме  «Тюбик» 18.03.2026","source":"youtube","url":"https://www.youtube.com/watch?v=My2LBEkKCs8","has_full_text":true},{"id":"YT_BplR7TInsBY","date":"2026-02-18","title":"Лекция по теме «Начало-Конец-Начало» 18.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=BplR7TInsBY","has_full_text":true},{"id":"YT_P-ASgFvH_8w","date":"2026-02-11","title":"Лекция по теме «Освоение» От 11.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=P-ASgFvH_8w","has_full_text":true},{"id":"YT_gS-fSfw6kAw","date":"2026-02-04","title":"Лекция по теме «Любовь вне Добра и Зла»  от 04.02.2026","source":"youtube","url":"https://www.youtube.com/watch?v=gS-fSfw6kAw","has_full_text":true},{"id":"YT_KLTeEUPW-hg","date":"2026-01-28","title":"Лекция по теме «Управление» от 28.01.2026","source":"youtube","url":"https://www.youtube.com/watch?v=KLTeEUPW-hg","has_full_text":true},{"id":"YT_TR0q973GP0E","date":"2026-01-21","title":"Лекция по теме « Мечта» от 21.01.2026","source":"youtube","url":"https://www.youtube.com/watch?v=TR0q973GP0E","has_full_text":true},{"id":"YT_yGALVDQK3pE","date":"2026-01-14","title":"Лекция по теме «Отношения» 14.01.2026","source":"youtube","url":"https://www.youtube.com/watch?v=yGALVDQK3pE","has_full_text":true},{"id":"YT_8Ruuwqc-dzk","date":"2025-12-17","title":"Лекция от 17.12.2025 «Наблюдатель» часть 2","source":"youtube","url":"https://www.youtube.com/watch?v=8Ruuwqc-dzk","has_full_text":true},{"id":"YT_2O_qWnnLmXg","date":"2025-11-19","title":"«Тепло»  19.11.2025","source":"youtube","url":"https://www.youtube.com/watch?v=2O_qWnnLmXg","has_full_text":true},{"id":"YT_WhHZ92vfI3c","date":"2025-11-12","title":"Любовь 12.11.2025","source":"youtube","url":"https://www.youtube.com/watch?v=WhHZ92vfI3c","has_full_text":true},{"id":"YT_dy4mijCm_Ts","date":"2025-10-22","title":"Лекция от 22.10.2025 «Страхи»","source":"youtube","url":"https://www.youtube.com/watch?v=dy4mijCm_Ts","has_full_text":true},{"id":"YT_2NHR8C1ZwUg","date":"2025-09-03","title":"Лекция от 03.09.2025 Две Жизни, продолжение!","source":"youtube","url":"https://www.youtube.com/watch?v=2NHR8C1ZwUg","has_full_text":true},{"id":"YT_f_Cgd6fPc3E","date":"2025-08-27","title":"Лекция от 27.08.2025 Две жизни.","source":"youtube","url":"https://www.youtube.com/watch?v=f_Cgd6fPc3E","has_full_text":true}]}],"telegraph_lectures":[{"id":"TG_5","date":"2026-10-21","title":"Что мы изучаем на этих лекциях","source_type":"telegraph","post_id":5,"yt_id":"bfutOn4kbXY","urls":["https://telegra.ph/21102026-CHto-my-izuchaem-na-ehtih-lekciyah-10-23","https://telegra.ph/21102026-chto-my-izuchaem-na-ehtih-lekciyah-chast-2-10-23"],"word_count":9379,"themes":["T6","T2","T1"],"organs":["O10","O07","O12"],"summary":"Текстовая расшифровка лекции \nЧасть 2  Что мы делаем здесь? Становимся собой, выходим из двойственности и учимся управлять глубиной личности\nВ этой лекции — разговор о том, зачем мы собираемся на лекциях и что на самом деле происходит с человеком в период перехода из Весов в Скорпион и полнолуния в Рыбах. Лектор начинает с предупреждения: в такие периоды обостряются телесные проявления, падает взаимопонимание, приходит много двояких сообщений, а энергия оттягивается у тех, кто вовлекается в новости и чужие «самовыпячивания». Главный вопрос лекции: «Что мы здесь делаем?» Ответ — мы учимся стано","file":"01_2026-10-21_post5.md"},{"id":"TG_13","date":"2026-10-28","title":"Время = страх / искупление / энергии силы. Как складываются отношения. Апокалиптический свиток","source_type":"telegraph","post_id":13,"yt_id":"Q1SOY8G8fqY","urls":["https://telegra.ph/Lekciya-ot-28102026-Vremya-strahiskuplenieehnergii-silyKak-skladyvayutsya-otnosheniya-Apokalipticheskij-svitok-10-29","https://telegra.ph/28102026-chast-2-10-29"],"word_count":7289,"themes":["T2","T7","T6"],"organs":["O10","O07","O03"],"summary":"Время= страх/искупление/энергии силы.\nКак складываются отношения. Апокалиптический свиток. 28.10.2026\n\nВ лекции «Время» Евгения Сергеевна разбирает время не как внешний фон, а как параметр, который человек создаёт сам. У каждого время течёт по-разному: чем больше страстей, страха и сомнений, тем плотнее и тяжелее проживается жизнь. Главный источник искажённого времени — сомнение: человек до 15 раз в секунду меняет мнение о происходящем и тем самым создаёт плотность страха.\n \nВремя рассматривается через три начала. Первое — бездействие и страх. Страх проявляется как голод, холод, жара и жажда: ","file":"02_2026-10-28_post13.md"},{"id":"TG_20","date":"2026-11-04","title":"Энергия плотного и бесплотного (продолжение темы «Время»)","source_type":"telegraph","post_id":20,"yt_id":"S4DHwqeXDaM","urls":["https://telegra.ph/EHnergiya-plotogo-i-besplotnogo-prodolzhenie-temy-Vremya-04112026-11-05","https://telegra.ph/04112026-chast-2-11-05"],"word_count":7846,"themes":["T7","T1","T6"],"organs":["O07","O10","O04"],"summary":"Лекция от 4 ноября 2026 года \nЭнергия плотого и бесплотного, продолжение темы Время 04.11.2026\nРасшифровка лекции: \n\n\nЧасть 2\n\n\n\nВ лекции Евгении Сергеевны речь идёт о Смутном времени, внешнем и внутреннем, о новолунии 9 ноября в Скорпионе как испытательном периоде, а также об энергии: что это такое, почему энергия это просто и почему энергия есть покой.\n\nГлавный тезис: всё есть сознание; двойственность придумана; мир состоит из отношений. Энергия определяется как ответ на призыв действия. Нет действия, нет энергии. Если есть вопрос, приходит ответ; если вопроса нет, нет и энергии. Поэтому «вы","file":"03_2026-11-04_post20.md"},{"id":"TG_27","date":"2026-11-11","title":"Со-творение. Действие как бытие. Жизнь как разбег","source_type":"telegraph","post_id":27,"yt_id":"PS2f9dC9rjk","urls":["https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-11-12","https://telegra.ph/So-tvorenie-Dejstvie-kak-bytie-ZHizn-kak-razbeg-11112026-chast-2-11-12"],"word_count":6722,"themes":["T6","T2","T4"],"organs":["O11","O10","O04"],"summary":"Со-творение. Действие как бытие. Жизнь как разбег.\n11.11.2026\n\n\nЧасть 2\n\n\n\nЛекция посвящена теме со-творения, внутренней энергии, искренности и прощения себя за страдания. Евгения Сергеевна говорит о текущем периоде уныния, которое переживают даже люди с опытом духовного роста, и объясняет это влиянием времени и астрологических циклов — огненной лошади, после которой идёт огненная коза. Главная мысль: нельзя себя сдавать и говорить «мне плохо», потому что человек — это батарейка энергии, которую он получает по собственному запросу и должен научиться не только потреблять, но и превращать в быти","file":"04_2026-11-11_post27.md"},{"id":"TG_33","date":"2026-11-18","title":"Заставление себя жить — мотивация","source_type":"telegraph","post_id":33,"yt_id":"QcUtDEgJLbI","urls":["https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya-18112026-11-19","https://telegra.ph/Zastavlenie-sebya-zhit---motivaciya18112026-11-19"],"word_count":9505,"themes":["T3","T6","T7"],"organs":["O10","O12","O04"],"summary":"Лекция от 18.11.2026\nТема лекции « Заставление себя жить- мотивация»\nВ этой лекции мы разбираем, что такое мотивация и почему она мешает нам жить. Вы узнаете, откуда берутся страдания и как перестать быть жертвой собственных «демонов». демоны это не внешние сущности, а энергетические комплексы, которые мы сами создаём, когда ищем виноватых и пытаемся обратить свои слёзы в доход. Деньги не приносят радости и свободы они ведут к скуке, зависимостям и разрушению. Единственный критерий правильного пути радость. Если её нет, всё ложь.\n \nМы поговорим о том, как простить себя за страдания (прощение о","file":"05_2026-11-18_post33.md"},{"id":"TG_34","date":"2026-11-25","title":"Дыхание. Что мы здесь делаем","source_type":"telegraph","post_id":34,"yt_id":"1Htcf4QtJYk","urls":["https://telegra.ph/Dyhanie-CHto-my-zdes-delaem-25112026-11-26","https://telegra.ph/Dyhanie-CHast-2-25112026-11-26"],"word_count":8404,"themes":["T5","T3","T2"],"organs":["O05","O10","O11"],"summary":"Лекция от 25.11.2026 посвящена дыханию как главному механизму, через который человек постоянно что-то берёт и отдаёт в мир. Евгения Сергеевна противопоставляет веру, мотивацию и ложь знанию и радости. Она говорит, что каждое дыхание является моментом смерти и одновременно творчества: вдох приносит картинку, а выдох отправляет её туда, где она либо реализуется, либо застревает. Если человек дышит страхом, ложью и мотивацией, он получает болезни, вирусы, аллергии и повторяющиеся жизненные сценарии. Если человек учится дышать без уговаривания себя, через радость и молитву, он становится фильтром,","file":"06_2026-11-25_post34.md"},{"id":"TG_52","date":"2026-12-30","title":"Свобода Явления (геометрия чисел, Новый год, путь к святости)","source_type":"telegraph","post_id":52,"yt_id":"","urls":["https://telegra.ph/Svoboda-YAvleniya-30122026-12-31","https://telegra.ph/Svoboda-YAvleniya-chast-2-30122026-12-31"],"word_count":11255,"themes":["T7","T1","T6"],"organs":["O12","O07","O10"],"summary":"Свобода Явления лекция от 30.12.2026\nВ лекции рассматривается эзотерическое понимание Нового года, чисел и пути человека к святости. Автор напоминает, что изначально всё свято, а Новый год выдуманный праздник, но важный для объединения людей. В новогоднюю ночь 23-й лунный день («крокодил») и Луна в Весах делают загадывания желаний бессмысленными. Числа дня (8 и 4) указывают на время и тупик.\n \nПодробно разбирается геометрия чисел от 1 до 9: точка (единство), линия (начало и конец), треугольник (жертва-гонитель-спаситель), квадрат (однообразие), пятиконечная звезда (охват), звезда Давида (гармо","file":"07_2026-12-30_post52.md"}],"qa_posts":[{"id":14,"date":"2026-11-03","url":"https://t.me/lekcii_evgenii_sergeevny/14","text":"Вопрос:\nБлагодарю за лекцию, сейчас много ситуаций, людям присущий словесный понос,я стараюсь уходить, чтобы этого не слышать, когда я сказала, что не могу прыгать как коза по камням, которые выбросили в море для укрепления берега, а две женщины расположились на весь проход, так как они местные, так они сказали, детей даже не пропускали, я всё таки прошла, они не всё застелили тогда, они что то кричали в след мне, но ночью, мне было не хорошо, теперь я поняла, что надо говорить СПАСИБО и это было у моря , где солнце дольше всех светило и были постоянные посетители этого места, кроме них, 11,09,2026г, всех благ вам, всем мудрости, прозрения, благодарения, добра, Мира, любви, радости, взаимопонимания.\nОтвет :\n\nРаботает всегда то, что именно ты делаешь. Те, кому выпало тебе препятствовать, находятся везде. Они энергия. Когда ты понимаешь, что они именно тебе нужны, говоришь спасибо им, ты не пропадаешь, т.е твоя энергия умножается. Действенность твоя умножается. Находишь своё там, где не ждал."},{"id":15,"date":"2026-11-03","url":"https://t.me/lekcii_evgenii_sergeevny/15","text":"Вопрос:\nМного храмов построены в России на деньги каких то бандитов. чтобы якобы отмолить свои грешки. И не во всех храмах реально живет Бог.\nОтвет :\n\nБог это сознание. Он живёт там, где есть приемник. Где на прикосновение мира нет соответствующей реакции, там ставят антену - храм. Кто её ставит - не важно. Храм показывает преодоление, возможность и другим прикоснуться."},{"id":16,"date":"2026-11-03","url":"https://t.me/lekcii_evgenii_sergeevny/16","text":"Вопрос: \nПолучается, что если тебя обижают, то ты сам этого ждал?\n\nОтвет :\n\nЕсли ты обижаешься, значит ты себя сдаешь на время. Те, кто обижают, нарочно или случайно, сами находятся в поражённом состоянии. Они ищут того, кто снимет с них заряд, рвущий их на части. Если ты принял этот заряд - обиделся - значит ты ждал такое состояние. Ты стал терпилой, привлек на себя ответственность за чьи-то поступки. Воры и преступники это те, кто переваривают низкие вибрации, сталкиваются с заражёнными подобными состояниями, рассчитывающими на деньги и мнимые ценности, с теми, кто считают, что мир им должен. Тот, кто не обиделся, приобрел повышение своих вибраций."},{"id":19,"date":"2026-11-05","url":"https://t.me/lekcii_evgenii_sergeevny/19","text":"Вопрос:\n\n« Я вижу в пространстве , что то очень похожее на дождь, но он сухой, подокидвижение»\nОтвет :\n\nЭто Ангелы. Нисходящие потоки, четко направленные к тому, кто видит"},{"id":30,"date":"2026-11-12","url":"https://t.me/lekcii_evgenii_sergeevny/30","text":"Вопрос:\n\nА если ты хочешь где то быть, то будешь ли ты там зависит от того, чье страдание там будут показывать? Или ты там будешь если там покажут именно твое страдание? \nГде тогда ходят те, кто не страдает?\nОтвет :\n\nДа. Ты будешь там, где у тебя будет больше шансов простить себя за страдание. Там тебе будут показывать, что твоё страдание смешно. Те, кто не страдают, не участвуют в показе. Они там, где захотят. И передвигаются на скорости сближения с любимыми."},{"id":37,"date":"2026-11-27","url":"https://t.me/lekcii_evgenii_sergeevny/37","text":"Это те самые картинки, которые у всех врождённо одинаковые. Но при столкновении с \"чужим\" дешифровка выбивается и происходит смерть на выдохе. Это прямой путь к новому принципу перевода. Это бизнес модель прямого перевода в картинки. Без страха и ожидания"}]};
+
+let aiSubMode = "ask"; // "ask" | "search"
+let structSubTab = "themes"; // "themes" | "telegraph" | "qa"
+let openThemeId = "T1";
+let liveStructure = LOCAL_STRUCTURE_FALLBACK;
+let aiChatHistory = [];
+let aiBusy = false;
+let cachedGeminiCfg = null;
+
+function escHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderSimpleMarkdown(md) {
+  let s = escHtml(md || "");
+  // Citations [1], [2] -> clickable badges
+  s = s.replace(/\[(\d{1,2})\]/g, '<span class="ai-cite-badge" title="Источник №$1">[$1]</span>');
+  // Headings
+  s = s.replace(/^###\s+(.+)$/gm, '<h4>$1</h4>');
+  s = s.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+  // Bold & code
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Bullet lists
+  const lines = s.split('\n');
+  let out = [], inUl = false;
+  for (let ln of lines) {
+    const mLi = ln.match(/^\s*[-*•]\s+(.+)$/);
+    if (mLi) {
+      if (!inUl) { out.push('<ul>'); inUl = true; }
+      out.push('<li>' + mLi[1] + '</li>');
+    } else {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      const trimmed = ln.trim();
+      if (!trimmed) continue;
+      if (trimmed.startsWith('<h3') || trimmed.startsWith('<h4')) out.push(trimmed);
+      else out.push('<p>' + trimmed + '</p>');
+    }
+  }
+  if (inUl) out.push('</ul>');
+  return out.join('');
+}
+
+function loadAiCfgFromStorage() {
+  try {
+    const raw = localStorage.getItem("lekcii_ai_cfg_v1");
+    if (!raw) return {};
+    return JSON.parse(raw) || {};
+  } catch (_) { return {}; }
+}
+
+function saveAiCfg() {
+  const cfg = {
+    baseUrl: (document.getElementById("aiCfgBaseUrl")?.value || "").trim(),
+    model: (document.getElementById("aiCfgModel")?.value || "").trim(),
+    apiKey: (document.getElementById("aiCfgKey")?.value || "").trim(),
+  };
+  try { localStorage.setItem("lekcii_ai_cfg_v1", JSON.stringify(cfg)); } catch (_) {}
+}
+
+function initAiSettingsInputs() {
+  const cfg = loadAiCfgFromStorage();
+  const b = document.getElementById("aiCfgBaseUrl"); if (b) b.value = cfg.baseUrl || "";
+  const m = document.getElementById("aiCfgModel"); if (m) m.value = cfg.model || "";
+  const k = document.getElementById("aiCfgKey"); if (k) k.value = cfg.apiKey || "";
+}
+
+function toggleAiSettings() {
+  const box = document.getElementById("aiSettingsBox");
+  if (!box) return;
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function clearAiHistory() {
+  aiChatHistory = [];
+  renderAiWelcome();
+}
+
+function setAiSubMode(sm) {
+  aiSubMode = sm;
+  document.getElementById("aiSubAsk")?.classList.toggle("active", sm === "ask");
+  document.getElementById("aiSubSearch")?.classList.toggle("active", sm === "search");
+  const btn = document.getElementById("aiSendBtn");
+  const inp = document.getElementById("aiQueryInput");
+  if (btn) btn.textContent = sm === "ask" ? "🤖 Спросить ИИ" : "🔎 Искать цитаты";
+  if (inp) inp.placeholder = sm === "ask"
+    ? "Задайте вопрос по лекциям Евгении Сергеевны (Enter — отправить, Shift+Enter — новая строка)"
+    : "Введите слово, понятие, орган или знак зодиака для поиска по 404 076 словам...";
+}
+
+function setStructSubTab(t) {
+  structSubTab = t;
+  ["stTabThemes", "stTabTelegraph", "stTabQa"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active");
+  });
+  const m = { themes: "stTabThemes", telegraph: "stTabTelegraph", qa: "stTabQa" };
+  document.getElementById(m[t])?.classList.add("active");
+  renderStructurePanel();
+}
+
+function toggleThemeCard(tid) {
+  openThemeId = (openThemeId === tid) ? "" : tid;
+  renderStructurePanel();
+}
+
+function filterByThemeAndSearch(tid, title) {
+  const sel = document.getElementById("aiThemeFilter");
+  if (sel) sel.value = tid;
+  askQuick(`Систематизируй главные идеи и практики Евгении Сергеевны по теме «${title}»`);
+}
+
+function renderStructurePanel() {
+  const box = document.getElementById("structContainer");
+  if (!box || !liveStructure) return;
+  const st = liveStructure.stats || {};
+  const pill = document.getElementById("aiKbStatsPill");
+  if (pill && st.total_unique_lectures) {
+    pill.textContent = `${st.total_unique_lectures} лекции · ${(st.total_chunks || 0).toLocaleString("ru-RU")} фрагментов · ${(st.total_words_indexed || 0).toLocaleString("ru-RU")} сл.`;
+  }
+
+  // Populate theme dropdown once
+  const sel = document.getElementById("aiThemeFilter");
+  if (sel && sel.options.length <= 1 && Array.isArray(liveStructure.themes)) {
+    liveStructure.themes.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = `${t.icon} ${t.id}. ${t.title.slice(0, 34)}`;
+      sel.appendChild(opt);
+    });
+  }
+
+  if (structSubTab === "themes") {
+    box.innerHTML = (liveStructure.themes || []).map(t => {
+      const isOpen = openThemeId === t.id;
+      return `
+        <div class="struct-card ${isOpen ? 'open' : ''}">
+          <div class="struct-head" onclick="toggleThemeCard('${t.id}')">
+            <div>
+              <div class="struct-title">${t.icon} ${t.id}. ${escHtml(t.title)}</div>
+              <div class="struct-sub">${escHtml(t.subtitle)}</div>
+            </div>
+            <span style="font-size:10.4px; color:var(--gold); font-weight:800; white-space:nowrap;">${t.lecture_count} лекц. ${isOpen ? '▲' : '▼'}</span>
+          </div>
+          ${isOpen ? `
+            <div class="struct-body">
+              <div>${escHtml(t.description)}</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                <button class="btn sm active" onclick="filterByThemeAndSearch('${t.id}', '${escHtml(t.title).replace(/'/g, '')}')">🤖 Спросить ИИ по разделу</button>
+                <button class="btn sm" onclick="document.getElementById('aiThemeFilter').value='${t.id}'; setAiSubMode('search'); document.getElementById('aiQueryInput').focus();">🔎 Фильтр поиска</button>
+              </div>
+              ${(t.telegraph_lectures && t.telegraph_lectures.length) ? `
+                <div style="margin-top:8px; font-size:10.2px; font-weight:800; color:var(--gold); text-transform:uppercase;">Чистые тексты Telegraph:</div>
+                ${t.telegraph_lectures.map(l => `
+                  <div class="struct-lec-item">
+                    <span><b>${l.date}</b> · ${escHtml(l.title.slice(0, 58))}</span>
+                    <a href="${l.urls[0]}" target="_blank" rel="noopener">📄 Читать ↗</a>
+                  </div>
+                `).join("")}
+              ` : ''}
+              ${(t.top_lectures && t.top_lectures.length) ? `
+                <div style="margin-top:8px; font-size:10.2px; font-weight:800; color:var(--cyan); text-transform:uppercase;">Ключевые лекции раздела (${t.lecture_count}):</div>
+                ${t.top_lectures.slice(0, 6).map(l => `
+                  <div class="struct-lec-item">
+                    <span>${l.source === 'telegraph' ? '📄' : (l.has_full_text ? '🎙️' : '📝')} <b>${l.date || '—'}</b> · ${escHtml(l.title.slice(0, 56))}</span>
+                    ${l.url ? `<a href="${l.url}" target="_blank" rel="noopener">Открыть ↗</a>` : ''}
+                  </div>
+                `).join("")}
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join("");
+    return;
+  }
+
+  if (structSubTab === "telegraph") {
+    box.innerHTML = (liveStructure.telegraph_lectures || []).map((l, idx) => `
+      <div class="struct-card">
+        <div class="struct-title">${idx + 1}. ${escHtml(l.date)} — ${escHtml(l.title)}</div>
+        <div class="struct-sub">${(l.word_count || 0).toLocaleString("ru-RU")} слов · Пост #${l.post_id} в @lekcii_evgenii_sergeevny</div>
+        ${l.summary ? `<div style="font-size:11.2px; color:#cbd5e1; margin-top:6px; line-height:1.44;">${escHtml(l.summary.slice(0, 260))}…</div>` : ''}
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+          ${(l.urls || []).map((u, ui) => `<a class="yt-link" href="${u}" target="_blank" rel="noopener">📄 Часть ${ui + 1} (Telegraph)</a>`).join("")}
+          ${l.yt_id ? `<a class="yt-link" style="color:#fda4af; border-color:rgba(244,63,94,0.4); background:rgba(244,63,94,0.12);" href="https://www.youtube.com/watch?v=${l.yt_id}" target="_blank" rel="noopener">▶ YouTube</a>` : ''}
+          <button class="btn sm" onclick="askQuick('Разбери ключевые смыслы и практики из лекции от ${l.date} «${escHtml(l.title).replace(/'/g, '')}»')">🤖 Спросить по лекции</button>
+        </div>
+      </div>
+    `).join("");
+    return;
+  }
+
+  if (structSubTab === "qa") {
+    box.innerHTML = (liveStructure.qa_posts || []).map(q => `
+      <div class="struct-card">
+        <div style="display:flex; justify-content:space-between; gap:6px; align-items:center; margin-bottom:5px;">
+          <span class="ai-src-badge qa">💬 Вопрос–Ответ · ${escHtml(q.date)}</span>
+          <a class="yt-link" href="${q.url}" target="_blank" rel="noopener">Telegram ↗</a>
+        </div>
+        <div style="font-size:11.5px; color:#e2e8f0; line-height:1.48; white-space:pre-line;">${escHtml(q.text)}</div>
+      </div>
+    `).join("");
+  }
+}
+
+function renderAiWelcome() {
+  const feed = document.getElementById("aiFeed");
+  if (!feed) return;
+  feed.innerHTML = `
+    <div class="ai-msg-bot">
+      <div class="ai-msg-meta">
+        <span>✨ <b>Интеллектуальный справочник по лекциям Е. С. Ванчиковой</b></span>
+        <span>404 076 слов · 83 лекции</span>
+      </div>
+      <p>Выберите один из быстрых вопросов выше или введите свой запрос.</p>
+      <ul>
+        <li><b>🤖 Вопрос в ИИ по лекциям:</b> сервер мгновенно находит 10 самых точных фрагментов по всему корпусу (Telegraph + YouTube + Q&A + Таблица 13 органов), а ИИ собирает структурированный ответ со ссылками <code>[1]</code>, <code>[2]</code> на первоисточники.</li>
+        <li><b>🔎 Смысловой поиск цитат:</b> работает напрямую на сервере Selectel без VPN (учитывает русские падежи, склонения и синонимы понятийного аппарата лектора).</li>
+      </ul>
+    </div>
+  `;
+}
+
+async function getFirebaseBearerToken() {
+  if (!fbAuth || !fbAuth.currentUser) throw new Error("Пользователь не авторизован в Firebase");
+  return await fbAuth.currentUser.getIdToken();
+}
+
+async function fetchLiveStructureFromServer() {
+  try {
+    const token = await getFirebaseBearerToken();
+    const resp = await fetch(`${LEKCII_API_BASE}/structure`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (resp.ok) {
+      liveStructure = await resp.json();
+      renderStructurePanel();
+    }
+  } catch (e) {
+    console.warn("Structure API fallback active:", e);
+  }
+}
+
+async function loadGeminiConfigFromFirestore() {
+  if (cachedGeminiCfg) return cachedGeminiCfg;
+  let apiKey = "", model = "gemini-3.1-flash-lite", baseUrl = "https://generativelanguage.googleapis.com";
+  try {
+    if (fbDb) {
+      const snap = await fbDb.collection("config").doc("gemini").get();
+      if (snap.exists) {
+        const d = snap.data() || {};
+        if (d.api_key) apiKey = String(d.api_key).trim();
+        if (d.model) model = String(d.model).trim();
+        if (d.base_url) baseUrl = String(d.base_url).trim();
+      }
+    }
+  } catch (e) {
+    console.warn("Firestore config/gemini read warning:", e);
+  }
+  cachedGeminiCfg = { apiKey, model, baseUrl };
+  return cachedGeminiCfg;
+}
+
+async function callClientGemini(ragPrompt, recommendedModels) {
+  const userCfg = loadAiCfgFromStorage();
+  const fsCfg = await loadGeminiConfigFromFirestore();
+  const apiKey = (userCfg.apiKey || fsCfg.apiKey || "").trim();
+  const baseUrl = (userCfg.baseUrl || fsCfg.baseUrl || "https://generativelanguage.googleapis.com").replace(/\/+$/, "");
+  if (!apiKey) throw new Error("Не найден Gemini API Key (ни в Firestore config/gemini, ни в настройках ⚙️ ИИ).");
+
+  const models = [];
+  if (userCfg.model) models.push(userCfg.model);
+  if (fsCfg.model) models.push(fsCfg.model);
+  (recommendedModels || ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.0-flash", "gemini-2.5-flash", "gemini-2.5-pro"]).forEach(m => models.push(m));
+  const uniqueModels = [...new Set(models.filter(Boolean))];
+
+  let lastErr = "Неизвестная ошибка Gemini";
+  for (const mdl of uniqueModels) {
+    const url = `${baseUrl}/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: ragPrompt }] }],
+          generationConfig: { temperature: 0.35, maxOutputTokens: 2400 }
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+        if (text) return { text, model: mdl };
+        lastErr = `Пустой ответ модели ${mdl}`;
+      } else {
+        const errTxt = await resp.text();
+        lastErr = `HTTP ${resp.status} (${mdl}): ${errTxt.slice(0, 180)}`;
+        if (errTxt.includes("User location is not supported")) {
+          const geoErr = new Error("GEO_BLOCKED");
+          geoErr.details = lastErr;
+          throw geoErr;
+        }
+        if (resp.status === 401 || resp.status === 403) throw new Error(lastErr);
+      }
+    } catch (err) {
+      if (err && err.message === "GEO_BLOCKED") throw err;
+      lastErr = err?.message || String(err);
+    }
+  }
+  throw new Error(lastErr);
+}
+
+function sourceBadgeHtml(st) {
+  if (st === "telegraph" || st === "telegraph_summary") return `<span class="ai-src-badge tg">📄 Telegraph</span>`;
+  if (st === "tg_qa") return `<span class="ai-src-badge qa">💬 Telegram Q&A</span>`;
+  if (st === "table") return `<span class="ai-src-badge tbl">📊 Таблица 13</span>`;
+  return `<span class="ai-src-badge yt">🎙️ YouTube</span>`;
+}
+
+function renderSourcesListHtml(sources, openByDefault) {
+  if (!sources || !sources.length) return "";
+  return `
+    <details class="ai-sources-det" ${openByDefault ? "open" : ""}>
+      <summary>📚 Первоисточники из справочника лекций (${sources.length})</summary>
+      ${sources.map((s, i) => `
+        <div class="ai-src-card">
+          <div class="ai-src-head">
+            <div>
+              <span class="ai-cite-badge">[${i + 1}]</span>
+              ${sourceBadgeHtml(s.source_type)}
+              <b style="color:#fff;">${escHtml(s.title)}</b>
+              <span style="color:var(--muted); font-size:10.2px;"> · ${escHtml(s.date || '—')} · релев. ${Math.round((s.score || 0) * 100)}%</span>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              ${s.url && s.url.startsWith("http") ? `<a class="yt-link" href="${s.url}" target="_blank" rel="noopener">Открыть ↗</a>` : ''}
+            </div>
+          </div>
+          <div style="color:#cbd5e1;">${escHtml(s.snippet || s.text.slice(0, 420))}</div>
+        </div>
+      `).join("")}
+    </details>
+  `;
+}
+
+function buildExtractiveFallbackAnswer(question, sources, reasonText) {
+  const top = sources.slice(0, 5);
+  let md = `⚠️ **ИИ-синтез Gemini сейчас недоступен напрямую из вашего браузера** (${reasonText}).\n\n`;
+  md += `Чтобы включить генерацию связного ответа ИИ, включите VPN или укажите прокси-URL в кнопке **«⚙️ ИИ»** выше.\n\n`;
+  md += `### Найденные ключевые фрагменты по вопросу «${question}»\n`;
+  top.forEach((s, i) => {
+    md += `- **[${i + 1}] ${s.title} (${s.date || '—'}):** ${s.snippet}\n`;
+  });
+  return md;
+}
+
+function askQuick(q) {
+  const inp = document.getElementById("aiQueryInput");
+  if (inp) inp.value = q;
+  setAiSubMode("ask");
+  submitAiOrSearch();
+}
+
+function copyBotText(btn) {
+  const raw = btn.getAttribute("data-raw") || "";
+  if (!raw) return;
+  navigator.clipboard?.writeText(raw).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "✅ Скопировано";
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  });
+}
+
+async function submitAiOrSearch() {
+  if (aiBusy) return;
+  const inp = document.getElementById("aiQueryInput");
+  const query = (inp?.value || "").trim();
+  if (!query) { inp?.focus(); return; }
+
+  const themeId = document.getElementById("aiThemeFilter")?.value || "ALL";
+  const sourceFilter = document.getElementById("aiSourceFilter")?.value || "ALL";
+  const statusEl = document.getElementById("aiStatusLine");
+  const feed = document.getElementById("aiFeed");
+  const sendBtn = document.getElementById("aiSendBtn");
+
+  aiBusy = true;
+  if (sendBtn) sendBtn.disabled = true;
+
+  try {
+    const token = await getFirebaseBearerToken();
+
+    // --- РЕЖИМ 1: ЧИСТЫЙ СМЫСЛОВОЙ ПОИСК ЦИТАТ ---
+    if (aiSubMode === "search") {
+      if (statusEl) statusEl.textContent = "🔎 Выполняем гибридный смысловой поиск по 404 076 словам...";
+      const resp = await fetch(`${LEKCII_API_BASE}/search`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ query, top_k: 16, theme_id: themeId, source_filter: sourceFilter })
+      });
+      if (!resp.ok) throw new Error(`Сервер поиска вернул HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (statusEl) statusEl.textContent = `✅ Найдено фрагментов: ${data.total_found} за ${data.took_ms} мс`;
+      if (!data.results || !data.results.length) {
+        feed.innerHTML = `<div class="ai-msg-bot">По запросу «<b>${escHtml(query)}</b>» с текущими фильтрами совпадений не найдено. Попробуйте снять фильтр раздела/источника или упростить запрос.</div>`;
+      } else {
+        feed.innerHTML = `
+          <div class="ai-msg-bot">
+            <div class="ai-msg-meta">
+              <span>🔎 Результаты смыслового поиска: <b>«${escHtml(query)}»</b></span>
+              <button class="btn sm active" onclick="setAiSubMode('ask'); submitAiOrSearch();">🤖 Собрать ответ ИИ по этому запросу</button>
+            </div>
+            ${renderSourcesListHtml(data.results, true)}
+          </div>
+        `;
+      }
+      return;
+    }
+
+    // --- РЕЖИМ 2: ВОПРОС В ИИ ПО СПРАВОЧНИКУ (RAG) ---
+    if (aiChatHistory.length === 0) feed.innerHTML = "";
+    const userBubble = document.createElement("div");
+    userBubble.className = "ai-msg-user";
+    userBubble.innerHTML = escHtml(query);
+    feed.appendChild(userBubble);
+    if (inp) inp.value = "";
+    feed.scrollTop = feed.scrollHeight;
+
+    const botBubble = document.createElement("div");
+    botBubble.className = "ai-msg-bot";
+    botBubble.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><div class="spinner" style="width:20px;height:20px;margin:0;border-width:2.5px;"></div><span>Ищем релевантные фрагменты в 83 лекциях и Таблице 13 органов...</span></div>`;
+    feed.appendChild(botBubble);
+    feed.scrollTop = feed.scrollHeight;
+
+    const userCfg = loadAiCfgFromStorage();
+    const askResp = await fetch(`${LEKCII_API_BASE}/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+      body: JSON.stringify({
+        question: query,
+        theme_id: themeId,
+        source_filter: sourceFilter,
+        top_k: 10,
+        history: aiChatHistory.slice(-4),
+        custom_api_key: userCfg.apiKey || "",
+        custom_base_url: userCfg.baseUrl || "",
+        model: userCfg.model || ""
+      })
+    });
+    if (!askResp.ok) {
+      const et = await askResp.text();
+      throw new Error(`Ошибка /lekcii-api/ask (HTTP ${askResp.status}): ${et.slice(0, 180)}`);
+    }
+    const ragData = await askResp.json();
+    const sources = ragData.sources || [];
+
+    let finalAnswer = "";
+    let metaBadge = "";
+    let openSources = false;
+
+    if (ragData.mode === "server_ai" && ragData.answer) {
+      finalAnswer = ragData.answer;
+      metaBadge = `🤖 Серверный ИИ (${ragData.model}) · поиск ${ragData.took_ms} мс`;
+    } else if (ragData.mode === "no_sources") {
+      finalAnswer = ragData.answer;
+      metaBadge = `ℹ️ Поиск ${ragData.took_ms} мс`;
+    } else if (ragData.mode === "client_gemini_ready" && ragData.rag_prompt) {
+      botBubble.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><div class="spinner" style="width:20px;height:20px;margin:0;border-width:2.5px;"></div><span>Найдено ${sources.length} первоисточников за ${ragData.took_ms} мс · ИИ формулирует ответ...</span></div>`;
+      if (statusEl) statusEl.textContent = `📚 Отобрано ${sources.length} фрагментов (${ragData.took_ms} мс) · генерация ответа Gemini...`;
+      try {
+        const gRes = await callClientGemini(ragData.rag_prompt, ragData.recommended_models);
+        finalAnswer = gRes.text;
+        metaBadge = `🤖 Gemini (${gRes.model}) · ${sources.length} источников · поиск ${ragData.took_ms} мс`;
+      } catch (gErr) {
+        const rTxt = gErr?.message === "GEO_BLOCKED"
+          ? "региональное ограничение Google Gemini для текущего IP"
+          : (gErr?.message || "сетевая ошибка");
+        finalAnswer = buildExtractiveFallbackAnswer(query, sources, rTxt);
+        metaBadge = `📚 Структурная выжимка по первоисточникам (${ragData.took_ms} мс)`;
+        openSources = true;
+      }
+    }
+
+    aiChatHistory.push({ role: "user", text: query });
+    aiChatHistory.push({ role: "assistant", text: finalAnswer.slice(0, 800) });
+
+    botBubble.innerHTML = `
+      <div class="ai-msg-meta">
+        <span>${escHtml(metaBadge)}</span>
+        <button class="btn sm" data-raw="${escHtml(finalAnswer)}" onclick="copyBotText(this)">📋 Копировать</button>
+      </div>
+      <div>${renderSimpleMarkdown(finalAnswer)}</div>
+      ${renderSourcesListHtml(sources, openSources)}
+    `;
+    if (statusEl) statusEl.textContent = `✅ Готово · использовано первоисточников: ${sources.length}`;
+    feed.scrollTop = feed.scrollHeight;
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "❌ " + (err?.message || String(err));
+    const errDiv = document.createElement("div");
+    errDiv.className = "ai-msg-bot";
+    errDiv.style.borderColor = "rgba(244,63,94,0.5)";
+    errDiv.innerHTML = `<b style="color:#fda4af;">Ошибка запроса:</b> ${escHtml(err?.message || String(err))}`;
+    feed.appendChild(errDiv);
+  } finally {
+    aiBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+
+let aiInitialized = false;
+function initSearchAiTab() {
+  if (aiInitialized) return;
+  aiInitialized = true;
+  initAiSettingsInputs();
+  renderStructurePanel();
+  renderAiWelcome();
+  fetchLiveStructureFromServer();
+  const ta = document.getElementById("aiQueryInput");
+  if (ta) {
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitAiOrSearch();
+      }
+    });
+  }
+}
+
 </script>
 </body>
 </html>
